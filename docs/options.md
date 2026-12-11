@@ -1,0 +1,32 @@
+# Engine options
+
+`qe-sto-integrals run` always uses the automatic options below (`qe_sto_integrals.options.
+auto_options`); they are the options the reference service uses, and a test
+(`python/tests/auto_options_cases.json`) keeps the two identical. They are recorded in the result
+file (`/meta` `options_json`). Call `ft_eri` directly to choose others.
+
+## Two-electron integrals (`ft_eri`)
+
+| option | value | why |
+|---|---|---|
+| `k_max` (K) | 40 bohr⁻¹ | momentum cutoff of the contraction; the tail beyond it is added separately |
+| `k_scale`, `k_nodes` | 8, 96 | transformed Filon rule on [0, K] (`methods/canonical-filon-contraction.md` §7) |
+| `lmax` | 34, or **38** if any f function has ζ < 1.0 | single-centre expansion of the pair densities; 34 is within 7e-13 of 38 without f, 3.7e-12 with f ζ ≥ 1.0, and diffuse f pairs need 38 |
+| `radial_panels`, `radial_order` | 96, 16 | radial grid of the pair densities; 48 panels under-resolve tight functions (ζ ~ 37–39) on a shared atom with diffuse partners |
+| `projection_n_u` | 48 | angular projection |
+| `tail_exponent` | 45 | radial extent: `r_max = R + 45/beta_min` |
+| `becke_iterations` | 4 | sharpness of the Becke split between the two atoms of a pair |
+| momentum tail | **Taylor-model** (`--tail-model`) when every shell has l ≤ 3 and ζ ≤ 0.62 K = 24.8; else **rational-Filon** with 12 nodes (`--tail-nodes 12`) | the omitted [K, ∞) leaves 3-/4-centre ERIs off by up to ~2e-7; both tails remove it, agreeing to ≤ 1e-14 where both apply; the Taylor model is cheaper |
+| one- and two-centre ERIs | exact (closed forms) | `methods/one-centre-closed-form.md`, `methods/two-centre-exact.md` |
+| exact (AA\|BC) pass | on when some ζ > 25 | without it, (AA\|BC) entries stay within ~1.4e-11 up to ζ ≈ 24; above, they need the pass (`methods/three-centre-aa.md`) |
+
+## One-electron matrices (`sto-build-core-matrices`)
+
+| option | value |
+|---|---|
+| `radial_panels`, `radial_order` | 16, 22 |
+| `angular_n_u` × `angular_n_phi` | 48 × 96 |
+| `tail_exponent` | 30 |
+| `becke_iterations` | 3 |
+
+S and T are exact regardless (closed forms); these settings govern V and the dipoles.

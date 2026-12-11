@@ -1,0 +1,55 @@
+{
+ "centers": [
+  {
+   "center_id": 0,
+   "element": 1,
+   "coordinates": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "center_id": 1,
+   "element": 1,
+   "coordinates": [
+    0.015,
+    -0.020000000000000004,
+    0.04330127018922193
+   ]
+  }
+ ],
+ "orbitals": [
+  {
+   "orbital_index": 0,
+   "center_id": 0,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "alpha": 15.0
+  },
+  {
+   "orbital_index": 1,
+   "center_id": 1,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "alpha": 15.0
+  }
+ ],
+ "options": {
+  "lmax": 22,
+  "k_max": 40.0,
+  "k_scale": 8.0,
+  "k_nodes": 96,
+  "projection_n_u": 48,
+  "radial_panels": 24,
+  "radial_order": 16,
+  "tail_exponent": 30.0,
+  "becke_iterations": 3
+ },
+ "provenance": {
+  "kind": "generated",
+  "note": "infinite-tail stress plan tail_z15_z15_d0p05: 1s(zeta=15.0) at A, 1s(zeta=15.0) at B, |AB| = 0.05 bohr (non-axial direction)"
+ }
+}

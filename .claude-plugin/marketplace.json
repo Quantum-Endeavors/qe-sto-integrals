@@ -1,0 +1,11 @@
+{
+  "name": "qe-sto-integrals",
+  "owner": {"name": "Quantum Endeavors"},
+  "plugins": [
+    {
+      "name": "qe-sto-integrals",
+      "source": "./",
+      "description": "Compute and use Slater-type-orbital integrals (ERIs, S, T, V, dipoles) with qe-sto-integrals."
+    }
+  ]
+}

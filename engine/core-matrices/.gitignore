@@ -1,0 +1,4 @@
+build/
+build-omp/
+*.h5
+compile_commands.json

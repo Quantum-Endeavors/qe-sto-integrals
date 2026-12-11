@@ -1,0 +1,268 @@
+import json
+import os
+import stat
+import sys
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pytest
+
+from qe_sto_integrals import driver
+from qe_sto_integrals.envelope import BOHR_PER_ANGSTROM, parse, validate
+from qe_sto_integrals.options import auto_options, ft_eri_flags
+from qe_sto_integrals.planner import n_slots, pair_index, plan, slot_index
+from qe_sto_integrals.result import eri_positions, read_eri, unpair
+
+HERE = Path(__file__).parent
+REPO = HERE.parents[1]
+
+WATER = {
+    "geometry": {"units": "bohr", "atoms": [
+        {"element": "O", "x": 0, "y": 0, "z": 0.22},
+        {"element": "H", "x": 0, "y": 1.43, "z": -0.89},
+        {"element": 1, "x": 0, "y": -1.43, "z": -0.89}]},
+    "basis": {"shells": {"O": [{"n": 2, "l": 1, "zeta": 1.3}, {"n": 1, "l": 0, "zeta": 7.66}, {"n": 2, "l": 0, "zeta": 2.2}],
+                         "H": [{"n": 1, "l": 0, "zeta": 1.24}]}},
+}
+
+
+def codes(doc):
+    return [p.code for p in validate(doc)]
+
+
+# ---- planner -----------------------------------------------------------------------------------
+
+def test_orbital_order_and_counts():
+    doc = plan(parse(WATER)).document()
+    assert doc["n_basis_functions"] == 7
+    assert [(o["center_id"], o["n"], o["l"], o["m"]) for o in doc["orbitals"]] == [
+        (0, 1, 0, 0), (0, 2, 0, 0), (0, 2, 1, -1), (0, 2, 1, 0), (0, 2, 1, 1), (1, 1, 0, 0), (2, 1, 0, 0)]
+    assert doc["n_slots"] == n_slots(7) == 406
+
+
+def test_slot_index_symmetry():
+    for q in [(3, 1, 2, 0), (6, 6, 0, 0), (4, 2, 5, 1)]:
+        i, j, k, l = q
+        s = slot_index(i, j, k, l)
+        for p in [(j, i, k, l), (i, j, l, k), (k, l, i, j), (l, k, j, i)]:
+            assert slot_index(*p) == s
+    assert slot_index(1, 0, 0, 0) == pair_index(1, 0)
+    assert eri_positions(np.array([[3, 1, 2, 0]]))[0] == slot_index(3, 1, 2, 0)
+    a, b = unpair(np.arange(10**6, 10**6 + 1000))
+    assert np.all(a * (a + 1) // 2 + b == np.arange(10**6, 10**6 + 1000)) and np.all(b <= a)
+
+
+# ---- envelope ----------------------------------------------------------------------------------
+
+def test_valid_input_and_units():
+    assert validate(WATER) == []
+    ang = json.loads(json.dumps(WATER))
+    ang["geometry"]["units"] = "angstrom"
+    assert parse(ang)["geometry"][1]["y"] == pytest.approx(1.43 * BOHR_PER_ANGSTROM)
+
+
+def test_xyz_string():
+    doc = json.loads(json.dumps(WATER))
+    doc["geometry"] = {"units": "angstrom", "xyz": "3\nwater\nO 0 0 0.117\nH 0 0.757 -0.467\nH 0 -0.757 -0.467\n"}
+    assert validate(doc) == []
+    assert [a["element"] for a in parse(doc)["geometry"]] == [8, 1, 1]
+
+
+@pytest.mark.parametrize("mutate, code", [
+    (lambda d: d["geometry"].pop("units"), "UNITS_MISSING"),
+    (lambda d: d["geometry"].update(units="nm"), "UNITS_INVALID"),
+    (lambda d: d["geometry"]["atoms"][0].update(element="Sc"), "ELEMENT_OUT_OF_RANGE"),
+    (lambda d: d["geometry"]["atoms"][0].update(element="Xx"), "ELEMENT_UNKNOWN"),
+    (lambda d: d["geometry"]["atoms"][1].update(y=0.1, z=0.3), "ATOMS_TOO_CLOSE"),
+    (lambda d: d["basis"]["shells"]["O"].append({"n": 5, "l": 4, "zeta": 2.0}), "L_OUT_OF_RANGE"),
+    (lambda d: d["basis"]["shells"]["O"].append({"n": 2, "l": 2, "zeta": 2.0}), "N_OUT_OF_RANGE"),
+    (lambda d: d["basis"]["shells"]["O"].append({"n": 6, "l": 0, "zeta": 2.0}), "N_OUT_OF_RANGE"),
+    (lambda d: d["basis"]["shells"]["H"].append({"n": 2, "l": 1, "zeta": 0.44}), "ZETA_OUT_OF_RANGE"),
+    (lambda d: d["basis"]["shells"]["O"].append({"n": 1, "l": 0, "zeta": 50.01}), "ZETA_OUT_OF_RANGE"),
+    (lambda d: d["basis"]["shells"]["O"].append({"n": 1, "l": 0, "zeta": 7.66}), "DUPLICATE_SHELL"),
+    (lambda d: d["basis"]["shells"].pop("H"), "BASIS_MISSING_ELEMENT"),
+    (lambda d: d.update(basis={"name": "MY-DZP-V2"}), "BASIS_NAME_UNSUPPORTED"),
+])
+def test_rejections(mutate, code):
+    doc = json.loads(json.dumps(WATER))
+    mutate(doc)
+    found = validate(doc)
+    assert code in [p.code for p in found]
+    assert all(p.message and p.fix for p in found)
+
+
+def test_zeta_message_names_element_and_shell():
+    doc = json.loads(json.dumps(WATER))
+    doc["basis"]["shells"]["H"] = [{"n": 1, "l": 0, "zeta": 0.38}]
+    (problem,) = validate(doc)
+    assert problem.message == "element H (1), shell 1s, zeta 0.38 < 0.45."
+
+
+def test_envelope_edges_accepted():
+    doc = json.loads(json.dumps(WATER))
+    doc["basis"]["shells"]["O"] += [{"n": 1, "l": 0, "zeta": 50.0}, {"n": 4, "l": 3, "zeta": 0.45},
+                                    {"n": 5, "l": 1, "zeta": 0.9}]
+    assert validate(doc) == []
+
+
+# ---- automatic options -------------------------------------------------------------------------
+
+CASES = json.loads((HERE / "auto_options_cases.json").read_text())["cases"]
+
+
+@pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
+def test_auto_options_match_production_rules(case):
+    got = auto_options(plan(parse(case["input"])).document())
+    want = case["expected"]
+    assert got["eri"] == want["eri"]
+    assert (got["tail"], got["tail_nodes"], got["three_centre"]) == (want["tail"], want["tail_nodes"], want["three_centre"])
+    assert got["one_centre"] == got["two_centre"] == "exact"
+
+
+def test_ft_eri_flags():
+    opts = auto_options(plan(parse(WATER)).document())
+    assert ft_eri_flags(opts, "t.bin")[-2:] == ["--tail-model", "t.bin"]
+    opts = {**opts, "tail": "rational_filon", "tail_nodes": 12}
+    assert ft_eri_flags(opts, None)[-2:] == ["--tail-nodes", "12"]
+
+
+def test_legendre_files_ship_for_every_auto_lmax():
+    for lmax in (34, 38):
+        assert (REPO / "data" / "legendre" / f"legendre_coefficients_L{lmax}.h5").is_file()
+
+
+# ---- driver end to end (fake engine) -----------------------------------------------------------
+
+@pytest.fixture
+def fake_engine(tmp_path, monkeypatch):
+    for name, mode in (("core", "core"), ("eri", "eri"), ("gto", "gto")):
+        script = tmp_path / name
+        script.write_text(f"#!/bin/sh\nexec {sys.executable} {HERE / 'fake_engine.py'} {mode} \"$@\"\n")
+        script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("STO_CORE_MATRICES_BINARY", str(tmp_path / "core"))
+    monkeypatch.setenv("FT_ERI_BINARY", str(tmp_path / "eri"))
+    monkeypatch.setenv("GTO_ERI_GPU_BINARY", str(tmp_path / "gto"))
+    monkeypatch.setenv("QE_STO_DATA_DIR", str(REPO / "data"))
+    return tmp_path
+
+
+def test_run_writes_the_documented_layout(fake_engine, capsys):
+    sys.path.insert(0, str(HERE))
+    from fake_engine import value
+
+    inp = fake_engine / "in.json"
+    inp.write_text(json.dumps(WATER))
+    out = fake_engine / "result.h5"
+    assert driver.main(["run", str(inp), "-o", str(out)]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["ok"] and summary["n_basis_functions"] == 7
+    assert not list(fake_engine.glob(".qe-sto-*"))
+    with h5py.File(out) as f:
+        assert f["meta"].attrs["format"] == "qe-sto-integrals-result"
+        assert f["meta"].attrs["eri_index"] == "slot_index"
+        assert json.loads(f["meta"].attrs["options_json"])["tail"] == "taylor_model"
+        assert json.loads(f["meta"].attrs["exact_reports_json"])["one_centre"]["count"] == "3"
+        assert f["geometry/Z"][...].tolist() == [8, 1, 1]
+        assert f["basis/l"][...].tolist() == [0, 0, 1, 1, 1, 0, 0]
+        assert f["S"].shape == f["H"].shape == (7, 7) and f["dipole"].shape == (3, 7, 7)
+        np.testing.assert_allclose(f["H"][...], f["T"][...] + f["V"][...])
+        eri = f["eri"][...]
+    assert eri.shape == (406,)
+    for s in range(406):
+        p, q = unpair(np.array([s]))
+        i, j = unpair(p)
+        k, l = unpair(q)
+        assert eri[s] == value(int(i[0]), int(j[0]), int(k[0]), int(l[0]))
+    assert read_eri(out, [(2, 3, 6, 0), (3, 2, 0, 6), (6, 0, 3, 2)]).tolist() == [value(2, 3, 6, 0)] * 3
+
+
+def test_run_rejects_bad_input_with_exit_2(fake_engine, capsys):
+    bad = json.loads(json.dumps(WATER))
+    bad["geometry"].pop("units")
+    inp = fake_engine / "bad.json"
+    inp.write_text(json.dumps(bad))
+    assert driver.main(["run", str(inp), "-o", str(fake_engine / "r.h5")]) == 2
+    assert json.loads(capsys.readouterr().out)["problems"][0]["code"] == "UNITS_MISSING"
+
+
+def test_engine_failure_exit_codes(fake_engine, monkeypatch, capsys):
+    broken = fake_engine / "broken"
+    broken.write_text("#!/bin/sh\necho 'CUDA error: out of memory' >&2\nexit 1\n")
+    broken.chmod(0o755)
+    monkeypatch.setenv("FT_ERI_BINARY", str(broken))
+    inp = fake_engine / "in.json"
+    inp.write_text(json.dumps(WATER))
+    assert driver.main(["run", str(inp), "-o", str(fake_engine / "r.h5")]) == 4
+    assert not (fake_engine / "r.h5").exists() and not list(fake_engine.glob(".qe-sto-*"))
+    nogpu = fake_engine / "nogpu"
+    nogpu.write_text("#!/bin/sh\necho 'no CUDA device' >&2\nexit 3\n")
+    nogpu.chmod(0o755)
+    monkeypatch.setenv("STO_CORE_MATRICES_BINARY", str(nogpu))
+    assert driver.main(["run", str(inp), "-o", str(fake_engine / "r.h5")]) == 3
+
+
+def test_check_command(tmp_path, capsys):
+    inp = tmp_path / "in.json"
+    inp.write_text(json.dumps(WATER))
+    assert driver.main(["check", str(inp)]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["n_basis_functions"] == 7 and out["eri_bytes"] == 8 * 406
+
+
+def _script(path, body):
+    path.write_text("#!/bin/sh\n" + body + "\n")
+    path.chmod(path.stat().st_mode | stat.S_IEXEC)
+    return path
+
+
+def test_validate_agrees_with_reference(fake_engine, capsys):
+    inp = fake_engine / "in.json"
+    inp.write_text(json.dumps(WATER))
+    out = fake_engine / "result.h5"
+    assert driver.main(["run", str(inp), "-o", str(out)]) == 0
+    capsys.readouterr()
+    assert driver.main(["validate", str(out), "--blocks", "5"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["ok"] and report["blocks"] > 0 and report["max_abs_diff"] == 0.0
+
+
+def test_selftest(fake_engine, monkeypatch, capsys):
+    bin_dir = fake_engine / "bin"
+    bin_dir.mkdir()
+    _script(bin_dir / "nvidia-smi", "echo 'Fake GPU, 16384 MiB, 1.0'")
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join(sys.path))
+    libexec = fake_engine / "prefix" / "libexec"
+    libexec.mkdir(parents=True)
+    _script(libexec / "passes", 'test -f "$1"')
+    _script(libexec / "no_device", "exit 77")
+    share = fake_engine / "share"
+    (share / "t").mkdir(parents=True)
+    (share / "t" / "data.json").write_text("{}")
+    manifest = share / "manifest.json"
+    manifest.write_text(json.dumps({"libexec": str(libexec), "tests": [
+        {"name": "unit.passes", "program": "passes", "args": ["@SELFTEST@/t/data.json"]},
+        {"name": "unit.no_device", "program": "no_device", "args": []}]}))
+    monkeypatch.setenv("QE_STO_SELFTEST_MANIFEST", str(manifest))
+    examples = fake_engine / "examples"
+    examples.mkdir()
+    (examples / "water_dzp.json").write_text((REPO / "examples" / "water_dzp.json").read_text())
+    monkeypatch.setenv("QE_STO_EXAMPLES_DIR", str(examples))
+
+    assert driver.main(["selftest", "--blocks", "4", "--work-dir", str(fake_engine)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    status = {c["name"]: c["ok"] for c in report["checks"]}
+    assert report["ok"] and report["gpus"] == ["Fake GPU, 16384 MiB, 1.0"]
+    assert status["unit.passes"] is True and status["unit.no_device"] is None
+    assert status["run.water_dzp"] and status["validate.water_dzp"] and status["determinism"]
+    assert status["example.cacl2"] is None  # not in the examples directory
+
+    _script(libexec / "passes", "exit 1")
+    assert driver.main(["selftest", "--blocks", "4", "--work-dir", str(fake_engine)]) == 5
+    assert json.loads(capsys.readouterr().out)["failed"] == ["unit.passes"]
+
+
+def test_selftest_without_gpu(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert driver.main(["selftest"]) == 3

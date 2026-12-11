@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "qe-sto-integrals": {
+      "type": "http",
+      "url": "https://eri.qendeavors.com/mcp",
+      "headers": {"Authorization": "Bearer ${QE_STO_INTEGRALS_TOKEN}"}
+    }
+  }
+}

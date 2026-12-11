@@ -1,0 +1,9 @@
+build*/
+.cache/
+.DS_Store
+
+# Generated caches and result arrays are never committed.
+*.h5
+*.hdf5
+*.npy
+*.npz

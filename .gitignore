@@ -1,0 +1,7 @@
+build*/
+__pycache__/
+*.egg-info/
+.venv/
+*.partial
+.qe-sto-*/
+data/taylor-tail/tail_tables_v1.bin

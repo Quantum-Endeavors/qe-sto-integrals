@@ -1,0 +1,252 @@
+{
+ "centers": [
+  {
+   "element": 8,
+   "center_id": 0,
+   "coordinates": [
+    0.0,
+    0.0,
+    0.22166487451620323
+   ]
+  },
+  {
+   "element": 1,
+   "center_id": 1,
+   "coordinates": [
+    0.0,
+    1.4309006221966674,
+    -0.8866594980648129
+   ]
+  },
+  {
+   "element": 1,
+   "center_id": 2,
+   "coordinates": [
+    0.0,
+    -1.4309006221966674,
+    -0.8866594980648129
+   ]
+  }
+ ],
+ "orbitals": [
+  {
+   "orbital_index": 0,
+   "center_id": 0,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "alpha": 8.372
+  },
+  {
+   "orbital_index": 1,
+   "center_id": 0,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "alpha": 11.48
+  },
+  {
+   "orbital_index": 2,
+   "center_id": 0,
+   "n": 2,
+   "l": 0,
+   "m": 0,
+   "alpha": 2.459
+  },
+  {
+   "orbital_index": 3,
+   "center_id": 0,
+   "n": 2,
+   "l": 0,
+   "m": 0,
+   "alpha": 1.639
+  },
+  {
+   "orbital_index": 4,
+   "center_id": 0,
+   "n": 2,
+   "l": 1,
+   "m": -1,
+   "alpha": 2.459
+  },
+  {
+   "orbital_index": 5,
+   "center_id": 0,
+   "n": 2,
+   "l": 1,
+   "m": 0,
+   "alpha": 2.459
+  },
+  {
+   "orbital_index": 6,
+   "center_id": 0,
+   "n": 2,
+   "l": 1,
+   "m": 1,
+   "alpha": 2.459
+  },
+  {
+   "orbital_index": 7,
+   "center_id": 0,
+   "n": 2,
+   "l": 1,
+   "m": -1,
+   "alpha": 1.639
+  },
+  {
+   "orbital_index": 8,
+   "center_id": 0,
+   "n": 2,
+   "l": 1,
+   "m": 0,
+   "alpha": 1.639
+  },
+  {
+   "orbital_index": 9,
+   "center_id": 0,
+   "n": 2,
+   "l": 1,
+   "m": 1,
+   "alpha": 1.639
+  },
+  {
+   "orbital_index": 10,
+   "center_id": 0,
+   "n": 3,
+   "l": 2,
+   "m": -2,
+   "alpha": 2.186
+  },
+  {
+   "orbital_index": 11,
+   "center_id": 0,
+   "n": 3,
+   "l": 2,
+   "m": -1,
+   "alpha": 2.186
+  },
+  {
+   "orbital_index": 12,
+   "center_id": 0,
+   "n": 3,
+   "l": 2,
+   "m": 0,
+   "alpha": 2.186
+  },
+  {
+   "orbital_index": 13,
+   "center_id": 0,
+   "n": 3,
+   "l": 2,
+   "m": 1,
+   "alpha": 2.186
+  },
+  {
+   "orbital_index": 14,
+   "center_id": 0,
+   "n": 3,
+   "l": 2,
+   "m": 2,
+   "alpha": 2.186
+  },
+  {
+   "orbital_index": 15,
+   "center_id": 1,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "alpha": 1.355
+  },
+  {
+   "orbital_index": 16,
+   "center_id": 1,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "alpha": 0.9837
+  },
+  {
+   "orbital_index": 17,
+   "center_id": 1,
+   "n": 2,
+   "l": 1,
+   "m": -1,
+   "alpha": 1.093
+  },
+  {
+   "orbital_index": 18,
+   "center_id": 1,
+   "n": 2,
+   "l": 1,
+   "m": 0,
+   "alpha": 1.093
+  },
+  {
+   "orbital_index": 19,
+   "center_id": 1,
+   "n": 2,
+   "l": 1,
+   "m": 1,
+   "alpha": 1.093
+  },
+  {
+   "orbital_index": 20,
+   "center_id": 2,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "alpha": 1.355
+  },
+  {
+   "orbital_index": 21,
+   "center_id": 2,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "alpha": 0.9837
+  },
+  {
+   "orbital_index": 22,
+   "center_id": 2,
+   "n": 2,
+   "l": 1,
+   "m": -1,
+   "alpha": 1.093
+  },
+  {
+   "orbital_index": 23,
+   "center_id": 2,
+   "n": 2,
+   "l": 1,
+   "m": 0,
+   "alpha": 1.093
+  },
+  {
+   "orbital_index": 24,
+   "center_id": 2,
+   "n": 2,
+   "l": 1,
+   "m": 1,
+   "alpha": 1.093
+  }
+ ],
+ "n_basis_functions": 25,
+ "n_pairs": 325,
+ "options": {
+  "lmax": 22,
+  "k_max": 40.0,
+  "projection_n_u": 48,
+  "radial_panels": 24,
+  "radial_order": 16,
+  "tail_exponent": 30.0,
+  "becke_iterations": 3,
+  "progress": false,
+  "overwrite": true,
+  "k_nodes": 96,
+  "k_scale": 8.0
+ },
+ "provenance": {
+  "kind": "synthetic-basis",
+  "note": "Water with a made-up double-zeta-plus-polarization STO basis (O: 1s x2, 2s x2, 2p x2, 3d; H: 1s x2, 2p). Test input only, not a basis set to use."
+ }
+}

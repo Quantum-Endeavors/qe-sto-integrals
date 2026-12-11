@@ -1,0 +1,902 @@
+{
+ "source": "production option rules as of 2026-12-10",
+ "cases": [
+  {
+   "name": "water_dz",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "O",
+       "x": 0,
+       "y": 0,
+       "z": 0.22
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 1.43,
+       "z": -0.89
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": -1.43,
+       "z": -0.89
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "O": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 7.66
+       },
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 9.3
+       },
+       {
+        "n": 2,
+        "l": 0,
+        "zeta": 1.7
+       },
+       {
+        "n": 2,
+        "l": 0,
+        "zeta": 2.6
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 1.3
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 3.1
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 0.76
+       },
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.28
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 34
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "three_centre": "off"
+   }
+  },
+  {
+   "name": "water_tight_core",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "O",
+       "x": 0,
+       "y": 0,
+       "z": 0.22
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 1.43,
+       "z": -0.89
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": -1.43,
+       "z": -0.89
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "O": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 13.5
+       },
+       {
+        "n": 2,
+        "l": 0,
+        "zeta": 2.0
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 1.5
+       },
+       {
+        "n": 3,
+        "l": 2,
+        "zeta": 2.0
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.0
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 1.5
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 34
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "three_centre": "off"
+   }
+  },
+  {
+   "name": "zeta_24_8",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "O",
+       "x": 0,
+       "y": 0,
+       "z": 0.22
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 1.43,
+       "z": -0.89
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": -1.43,
+       "z": -0.89
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "O": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 24.8
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 1.5
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.0
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 34
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "three_centre": "off"
+   }
+  },
+  {
+   "name": "zeta_24_81",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "O",
+       "x": 0,
+       "y": 0,
+       "z": 0.22
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 1.43,
+       "z": -0.89
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": -1.43,
+       "z": -0.89
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "O": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 24.81
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 1.5
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.0
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 34
+    },
+    "tail": "rational_filon",
+    "tail_nodes": 12,
+    "three_centre": "off"
+   }
+  },
+  {
+   "name": "zeta_25",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "O",
+       "x": 0,
+       "y": 0,
+       "z": 0.22
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 1.43,
+       "z": -0.89
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": -1.43,
+       "z": -0.89
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "O": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 25.0
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 1.5
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.0
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 34
+    },
+    "tail": "rational_filon",
+    "tail_nodes": 12,
+    "three_centre": "off"
+   }
+  },
+  {
+   "name": "zeta_25_01",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "O",
+       "x": 0,
+       "y": 0,
+       "z": 0.22
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 1.43,
+       "z": -0.89
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": -1.43,
+       "z": -0.89
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "O": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 25.01
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 1.5
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.0
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 34
+    },
+    "tail": "rational_filon",
+    "tail_nodes": 12,
+    "three_centre": "exact"
+   }
+  },
+  {
+   "name": "zeta_50",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "O",
+       "x": 0,
+       "y": 0,
+       "z": 0.22
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 1.43,
+       "z": -0.89
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": -1.43,
+       "z": -0.89
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "O": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 50.0
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 1.5
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.0
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 34
+    },
+    "tail": "rational_filon",
+    "tail_nodes": 12,
+    "three_centre": "exact"
+   }
+  },
+  {
+   "name": "diffuse_f_0_99",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "O",
+       "x": 0,
+       "y": 0,
+       "z": 0.22
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 1.43,
+       "z": -0.89
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": -1.43,
+       "z": -0.89
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "O": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 7.7
+       },
+       {
+        "n": 4,
+        "l": 3,
+        "zeta": 0.99
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.0
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 38
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "three_centre": "off"
+   }
+  },
+  {
+   "name": "f_1_0",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "O",
+       "x": 0,
+       "y": 0,
+       "z": 0.22
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 1.43,
+       "z": -0.89
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": -1.43,
+       "z": -0.89
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "O": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 7.7
+       },
+       {
+        "n": 4,
+        "l": 3,
+        "zeta": 1.0
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.0
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 34
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "three_centre": "off"
+   }
+  },
+  {
+   "name": "diffuse_d_only",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "O",
+       "x": 0,
+       "y": 0,
+       "z": 0.22
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 1.43,
+       "z": -0.89
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": -1.43,
+       "z": -0.89
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "O": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 7.7
+       },
+       {
+        "n": 3,
+        "l": 2,
+        "zeta": 0.5
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.0
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 34
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "three_centre": "off"
+   }
+  },
+  {
+   "name": "calcium_hydride",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "Ca",
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      {
+       "element": "H",
+       "x": 0,
+       "y": 0,
+       "z": 3.8
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "Ca": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 19.6
+       },
+       {
+        "n": 2,
+        "l": 0,
+        "zeta": 7.5
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 8.9
+       },
+       {
+        "n": 3,
+        "l": 0,
+        "zeta": 3.3
+       },
+       {
+        "n": 3,
+        "l": 1,
+        "zeta": 3.0
+       },
+       {
+        "n": 4,
+        "l": 0,
+        "zeta": 1.1
+       },
+       {
+        "n": 4,
+        "l": 0,
+        "zeta": 0.6
+       },
+       {
+        "n": 4,
+        "l": 1,
+        "zeta": 0.8
+       },
+       {
+        "n": 3,
+        "l": 2,
+        "zeta": 1.5
+       },
+       {
+        "n": 4,
+        "l": 3,
+        "zeta": 1.2
+       }
+      ],
+      "H": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 1.24
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 1.0
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 34
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "three_centre": "off"
+   }
+  },
+  {
+   "name": "potassium_tight",
+   "input": {
+    "geometry": {
+     "units": "bohr",
+     "atoms": [
+      {
+       "element": "K",
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      {
+       "element": "Cl",
+       "x": 0,
+       "y": 0,
+       "z": 5.1
+      }
+     ]
+    },
+    "basis": {
+     "shells": {
+      "K": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 30.1
+       },
+       {
+        "n": 2,
+        "l": 0,
+        "zeta": 9.0
+       },
+       {
+        "n": 2,
+        "l": 1,
+        "zeta": 11.0
+       },
+       {
+        "n": 4,
+        "l": 0,
+        "zeta": 0.5
+       },
+       {
+        "n": 4,
+        "l": 3,
+        "zeta": 0.7
+       }
+      ],
+      "Cl": [
+       {
+        "n": 1,
+        "l": 0,
+        "zeta": 16.4
+       },
+       {
+        "n": 3,
+        "l": 1,
+        "zeta": 2.0
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "eri": {
+     "k_max": 40.0,
+     "k_scale": 8.0,
+     "k_nodes": 96,
+     "projection_n_u": 48,
+     "radial_panels": 96,
+     "radial_order": 16,
+     "tail_exponent": 45.0,
+     "becke_iterations": 4,
+     "lmax": 38
+    },
+    "tail": "rational_filon",
+    "tail_nodes": 12,
+    "three_centre": "exact"
+   }
+  }
+ ]
+}

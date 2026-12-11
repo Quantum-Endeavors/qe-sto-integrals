@@ -1,0 +1,152 @@
+{
+ "centers": [
+  {
+   "center_id": 0,
+   "element": 1,
+   "coordinates": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "center_id": 1,
+   "element": 1,
+   "coordinates": [
+    0.0,
+    0.0,
+    1.8
+   ]
+  },
+  {
+   "center_id": 2,
+   "element": 1,
+   "coordinates": [
+    0.0,
+    0.0,
+    -1.8
+   ]
+  },
+  {
+   "center_id": 3,
+   "element": 1,
+   "coordinates": [
+    0.009,
+    0.0,
+    3.0
+   ]
+  },
+  {
+   "center_id": 4,
+   "element": 1,
+   "coordinates": [
+    1.0,
+    0.5,
+    -0.3
+   ]
+  }
+ ],
+ "orbitals": [
+  {
+   "orbital_index": 0,
+   "center_id": 0,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "zeta": 1.0
+  },
+  {
+   "orbital_index": 1,
+   "center_id": 1,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "zeta": 1.0
+  },
+  {
+   "orbital_index": 2,
+   "center_id": 2,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "zeta": 1.0
+  },
+  {
+   "orbital_index": 3,
+   "center_id": 3,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "zeta": 1.0
+  },
+  {
+   "orbital_index": 4,
+   "center_id": 4,
+   "n": 1,
+   "l": 0,
+   "m": 0,
+   "zeta": 1.0
+  },
+  {
+   "orbital_index": 5,
+   "center_id": 0,
+   "n": 2,
+   "l": 1,
+   "m": -1,
+   "zeta": 1.5
+  },
+  {
+   "orbital_index": 6,
+   "center_id": 0,
+   "n": 2,
+   "l": 1,
+   "m": 0,
+   "zeta": 1.5
+  },
+  {
+   "orbital_index": 7,
+   "center_id": 0,
+   "n": 2,
+   "l": 1,
+   "m": 1,
+   "zeta": 1.5
+  },
+  {
+   "orbital_index": 8,
+   "center_id": 3,
+   "n": 2,
+   "l": 1,
+   "m": -1,
+   "zeta": 1.5
+  },
+  {
+   "orbital_index": 9,
+   "center_id": 3,
+   "n": 2,
+   "l": 1,
+   "m": 0,
+   "zeta": 1.5
+  },
+  {
+   "orbital_index": 10,
+   "center_id": 3,
+   "n": 2,
+   "l": 1,
+   "m": 1,
+   "zeta": 1.5
+  }
+ ],
+ "n_basis_functions": 11,
+ "n_pairs": 66,
+ "options": {
+  "lmax": 22,
+  "k_max": 40.0,
+  "k_scale": 8.0,
+  "k_nodes": 96,
+  "projection_n_u": 48,
+  "radial_panels": 24,
+  "radial_order": 16,
+  "tail_exponent": 30.0,
+  "becke_iterations": 3
+ }
+}

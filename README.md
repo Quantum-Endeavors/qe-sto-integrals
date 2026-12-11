@@ -1,2 +1,61 @@
 # qe-sto-integrals
-Slater-type orbital integrals (ERIs, S, T, V, dipoles) on the GPU
+
+One- and two-electron integrals over **Slater-type orbitals** (STOs) on the GPU: overlap,
+kinetic, nuclear attraction, core Hamiltonian, dipole integrals and **every unique electron
+repulsion integral**, in one HDF5 file.
+
+```sh
+docker run --rm --gpus all -v "$PWD:/work" -w /work ghcr.io/quantum-endeavors/qe-sto-integrals \
+    run input.json -o result.h5
+```
+
+First time on a machine, check it: `docker run --rm --gpus all ghcr.io/quantum-endeavors/qe-sto-integrals
+selftest` runs the GPU unit tests and the bundled examples (`examples/`), compares sampled blocks
+with the independent reference program, and runs one example twice to check the output is bit for
+bit the same (`--full` adds a 260-function example; about 10 GB of RAM and disk).
+
+## What is exact and how accurate the rest is
+
+| integrals | method | accuracy |
+|---|---|---|
+| S, T | closed forms (same atom; two atoms in prolate spheroidal coordinates) | ~1e-13 |
+| one- and two-centre ERIs | closed forms | exact to rounding / ~4e-14 |
+| three- and four-centre ERIs | momentum-space contraction of Becke-partitioned pair densities (transformed Filon rule, bond-frame coupling), analytic momentum tail, exact (AA\|BC) pass for tight functions | ≤ 5.6e-12 against converged references (ζ ≤ 50) |
+| V, dipoles | Becke multi-centre grid | grid quantities |
+
+Details: `docs/accuracy.md`, and the method write-ups in `docs/methods/`.
+
+## Supported envelope
+
+H–Ca (Z = 1–20), s–f functions (l ≤ 3), 0.45 ≤ ζ ≤ 50 bohr⁻¹, up to 1024 basis functions. Inputs
+outside it are rejected with a code, a message and the fix (`docs/input-format.md`).
+
+## Repository
+
+| path | what |
+|---|---|
+| `engine/ft-eri` | `ft_eri`: the ERI program (pair representation generated on the GPU, contraction, tail, exact passes) |
+| `engine/eri` | the contraction library and the exact one-, two- and three-centre ERI code |
+| `engine/taylor-tail` | the Taylor-model momentum tail (CUDA library) |
+| `engine/core-matrices` | `sto-build-core-matrices`: S, T, V, H, dipoles |
+| `reference/gto-eri-gpu` | an independent reference: STOs expanded in Gaussians, refined until converged |
+| `python` | the `qe-sto-integrals` driver: validation, options, result file |
+| `examples` | example inputs (water, CaCl2, caffeine), also used by `selftest` |
+| `dataset` | how the gto-eri reference dataset was generated |
+| `data` | Legendre coupling tables (L34, L38) and the Taylor-tail tables |
+| `docs` | conventions, formats, options, accuracy, building; `docs/methods/` for the mathematics |
+| `skills`, `.claude-plugin` | an agent skill and Claude Code plugin for using the engine |
+
+## Start here
+
+- `docs/building.md`: Docker image, building from source, hardware.
+- `docs/input-format.md`, `docs/result-format.md`, `docs/conventions.md`.
+- `skills/qe-sto-integrals/examples/to_pyscf.py`: run RHF in PySCF on the result.
+
+For agents: `/plugin marketplace add Quantum-Endeavors/qe-sto-integrals`, then
+`/plugin install qe-sto-integrals` installs the skill (and, once the hosted service opens, its MCP
+connection, with the token in `QE_STO_INTEGRALS_TOKEN`).
+
+## License
+
+Apache-2.0 (`LICENSE`). If you use it in published work, please cite it (`CITATION.cff`).

@@ -1,0 +1,30 @@
+# clangd project config. The compilation database is build/compile_commands.json
+# (clangd finds build/ on its own; CompilationDatabase pins it explicitly).
+#
+# The CUDA TUs are compiled by nvcc, whose driver flags clangd/clang cannot
+# parse — the fragment below rewrites those entries into clang CUDA mode.
+# Requires CMAKE_CUDA_USE_RESPONSE_FILE_FOR_INCLUDES=OFF (set in CMakeLists.txt)
+# so the -I flags appear inline instead of in an nvcc-only --options-file.
+CompileFlags:
+  CompilationDatabase: build
+
+---
+If:
+  PathMatch: [.*\.cu, .*\.cuh]
+CompileFlags:
+  Compiler: clang++
+  Remove:
+    # nvcc-only flags clang's driver rejects or misreads.
+    - -forward-unknown-to-host-compiler
+    - --options-file*
+    - --generate-code*
+    - -Xcompiler*
+    - -x            # nvcc spells the language "cu"; clang spells it "cuda"
+  Add:
+    - -xcuda
+    - --cuda-path=/usr/local/cuda
+    # Index for one architecture only (the dev V100); the sm_80 half of the
+    # fat binary adds nothing for diagnostics and doubles device compilation.
+    - --cuda-gpu-arch=sm_70
+    # clang releases often trail the installed toolkit version; don't refuse.
+    - --no-cuda-version-check
