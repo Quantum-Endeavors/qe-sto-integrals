@@ -1,0 +1,1052 @@
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/reference.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 38,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 128,
+      "projection_n_u": 48,
+      "radial_panels": 128,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.4998520619701594,
+    "eri_seconds": 4.668986761011183,
+    "eri_contraction_seconds": 4.656986761011184,
+    "write_seconds": 0.22466906101908535,
+    "total_seconds": 6.395192737923935,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.012,
+        "added_seconds": 0.012
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.785,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+Overwritten attributes  get_hcore get_ovlp  of <class 'pyscf.scf.hf.RHF'>
+/workspace/ijqc/venv/lib/python3.14/site-packages/pyscf/gto/mole.py:1334: UserWarning: Function mol.dumps drops attribute energy_nuc because it is not JSON-serializable
+  warnings.warn(msg)
+converged SCF energy = -152.867711658379
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/default.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.3399237099802122,
+    "eri_seconds": 2.8885580099886283,
+    "eri_contraction_seconds": 2.8765580099886283,
+    "write_seconds": 0.1801334690535441,
+    "total_seconds": 4.409645859966986,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.012,
+        "added_seconds": 0.012
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.828,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711658378
+sweep default: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/paper_settings.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 22,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 24,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "none",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.3665131879970431,
+    "eri_seconds": 1.5136213150108233,
+    "eri_contraction_seconds": 1.2916213150108233,
+    "write_seconds": 0.18385497597046196,
+    "total_seconds": 3.065008054021746,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.014,
+        "added_seconds": 0.014
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.779,
+        "added_seconds": 0.208
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711649927
+sweep paper_settings: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/lmax22.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 22,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.3612149039981887,
+    "eri_seconds": 1.50862137589138,
+    "eri_contraction_seconds": 1.3786213758913801,
+    "write_seconds": 0.17189208697527647,
+    "total_seconds": 3.0425996080739424,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.013,
+        "added_seconds": 0.013
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.805,
+        "added_seconds": 0.117
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711622901
+sweep lmax22: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/lmax26.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 26,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.4739096749108285,
+    "eri_seconds": 1.7633795749861747,
+    "eri_contraction_seconds": 1.7513795749861747,
+    "write_seconds": 0.19058098504319787,
+    "total_seconds": 3.42902644793503,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.012,
+        "added_seconds": 0.012
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.821,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711658826
+sweep lmax26: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/lmax30.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 30,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.3080286430194974,
+    "eri_seconds": 2.166679832036607,
+    "eri_contraction_seconds": 2.154679832036607,
+    "write_seconds": 0.18125563801731914,
+    "total_seconds": 3.6568243330111727,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.012,
+        "added_seconds": 0.012
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.803,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711658369
+sweep lmax30: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/radial24.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 24,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.4117066150065511,
+    "eri_seconds": 2.670771962031722,
+    "eri_contraction_seconds": 2.659771962031722,
+    "write_seconds": 0.1741853019921109,
+    "total_seconds": 4.257694746018387,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.011,
+        "added_seconds": 0.011
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.805,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.86771165701
+sweep radial24: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/radial48.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 48,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.4718148310203105,
+    "eri_seconds": 2.761993829975836,
+    "eri_contraction_seconds": 2.749993829975836,
+    "write_seconds": 0.17593133496120572,
+    "total_seconds": 4.410780105972663,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.012,
+        "added_seconds": 0.012
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.842,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711658378
+sweep radial48: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/knodes48.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 48,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.3800133430631831,
+    "eri_seconds": 1.5899759460007772,
+    "eri_contraction_seconds": 1.5779759460007772,
+    "write_seconds": 0.15895526006352156,
+    "total_seconds": 3.129917428945191,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.012,
+        "added_seconds": 0.012
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.822,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.86771165835
+sweep knodes48: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/knodes64.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 64,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.3626950540347025,
+    "eri_seconds": 1.9916572839720175,
+    "eri_contraction_seconds": 1.9786572839720176,
+    "write_seconds": 0.17790751694701612,
+    "total_seconds": 3.533330414094962,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.013,
+        "added_seconds": 0.013
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.854,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711658379
+sweep knodes64: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/kmax30.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 30.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.4044400230050087,
+    "eri_seconds": 2.797472079982981,
+    "eri_contraction_seconds": 2.785472079982981,
+    "write_seconds": 0.18172989401500672,
+    "total_seconds": 4.384728100965731,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.012,
+        "added_seconds": 0.012
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.826,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711658379
+sweep kmax30: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/kmax50.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 50.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.3960205441107973,
+    "eri_seconds": 2.856494845938869,
+    "eri_contraction_seconds": 2.844494845938869,
+    "write_seconds": 0.17763348598964512,
+    "total_seconds": 4.431246647960506,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.012,
+        "added_seconds": 0.012
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.838,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711658378
+sweep kmax50: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/notail_kmax40.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "none",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.4155574109172449,
+    "eri_seconds": 2.779498910997063,
+    "eri_contraction_seconds": 2.767498910997063,
+    "write_seconds": 0.17562007100787014,
+    "total_seconds": 4.371629964909516,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.012,
+        "added_seconds": 0.012
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.783,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711686773
+sweep notail_kmax40: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/notail_kmax60.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 60.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "none",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.5126568130217493,
+    "eri_seconds": 2.770065082004294,
+    "eri_contraction_seconds": 2.7590650820042937,
+    "write_seconds": 0.17749283998273313,
+    "total_seconds": 4.461193413939327,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.011,
+        "added_seconds": 0.011
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.792,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711660108
+sweep notail_kmax60: done
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/sweep/notail_kmax80.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 80.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "none",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.4079745089402422,
+    "eri_seconds": 2.721274586976506,
+    "eri_contraction_seconds": 2.709274586976506,
+    "write_seconds": 0.18062957900110632,
+    "total_seconds": 4.310943207936361,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.012,
+        "added_seconds": 0.012
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.778,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867711658617
+sweep notail_kmax80: done
