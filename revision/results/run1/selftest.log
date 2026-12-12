@@ -1,0 +1,21 @@
+progress: stage=selftest eri.three_centre.exact ok
+progress: stage=selftest eri.cudax.device_buf ok
+progress: stage=selftest ft_eri.tail_rule ok
+progress: stage=selftest ft_eri.moments_water_dzp ok
+progress: stage=selftest ft_eri.moments_poles ok
+progress: stage=selftest ft_eri.tail_samples_water_dzp ok
+progress: stage=selftest gto_eri_gpu.closed_forms ok
+Traceback (most recent call last):
+  File "/workspace/ijqc/venv/bin/qe-sto-integrals", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/workspace/ijqc/venv/lib/python3.14/site-packages/qe_sto_integrals/driver.py", line 520, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/workspace/ijqc/venv/lib/python3.14/site-packages/qe_sto_integrals/driver.py", line 440, in cmd_selftest
+    work = Path(tempfile.mkdtemp(prefix="qe-sto-selftest-", dir=args.work_dir))
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/linuxbrew/.linuxbrew/opt/python@3.14/lib/python3.14/tempfile.py", line 381, in mkdtemp
+    _os.mkdir(file, 0o700)
+    ~~~~~~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/ijqc/selftest/qe-sto-selftest-jb9hay36'
