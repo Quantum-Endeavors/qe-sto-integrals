@@ -141,6 +141,35 @@ def _report_lines(stdout: str) -> dict[str, dict[str, str]]:
     return out
 
 
+#: The exact passes in the order ft_eri applies them.
+EXACT_PASSES = ("one_centre", "two_centre", "three_centre")
+
+
+def _ms(report: dict[str, str], *keys: str) -> float:
+    return sum(float(report.get(k, 0) or 0) for k in keys) / 1000.0
+
+
+def exact_pass_timing(reports: dict[str, dict[str, str]]) -> dict[str, dict[str, Any]]:
+    """Per exact pass: ``mode``, ``entries`` (ERIs it overwrote with exact values), ``seconds``
+    (its own compute time) and ``added_seconds`` (how much it lengthened the ERI step). The two-
+    and three-centre passes run in the background while the contraction runs, so only their wait
+    (and the two-centre patching) adds wall time; the one-centre pass runs inline."""
+    out: dict[str, dict[str, Any]] = {}
+    for name in EXACT_PASSES:
+        r = reports.get(name)
+        if r is None:
+            continue
+        if name == "one_centre":
+            seconds = added = _ms(r, "evaluate_ms", "apply_ms")
+        elif name == "two_centre":
+            seconds, added = _ms(r, "evaluate_ms"), _ms(r, "wait_ms", "apply_ms")
+        else:
+            seconds, added = _ms(r, "evaluate_ms"), _ms(r, "wait_ms")
+        out[name] = {"mode": r.get("mode", "exact"), "entries": int(r.get("count", 0) or 0),
+                     "seconds": round(seconds, 3), "added_seconds": round(added, 3)}
+    return out
+
+
 # ---- commands ----------------------------------------------------------------------------------
 
 def _load(path: str) -> Any:
@@ -197,7 +226,7 @@ def cmd_run(args) -> int:
     output = Path(args.output)
     work_root = Path(args.work_dir) if args.work_dir else output.parent
     work = Path(tempfile.mkdtemp(prefix=".qe-sto-", dir=work_root))
-    timing: dict[str, float] = {}
+    timing: dict[str, Any] = {}
     t_start = time.monotonic()
     try:
         core_plan, eri_plan = work / "core_plan.json", work / "eri_plan.json"
@@ -216,6 +245,10 @@ def cmd_run(args) -> int:
         stdout = _run([eri_bin, str(eri_plan), "-c", str(coefficients), "-o", str(work / "eri.h5"), "--progress",
                        *ft_eri_flags(options, tables)], stage="eri")
         timing["eri_seconds"] = time.monotonic() - t0
+        reports = _report_lines(stdout)
+        passes = exact_pass_timing(reports)
+        timing["eri_contraction_seconds"] = max(
+            0.0, timing["eri_seconds"] - sum(p["added_seconds"] for p in passes.values()))
 
         from .result import write_result  # numpy/h5py only when needed
 
@@ -232,12 +265,13 @@ def cmd_run(args) -> int:
             "created_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
             "input_sha256": hashlib.sha256(raw).hexdigest(),
             "options_json": options,
-            "exact_reports_json": _report_lines(stdout),
+            "exact_reports_json": reports,
         }
         write_result(output, document=doc, core_path=work / "core.h5", eri_path=work / "eri.h5",
                      meta=meta, progress=progress)
         timing["write_seconds"] = time.monotonic() - t0
         timing["total_seconds"] = time.monotonic() - t_start
+        timing["exact_passes"] = passes
         import h5py
 
         with h5py.File(output, "r+") as f:

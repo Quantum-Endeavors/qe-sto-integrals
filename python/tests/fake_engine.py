@@ -55,6 +55,10 @@ def ft_eri(argv):
         f.attrs["one_centre"] = "closed_form"
         f.attrs["n_one_centre"] = 3
     print("ONE_CENTRE mode=exact count=3 evaluate_ms=0.1 apply_ms=0.1 max_abs_correction=1e-9")
+    print("TWO_CENTRE mode=exact count=40 atom_pairs=3 skipped_pairs=0 evaluate_ms=300.0 wait_ms=20.0 "
+          "apply_ms=5.0 max_abs_correction=1e-12")
+    print("THREE_CENTRE mode=exact count=120 triples=1 skipped_triples=0 unselected_triples=0 shell_pairs=2/4 "
+          "grid_points=1000 evaluate_ms=1500.0 wait_ms=250.0 max_abs_correction=3e-12 device=cuda")
     print("progress: 1/1 tasks", file=sys.stderr)
 
 

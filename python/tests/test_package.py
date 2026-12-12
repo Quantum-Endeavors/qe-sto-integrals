@@ -163,6 +163,14 @@ def test_run_writes_the_documented_layout(fake_engine, capsys):
         assert f["meta"].attrs["eri_index"] == "slot_index"
         assert json.loads(f["meta"].attrs["options_json"])["tail"] == "taylor_model"
         assert json.loads(f["meta"].attrs["exact_reports_json"])["one_centre"]["count"] == "3"
+        assert json.loads(f["meta"].attrs["timing_json"])["exact_passes"] == summary["timing"]["exact_passes"]
+    passes = summary["timing"]["exact_passes"]
+    assert passes["one_centre"] == {"mode": "exact", "entries": 3, "seconds": 0.0, "added_seconds": 0.0}
+    assert passes["two_centre"] == {"mode": "exact", "entries": 40, "seconds": 0.3, "added_seconds": 0.025}
+    assert passes["three_centre"] == {"mode": "exact", "entries": 120, "seconds": 1.5, "added_seconds": 0.25}
+    t = summary["timing"]
+    assert t["eri_contraction_seconds"] == pytest.approx(max(0.0, t["eri_seconds"] - 0.275), abs=1e-6)
+    with h5py.File(out) as f:
         assert f["geometry/Z"][...].tolist() == [8, 1, 1]
         assert f["basis/l"][...].tolist() == [0, 0, 1, 1, 1, 0, 0]
         assert f["S"].shape == f["H"].shape == (7, 7) and f["dipole"].shape == (3, 7, 7)
