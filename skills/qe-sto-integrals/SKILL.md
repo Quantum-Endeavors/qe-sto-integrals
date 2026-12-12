@@ -244,7 +244,7 @@ All figures are maximum absolute errors (hartree for energies, atomic units othe
 | quantity | how | accuracy |
 |---|---|---|
 | S, T | closed forms (same atom: Gamma functions; two atoms: Mulliken's prolate spheroidal form) | ~1e-13 vs converged quadrature and 50-digit evaluation |
-| V (nuclear attraction) | Becke multi-centre grid, 48×96 angular | grid quantity; see below |
+| V (nuclear attraction) | Becke multi-centre grid, 64 radial panels, 48×96 angular | energy error ≤ 1e-7 Eh in the cases below |
 | dipoles | Becke grid; same-atom pairs use the exact overlap | grid quantity |
 | one-centre ERIs | closed form (Gaunt coefficients × radial integrals) | exact to rounding |
 | two-centre ERIs | prolate spheroidal coordinates (closed-form potential; Neumann expansion) | ~4e-14 vs gto-eri |
@@ -256,8 +256,26 @@ The 3- and 4-centre figures are against the gto-eri reference dataset (`../datas
 converged by three agreeing refinement levels (rel 1e-12, abs 1e-13), at the automatic options
 (`options.md`). Within the supported envelope (ζ ≤ 50) nothing measured exceeded 1e-11.
 
-**Not yet published here** (being measured for this release): V's error at the 48×96 grid against
-a converged reference, and the end-to-end check of this repository's build on whole molecules.
+**V (nuclear attraction).** Energy error caused by V's grid, in Eh: for atoms against the same
+calculation with every integral in closed form; for molecules as tr[D ΔV] against a 512-panel grid
+with each atom's own-nucleus terms in closed form (in the atoms this estimate matched the true
+energy difference within ~3 %).
+
+| case | 16 panels (the earlier default) | 64 panels (default) |
+|---|---|---|
+| Ca atom, TZ | −0.325 | 3.7e-10 |
+| Ca atom, DZ | −7.35e-3 | 8.4e-10 |
+| Ar atom, TZ | −2.66e-6 | 1.8e-9 |
+| KH | −0.135 | 5.0e-8 |
+| H2S | −2.7e-3 | 1.0e-8 |
+| H2S, S 1s at ζ = 50 | −0.315 | −7.6e-10 |
+
+More panels do not improve on 64. The cause at 16 was a tight 1s next to diffuse functions: the
+radial grid's outer radius follows the most diffuse function, so each of 16 equal panels was
+1.7–3.4 bohr wide.
+
+**Not yet published here** (being measured for this release): the end-to-end check of this
+repository's build on whole molecules.
 `qe-sto-integrals validate result.h5` lets anyone recompute random 3-/4-centre blocks of their own
 result with `gto-eri-gpu` and compare.
 

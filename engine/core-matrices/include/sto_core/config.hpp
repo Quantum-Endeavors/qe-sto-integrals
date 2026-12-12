@@ -7,7 +7,7 @@ namespace sto_core {
 // Grid options, read from the plan's "options" object. Defaults were calibrated by a
 // grid-convergence sweep (README "Accuracy").
 struct CoreMatrixOptions {
-    int radial_panels = 16;
+    int radial_panels = 64;  // 16 under-resolves V for a tight 1s next to diffuse functions
     int radial_order = 22;
     // 48 x 96 since 2026-10 (was 24 x 48): see README "Accuracy".
     int angular_n_u = 48;

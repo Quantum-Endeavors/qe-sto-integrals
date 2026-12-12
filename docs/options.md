@@ -24,9 +24,12 @@ file (`/meta` `options_json`). Call `ft_eri` directly to choose others.
 
 | option | value |
 |---|---|
-| `radial_panels`, `radial_order` | 16, 22 |
+| `radial_panels`, `radial_order` | 64, 22 |
 | `angular_n_u` × `angular_n_phi` | 48 × 96 |
 | `tail_exponent` | 30 |
 | `becke_iterations` | 3 |
 
-S and T are exact regardless (closed forms); these settings govern V and the dipoles.
+S and T are exact regardless (closed forms); these settings govern V and the dipoles. The radial
+grid's outer radius follows the most diffuse function and is cut into equal panels, so a tight 1s
+next to diffuse functions (K, Ca; to a lesser degree Na, Mg, S) needs many of them: 16 panels left
+V up to 0.3 Eh too attractive, 64 bring every tested case below 1e-7 Eh (`accuracy.md`).

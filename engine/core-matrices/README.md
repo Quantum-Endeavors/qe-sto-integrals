@@ -29,7 +29,7 @@ runs it for you and copies the matrices into its result file.
   two-centre dipole integrals. For same-centre dipole pairs the `X_k S` part uses the exact
   overlap, `<mu|x_k|nu> = X_k S_exact + <mu|x_k - X_k|nu>`.
 
-Grid options come from the plan's `"options"` object: `radial_panels` 16, `radial_order` 22,
+Grid options come from the plan's `"options"` object: `radial_panels` 64, `radial_order` 22,
 `angular_n_u` 48, `angular_n_phi` 96, `tail_exponent` 30, `becke_iterations` 3 (defaults).
 
 ## Accuracy

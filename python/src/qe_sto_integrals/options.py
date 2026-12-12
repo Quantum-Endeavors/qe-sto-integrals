@@ -8,7 +8,7 @@ with for a given plan. docs/options.md explains each rule and the measurement be
   else ``rational_filon`` with 12 nodes.
 - exact (AA|BC) three-centre pass: on when some zeta > 25.
 - one- and two-centre ERIs: exact.
-- core matrices: ``radial_panels`` 16, ``radial_order`` 22, ``angular_n_u`` 48, ``angular_n_phi``
+- core matrices: ``radial_panels`` 64, ``radial_order`` 22, ``angular_n_u`` 48, ``angular_n_phi``
   96, ``tail_exponent`` 30, ``becke_iterations`` 3.
 """
 
@@ -43,7 +43,9 @@ TAYLOR_MODEL_ZETA_PER_K = 0.62
 TAIL_NODES = 12
 
 CORE_DEFAULTS: dict[str, Any] = {
-    "radial_panels": 16,
+    #: 16 equal panels left V_ne off by up to 0.3 Eh for a tight 1s next to diffuse functions
+    #: (K, Ca; less for Na, Mg, S); 64 brings it below 1e-7 Eh (accuracy.md).
+    "radial_panels": 64,
     "radial_order": 22,
     "angular_n_u": 48,
     "angular_n_phi": 96,

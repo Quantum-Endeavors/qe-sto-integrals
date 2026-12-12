@@ -274,3 +274,12 @@ def test_selftest(fake_engine, monkeypatch, capsys):
 def test_selftest_without_gpu(monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("PATH", str(tmp_path))
     assert driver.main(["selftest"]) == 3
+
+
+def test_core_grid_resolves_tight_cores():
+    """16 equal radial panels left V_ne up to 0.3 Eh off for a tight 1s next to diffuse functions
+    (docs/accuracy.md); the default is 64."""
+    from qe_sto_integrals.options import auto_options
+
+    doc = plan(parse(WATER)).document()
+    assert auto_options(doc)["core"]["radial_panels"] == 64
