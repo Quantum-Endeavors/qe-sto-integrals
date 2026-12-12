@@ -5,3 +5,4 @@
 2026-12-12T21:52:46Z FAILED selftest (11 s), see selftest.log
 2026-12-12T21:52:53Z ok table1 (3 s)
 2026-12-12T21:53:04Z ok run_eo_dzp_eq (5 s)
+2026-12-12T21:53:15Z ok rhf_eo_dzp_eq (2 s)

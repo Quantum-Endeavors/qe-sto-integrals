@@ -1,0 +1,13 @@
+Overwritten attributes  get_hcore get_ovlp  of <class 'pyscf.scf.hf.RHF'>
+/workspace/ijqc/venv/lib/python3.14/site-packages/pyscf/gto/mole.py:1334: UserWarning: Function mol.dumps drops attribute energy_nuc because it is not JSON-serializable
+  warnings.warn(msg)
+converged SCF energy = -152.867711658379
+{
+ "e_rhf": -152.86771165837862,
+ "converged": true,
+ "e_nuc": 76.49873431447847,
+ "scf_seconds": 1.0007950389990583,
+ "min_overlap_eigenvalue": 0.00079284822766867,
+ "homo": -0.4657618407116497,
+ "lumo": 0.18154787778063053
+}
