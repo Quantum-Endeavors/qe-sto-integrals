@@ -2,7 +2,7 @@
 # IJQC revision runs on a rented GPU. Started by revision/onstart.sh on a Vast.ai instance; every step's
 # output is committed to the ijqc-revision branch (revision/results/<RUN>/), with status.log as progress.
 set -uo pipefail
-RUN=${RUN:-run1}
+RUN=${RUN:-run2}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$REPO/revision/results/$RUN
 W=/workspace/ijqc
@@ -64,6 +64,7 @@ cd "$REPO/revision"
 step deps deps || exit 1
 step build build || exit 1
 step data data || exit 1
+mkdir -p "$W/selftest"
 step selftest qe-sto-integrals selftest --work-dir "$W/selftest"
 # Table 1 functions (zeta = 1 on x = 0..3 bohr): real-harmonic ERIs, converted to complex m afterwards
 step table1 bash -c "qe-sto-integrals run inputs/table1_zeta1.json -o '$OUT/table1_zeta1.h5' > '$OUT/table1_zeta1.json'"
@@ -73,7 +74,5 @@ for g in eo_dzp_eq eo_dzp_stretched; do
     step "validate_$g" bash -c "qe-sto-integrals validate '$OUT/$g.h5' --blocks 200 --min-centres 4 > '$OUT/$g.validate.json'"
     step "sample_$g" python sample4c.py "$OUT/$g.h5" "$OUT/$g.sample.json"
 done
-step sweep python sweep.py inputs/eo_dzp_eq.json "$W/sweep"
-cp "$W/sweep/sweep.json" "$OUT/sweep.json" 2>/dev/null
-step table1_ref python sample4c.py "$OUT/table1_zeta1.h5" "$OUT/table1_vs_gto.json" --all
+step sweep bash -c "python sweep.py inputs/eo_dzp_eq.json '$W/sweep'; rc=\$?; cp '$W/sweep/sweep.json' '$OUT/sweep.json'; exit \$rc"
 status "done"

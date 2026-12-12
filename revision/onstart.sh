@@ -9,4 +9,4 @@ fi
 cd qe-sto-integrals
 git config user.name "ijqc-revision-runner"
 git config user.email "ijqc-revision-runner@users.noreply.github.com"
-RUN=${RUN:-run1} nohup timeout 5h bash revision/gpu_job.sh > /workspace/ijqc/job.log 2>&1 &
+RUN=${RUN:-run2} nohup timeout 5h bash revision/gpu_job.sh > /workspace/ijqc/job.log 2>&1 &
