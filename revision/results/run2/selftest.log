@@ -1,0 +1,185 @@
+progress: stage=selftest eri.three_centre.exact ok
+progress: stage=selftest eri.cudax.device_buf ok
+progress: stage=selftest ft_eri.tail_rule ok
+progress: stage=selftest ft_eri.moments_water_dzp ok
+progress: stage=selftest ft_eri.moments_poles ok
+progress: stage=selftest ft_eri.tail_samples_water_dzp ok
+progress: stage=selftest gto_eri_gpu.closed_forms ok
+progress: stage=selftest run.water_dzp ok
+progress: stage=selftest validate.water_dzp ok
+progress: stage=selftest run.water_tight_core_diffuse_f ok
+progress: stage=selftest validate.water_tight_core_diffuse_f ok
+progress: stage=selftest run.cacl2 ok
+progress: stage=selftest validate.cacl2 ok
+progress: stage=selftest determinism ok
+{
+  "ok": true,
+  "engine_version": "0.1.0",
+  "gpus": [
+    "Tesla V100-PCIE-32GB, 32768 MiB, 580.178.04"
+  ],
+  "failed": [],
+  "checks": [
+    {
+      "name": "eri.three_centre.exact",
+      "ok": true,
+      "seconds": 0.92
+    },
+    {
+      "name": "eri.cudax.device_buf",
+      "ok": true,
+      "seconds": 0.38
+    },
+    {
+      "name": "ft_eri.tail_rule",
+      "ok": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "ft_eri.moments_water_dzp",
+      "ok": true,
+      "seconds": 0.74
+    },
+    {
+      "name": "ft_eri.moments_poles",
+      "ok": true,
+      "seconds": 0.67
+    },
+    {
+      "name": "ft_eri.tail_samples_water_dzp",
+      "ok": true,
+      "seconds": 1.2
+    },
+    {
+      "name": "gto_eri_gpu.closed_forms",
+      "ok": true,
+      "seconds": 6.0
+    },
+    {
+      "name": "run.water_dzp",
+      "ok": true,
+      "seconds": 2.0,
+      "n_basis_functions": 25,
+      "timing": {
+        "core_seconds": 0.6650946020381525,
+        "eri_seconds": 0.9457702339859679,
+        "eri_contraction_seconds": 0.9287702339859679,
+        "write_seconds": 0.03657063900027424,
+        "total_seconds": 1.8498069520574063,
+        "exact_passes": {
+          "one_centre": {
+            "mode": "exact",
+            "entries": 7500,
+            "seconds": 0.002,
+            "added_seconds": 0.002
+          },
+          "two_centre": {
+            "mode": "exact",
+            "entries": 30850,
+            "seconds": 0.29,
+            "added_seconds": 0.015
+          },
+          "three_centre": {
+            "mode": "off",
+            "entries": 0,
+            "seconds": 0.0,
+            "added_seconds": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "validate.water_dzp",
+      "ok": true,
+      "seconds": 3.52,
+      "entries": 2414,
+      "max_abs_diff": 1.6930901125533637e-15
+    },
+    {
+      "name": "run.water_tight_core_diffuse_f",
+      "ok": true,
+      "seconds": 2.28,
+      "n_basis_functions": 32,
+      "timing": {
+        "core_seconds": 0.6446273420006037,
+        "eri_seconds": 1.2105346919270232,
+        "eri_contraction_seconds": 1.1985346919270232,
+        "write_seconds": 0.0459155939752236,
+        "total_seconds": 2.1210827940376475,
+        "exact_passes": {
+          "one_centre": {
+            "mode": "exact",
+            "entries": 32371,
+            "seconds": 0.007,
+            "added_seconds": 0.007
+          },
+          "two_centre": {
+            "mode": "exact",
+            "entries": 80060,
+            "seconds": 0.469,
+            "added_seconds": 0.0
+          },
+          "three_centre": {
+            "mode": "exact",
+            "entries": 5075,
+            "seconds": 0.122,
+            "added_seconds": 0.005
+          }
+        }
+      }
+    },
+    {
+      "name": "validate.water_tight_core_diffuse_f",
+      "ok": true,
+      "seconds": 5.05,
+      "entries": 3878,
+      "max_abs_diff": 6.99787450209044e-14
+    },
+    {
+      "name": "run.cacl2",
+      "ok": true,
+      "seconds": 3.78,
+      "n_basis_functions": 60,
+      "timing": {
+        "core_seconds": 0.8146746410056949,
+        "eri_seconds": 2.2711017209803686,
+        "eri_contraction_seconds": 1.5581017209803685,
+        "write_seconds": 0.25808270706329495,
+        "total_seconds": 3.6270487579749897,
+        "exact_passes": {
+          "one_centre": {
+            "mode": "exact",
+            "entries": 85338,
+            "seconds": 0.021,
+            "added_seconds": 0.021
+          },
+          "two_centre": {
+            "mode": "exact",
+            "entries": 902496,
+            "seconds": 1.555,
+            "added_seconds": 0.692
+          },
+          "three_centre": {
+            "mode": "off",
+            "entries": 0,
+            "seconds": 0.0,
+            "added_seconds": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "validate.cacl2",
+      "ok": true,
+      "seconds": 4.99,
+      "entries": 6612,
+      "max_abs_diff": 1.1030222281339583e-14
+    },
+    {
+      "name": "determinism",
+      "ok": true,
+      "seconds": 1.95,
+      "compared": "water_dzp: eri, S, T, V, dipole"
+    }
+  ]
+}
