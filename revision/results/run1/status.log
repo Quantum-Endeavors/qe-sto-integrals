@@ -4,3 +4,4 @@
 2026-12-12T21:52:30Z ok data (19 s)
 2026-12-12T21:52:46Z FAILED selftest (11 s), see selftest.log
 2026-12-12T21:52:53Z ok table1 (3 s)
+2026-12-12T21:53:04Z ok run_eo_dzp_eq (5 s)
