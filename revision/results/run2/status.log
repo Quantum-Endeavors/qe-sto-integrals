@@ -1,0 +1,16 @@
+2026-12-12T22:25:23Z started on 8bd4521bdf84
+2026-12-12T22:27:51Z ok deps (138 s)
+2026-12-12T22:29:18Z ok build (82 s)
+2026-12-12T22:29:44Z ok data (21 s)
+2026-12-12T22:30:23Z ok selftest (35 s)
+2026-12-12T22:30:31Z ok table1 (3 s)
+2026-12-12T22:30:42Z ok run_eo_dzp_eq (5 s)
+2026-12-12T22:30:53Z ok rhf_eo_dzp_eq (2 s)
+2026-12-12T22:31:08Z ok validate_eo_dzp_eq (9 s)
+2026-12-12T22:31:24Z ok sample_eo_dzp_eq (11 s)
+2026-12-12T22:31:34Z ok run_eo_dzp_stretched (5 s)
+2026-12-12T22:31:46Z ok rhf_eo_dzp_stretched (3 s)
+2026-12-12T22:31:59Z ok validate_eo_dzp_stretched (9 s)
+2026-12-12T22:32:14Z ok sample_eo_dzp_stretched (10 s)
+2026-12-12T22:33:44Z ok sweep (84 s)
+2026-12-12T22:33:49Z done

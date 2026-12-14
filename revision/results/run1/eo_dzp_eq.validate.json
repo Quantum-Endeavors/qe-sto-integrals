@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "blocks": 200,
+  "not_converged_blocks": 0,
+  "entries": 10312,
+  "max_abs_diff": 2.2268645261114273e-14,
+  "worst_entry": {
+    "ijkl": [
+      54,
+      15,
+      40,
+      62
+    ],
+    "result": -0.012526100865626475,
+    "reference": -0.012526100865604206
+  },
+  "tolerance": {
+    "abs": 1e-10,
+    "rel": 1e-08
+  }
+}

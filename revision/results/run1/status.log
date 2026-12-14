@@ -1,0 +1,15 @@
+2026-12-12T21:48:13Z started on 2725afd78578
+2026-12-12T21:50:40Z ok deps (137 s)
+2026-12-12T21:52:05Z ok build (80 s)
+2026-12-12T21:52:30Z ok data (19 s)
+2026-12-12T21:52:46Z FAILED selftest (11 s), see selftest.log
+2026-12-12T21:52:53Z ok table1 (3 s)
+2026-12-12T21:53:04Z ok run_eo_dzp_eq (5 s)
+2026-12-12T21:53:15Z ok rhf_eo_dzp_eq (2 s)
+2026-12-12T21:53:29Z ok validate_eo_dzp_eq (9 s)
+2026-12-12T21:53:44Z ok sample_eo_dzp_eq (11 s)
+2026-12-12T21:53:54Z ok run_eo_dzp_stretched (5 s)
+2026-12-12T21:54:05Z ok rhf_eo_dzp_stretched (2 s)
+2026-12-12T21:54:19Z ok validate_eo_dzp_stretched (9 s)
+2026-12-12T21:54:35Z ok sample_eo_dzp_stretched (11 s)
+2026-12-12T21:56:23Z ok sweep (84 s)

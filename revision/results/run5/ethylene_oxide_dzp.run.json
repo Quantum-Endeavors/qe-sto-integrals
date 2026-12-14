@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "output": "/workspace/ijqc/mem/ethylene_oxide_dzp.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 0.9653183221817017,
+    "eri_seconds": 1.973270619288087,
+    "eri_report": [
+      "memory  : payload 99 MiB | tables 9 MiB | moments 0 MiB | output 18 MiB x 1 chunk | workspaces 3251 MiB | headroom 26052 MiB | k_chunk 96",
+      "setup   : 36.2457 ms (upload 2.53823, moments 27.338 on the device)"
+    ],
+    "eri_contraction_seconds": 1.960270619288087,
+    "write_seconds": 0.12998127937316895,
+    "total_seconds": 3.1948739141225815,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.013,
+        "added_seconds": 0.013
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.644,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}

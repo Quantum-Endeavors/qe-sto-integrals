@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "output": "/workspace/ijqc/qe-sto-integrals/revision/results/run2/table1_zeta1.h5",
+  "n_atoms": 4,
+  "n_basis_functions": 40,
+  "n_unique_eris": 336610,
+  "eri_bytes": 2692880,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 1.0,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 0.7511335710296407,
+    "eri_seconds": 1.2011959890369326,
+    "eri_contraction_seconds": 1.1971959890369326,
+    "write_seconds": 0.06616406294051558,
+    "total_seconds": 2.3043897189199924,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 6160,
+        "seconds": 0.004,
+        "added_seconds": 0.004
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 114450,
+        "seconds": 0.427,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}

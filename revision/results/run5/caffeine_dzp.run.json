@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "output": "/workspace/ijqc/mem/caffeine_dzp.h5",
+  "n_atoms": 24,
+  "n_basis_functions": 260,
+  "n_unique_eris": 575639415,
+  "eri_bytes": 4605115320,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 18.03629755973816,
+    "eri_seconds": 320.96207481995225,
+    "eri_report": [
+      "memory  : payload 1867 MiB | tables 38 MiB | moments 13 MiB | output 4392 MiB x 1 chunk | workspaces 14778 MiB | headroom 6131 MiB | k_chunk 96",
+      "setup   : 203.945 ms (upload 10.0536, moments 174.983 on the device)"
+    ],
+    "eri_contraction_seconds": 320.53207481995224,
+    "write_seconds": 18.24874108657241,
+    "total_seconds": 357.37043621763587,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 102840,
+        "seconds": 0.43,
+        "added_seconds": 0.43
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 10665075,
+        "seconds": 3.23,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}

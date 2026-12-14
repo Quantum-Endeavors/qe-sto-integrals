@@ -1,0 +1,27 @@
+Wrote: /workspace/ijqc/data/legendre/legendre_coefficients_L22.h5
+Lmax: 22
+nmax: 44
+stored N-normalized float64 values: 194580
+nonzero values: 50814
+maximum |N-normalized coefficient|: 6.03990900076571857e-01
+max T(0)-I error: 1.332e-15
+max N-normalized reconstruction relative error: 2.498e-15
+float64 SHA-256: 57990153480dd4e86f93dc5b0dd2ea310c43c5daf9dbc7e9903a98484e06b668
+Wrote: /workspace/ijqc/data/legendre/legendre_coefficients_L26.h5
+Lmax: 26
+nmax: 52
+stored N-normalized float64 values: 367290
+nonzero values: 95281
+maximum |N-normalized coefficient|: 6.55220841112066688e-01
+max T(0)-I error: 1.332e-15
+max N-normalized reconstruction relative error: 2.498e-15
+float64 SHA-256: bfb2c5e6b0372a7890898544ad99e444ad3568b55910cf85b686a11e9ec3ea1b
+Wrote: /workspace/ijqc/data/legendre/legendre_coefficients_L30.h5
+Lmax: 30
+nmax: 60
+stored N-normalized float64 values: 635376
+nonzero values: 164053
+maximum |N-normalized coefficient|: 7.02724704608531980e-01
+max T(0)-I error: 1.332e-15
+max N-normalized reconstruction relative error: 2.720e-15
+float64 SHA-256: 75faae7c20f888b0c403406646d095c5368d56f5270bf438c5cb3b50248d534f

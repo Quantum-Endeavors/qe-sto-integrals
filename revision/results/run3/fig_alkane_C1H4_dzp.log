@@ -1,0 +1,5 @@
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 198765/198765 values

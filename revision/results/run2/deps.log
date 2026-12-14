@@ -1,0 +1,1382 @@
+Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:2 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  InRelease
+Hit:3 http://archive.ubuntu.com/ubuntu noble InRelease
+Hit:4 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:5 http://archive.ubuntu.com/ubuntu noble-backports InRelease
+Reading package lists...
+W: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+Reading package lists...
+Building dependency tree...
+Reading state information...
+git is already the newest version (1:2.43.0-1ubuntu7.5).
+ninja-build is already the newest version (1.11.1-2).
+python3-venv is already the newest version (3.12.3-0ubuntu2.1).
+python3-venv set to manually installed.
+python3-dev is already the newest version (3.12.3-0ubuntu2.1).
+curl is already the newest version (8.5.0-2ubuntu10.16).
+The following additional packages will be installed:
+  cpp-13 cpp-13-x86-64-linux-gnu g++-13-x86-64-linux-gnu gcc-13 gcc-13-base
+  gcc-13-x86-64-linux-gnu libgcc-13-dev libobjc-13-dev libopenblas-pthread-dev
+  libopenblas0 libopenblas0-pthread libstdc++-13-dev zlib1g
+Suggested packages:
+  gcc-13-locales cpp-13-doc g++-13-multilib gcc-13-doc gcc-13-multilib
+  libstdc++-13-doc
+The following NEW packages will be installed:
+  libopenblas-dev libopenblas-pthread-dev libopenblas0 libopenblas0-pthread
+  nlohmann-json3-dev
+The following packages will be upgraded:
+  ca-certificates cpp-13 cpp-13-x86-64-linux-gnu g++-13
+  g++-13-x86-64-linux-gnu gcc-13 gcc-13-base gcc-13-x86-64-linux-gnu
+  libgcc-13-dev libobjc-13-dev libstdc++-13-dev zlib1g zlib1g-dev
+13 upgraded, 5 newly installed, 0 to remove and 187 not upgraded.
+Need to get 63.2 MB of archives.
+After this operation, 108 MB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 zlib1g-dev amd64 1:1.3.dfsg-3.1ubuntu2.3 [894 kB]
+Get:2 http://security.ubuntu.com/ubuntu noble-security/main amd64 g++-13-x86-64-linux-gnu amd64 13.3.0-6ubuntu2~24.04.2 [12.2 MB]
+Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 zlib1g amd64 1:1.3.dfsg-3.1ubuntu2.3 [63.2 kB]
+Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 ca-certificates all 20261130ubuntu0.24.04.1 [131 kB]
+Get:5 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 libopenblas0-pthread amd64 0.3.26+ds-1ubuntu0.1 [7183 kB]
+Get:6 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 libopenblas0 amd64 0.3.26+ds-1ubuntu0.1 [6190 B]
+Get:7 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 libopenblas-pthread-dev amd64 0.3.26+ds-1ubuntu0.1 [4899 kB]
+Get:8 http://security.ubuntu.com/ubuntu noble-security/main amd64 g++-13 amd64 13.3.0-6ubuntu2~24.04.2 [16.1 kB]
+Get:9 http://security.ubuntu.com/ubuntu noble-security/main amd64 gcc-13-x86-64-linux-gnu amd64 13.3.0-6ubuntu2~24.04.2 [21.1 MB]
+Get:10 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 libopenblas-dev amd64 0.3.26+ds-1ubuntu0.1 [19.6 kB]
+Get:11 http://archive.ubuntu.com/ubuntu noble/universe amd64 nlohmann-json3-dev all 3.11.3-1 [190 kB]
+Get:12 http://security.ubuntu.com/ubuntu noble-security/main amd64 gcc-13 amd64 13.3.0-6ubuntu2~24.04.2 [494 kB]
+Get:13 http://security.ubuntu.com/ubuntu noble-security/main amd64 cpp-13 amd64 13.3.0-6ubuntu2~24.04.2 [1042 B]
+Get:14 http://security.ubuntu.com/ubuntu noble-security/main amd64 cpp-13-x86-64-linux-gnu amd64 13.3.0-6ubuntu2~24.04.2 [10.7 MB]
+Get:15 http://security.ubuntu.com/ubuntu noble-security/main amd64 libstdc++-13-dev amd64 13.3.0-6ubuntu2~24.04.2 [2420 kB]
+Get:16 http://security.ubuntu.com/ubuntu noble-security/universe amd64 libobjc-13-dev amd64 13.3.0-6ubuntu2~24.04.2 [194 kB]
+Get:17 http://security.ubuntu.com/ubuntu noble-security/main amd64 libgcc-13-dev amd64 13.3.0-6ubuntu2~24.04.2 [2681 kB]
+Get:18 http://security.ubuntu.com/ubuntu noble-security/main amd64 gcc-13-base amd64 13.3.0-6ubuntu2~24.04.2 [51.8 kB]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 63.2 MB in 7s (9353 kB/s)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 42031 files and directories currently installed.)
+Preparing to unpack .../zlib1g-dev_1%3a1.3.dfsg-3.1ubuntu2.3_amd64.deb ...
+Unpacking zlib1g-dev:amd64 (1:1.3.dfsg-3.1ubuntu2.3) over (1:1.3.dfsg-3.1ubuntu2.1) ...
+Preparing to unpack .../zlib1g_1%3a1.3.dfsg-3.1ubuntu2.3_amd64.deb ...
+Unpacking zlib1g:amd64 (1:1.3.dfsg-3.1ubuntu2.3) over (1:1.3.dfsg-3.1ubuntu2.1) ...
+Setting up zlib1g:amd64 (1:1.3.dfsg-3.1ubuntu2.3) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 42031 files and directories currently installed.)
+Preparing to unpack .../00-ca-certificates_20261130ubuntu0.24.04.1_all.deb ...
+Unpacking ca-certificates (20261130ubuntu0.24.04.1) over (20260601~24.04.1) ...
+Preparing to unpack .../01-g++-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.2_amd64.deb ...
+Unpacking g++-13-x86-64-linux-gnu (13.3.0-6ubuntu2~24.04.2) over (13.3.0-6ubuntu2~24.04.1) ...
+Preparing to unpack .../02-g++-13_13.3.0-6ubuntu2~24.04.2_amd64.deb ...
+Unpacking g++-13 (13.3.0-6ubuntu2~24.04.2) over (13.3.0-6ubuntu2~24.04.1) ...
+Preparing to unpack .../03-gcc-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.2_amd64.deb ...
+Unpacking gcc-13-x86-64-linux-gnu (13.3.0-6ubuntu2~24.04.2) over (13.3.0-6ubuntu2~24.04.1) ...
+Preparing to unpack .../04-gcc-13_13.3.0-6ubuntu2~24.04.2_amd64.deb ...
+Unpacking gcc-13 (13.3.0-6ubuntu2~24.04.2) over (13.3.0-6ubuntu2~24.04.1) ...
+Preparing to unpack .../05-cpp-13_13.3.0-6ubuntu2~24.04.2_amd64.deb ...
+Unpacking cpp-13 (13.3.0-6ubuntu2~24.04.2) over (13.3.0-6ubuntu2~24.04.1) ...
+Preparing to unpack .../06-cpp-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.2_amd64.deb ...
+Unpacking cpp-13-x86-64-linux-gnu (13.3.0-6ubuntu2~24.04.2) over (13.3.0-6ubuntu2~24.04.1) ...
+Preparing to unpack .../07-libstdc++-13-dev_13.3.0-6ubuntu2~24.04.2_amd64.deb ...
+Unpacking libstdc++-13-dev:amd64 (13.3.0-6ubuntu2~24.04.2) over (13.3.0-6ubuntu2~24.04.1) ...
+Preparing to unpack .../08-libobjc-13-dev_13.3.0-6ubuntu2~24.04.2_amd64.deb ...
+Unpacking libobjc-13-dev:amd64 (13.3.0-6ubuntu2~24.04.2) over (13.3.0-6ubuntu2~24.04.1) ...
+Preparing to unpack .../09-libgcc-13-dev_13.3.0-6ubuntu2~24.04.2_amd64.deb ...
+Unpacking libgcc-13-dev:amd64 (13.3.0-6ubuntu2~24.04.2) over (13.3.0-6ubuntu2~24.04.1) ...
+Preparing to unpack .../10-gcc-13-base_13.3.0-6ubuntu2~24.04.2_amd64.deb ...
+Unpacking gcc-13-base:amd64 (13.3.0-6ubuntu2~24.04.2) over (13.3.0-6ubuntu2~24.04.1) ...
+Selecting previously unselected package libopenblas0-pthread:amd64.
+Preparing to unpack .../11-libopenblas0-pthread_0.3.26+ds-1ubuntu0.1_amd64.deb ...
+Unpacking libopenblas0-pthread:amd64 (0.3.26+ds-1ubuntu0.1) ...
+Selecting previously unselected package libopenblas0:amd64.
+Preparing to unpack .../12-libopenblas0_0.3.26+ds-1ubuntu0.1_amd64.deb ...
+Unpacking libopenblas0:amd64 (0.3.26+ds-1ubuntu0.1) ...
+Selecting previously unselected package libopenblas-pthread-dev:amd64.
+Preparing to unpack .../13-libopenblas-pthread-dev_0.3.26+ds-1ubuntu0.1_amd64.deb ...
+Unpacking libopenblas-pthread-dev:amd64 (0.3.26+ds-1ubuntu0.1) ...
+Selecting previously unselected package libopenblas-dev:amd64.
+Preparing to unpack .../14-libopenblas-dev_0.3.26+ds-1ubuntu0.1_amd64.deb ...
+Unpacking libopenblas-dev:amd64 (0.3.26+ds-1ubuntu0.1) ...
+Selecting previously unselected package nlohmann-json3-dev.
+Preparing to unpack .../15-nlohmann-json3-dev_3.11.3-1_all.deb ...
+Unpacking nlohmann-json3-dev (3.11.3-1) ...
+Setting up libopenblas0-pthread:amd64 (0.3.26+ds-1ubuntu0.1) ...
+update-alternatives: using /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 to provide /usr/lib/x86_64-linux-gnu/libblas.so.3 (libblas.so.3-x86_64-linux-gnu) in auto mode
+update-alternatives: using /usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so.3 to provide /usr/lib/x86_64-linux-gnu/liblapack.so.3 (liblapack.so.3-x86_64-linux-gnu) in auto mode
+update-alternatives: using /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblas.so.0 to provide /usr/lib/x86_64-linux-gnu/libopenblas.so.0 (libopenblas.so.0-x86_64-linux-gnu) in auto mode
+Setting up ca-certificates (20261130ubuntu0.24.04.1) ...
+Updating certificates in /etc/ssl/certs...
+rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+4 added, 13 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+done.
+Setting up gcc-13-base:amd64 (13.3.0-6ubuntu2~24.04.2) ...
+Setting up zlib1g-dev:amd64 (1:1.3.dfsg-3.1ubuntu2.3) ...
+Setting up libgcc-13-dev:amd64 (13.3.0-6ubuntu2~24.04.2) ...
+Setting up libopenblas0:amd64 (0.3.26+ds-1ubuntu0.1) ...
+Setting up nlohmann-json3-dev (3.11.3-1) ...
+Setting up libobjc-13-dev:amd64 (13.3.0-6ubuntu2~24.04.2) ...
+Setting up libstdc++-13-dev:amd64 (13.3.0-6ubuntu2~24.04.2) ...
+Setting up libopenblas-pthread-dev:amd64 (0.3.26+ds-1ubuntu0.1) ...
+update-alternatives: using /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so to provide /usr/lib/x86_64-linux-gnu/libblas.so (libblas.so-x86_64-linux-gnu) in auto mode
+update-alternatives: using /usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so to provide /usr/lib/x86_64-linux-gnu/liblapack.so (liblapack.so-x86_64-linux-gnu) in auto mode
+update-alternatives: using /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblas.so to provide /usr/lib/x86_64-linux-gnu/libopenblas.so (libopenblas.so-x86_64-linux-gnu) in auto mode
+Setting up cpp-13-x86-64-linux-gnu (13.3.0-6ubuntu2~24.04.2) ...
+Setting up gcc-13-x86-64-linux-gnu (13.3.0-6ubuntu2~24.04.2) ...
+Setting up libopenblas-dev:amd64 (0.3.26+ds-1ubuntu0.1) ...
+Setting up g++-13-x86-64-linux-gnu (13.3.0-6ubuntu2~24.04.2) ...
+Setting up cpp-13 (13.3.0-6ubuntu2~24.04.2) ...
+Setting up gcc-13 (13.3.0-6ubuntu2~24.04.2) ...
+Setting up g++-13 (13.3.0-6ubuntu2~24.04.2) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.13) ...
+/tmp/hdf5.tar.gz: OK
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Final: share
+-- Looking for include file sys/file.h
+-- Looking for include file sys/file.h - found
+-- Looking for include files sys/file.h, sys/ioctl.h
+-- Looking for include files sys/file.h, sys/ioctl.h - found
+-- Looking for 3 include files sys/file.h, ..., sys/resource.h
+-- Looking for 3 include files sys/file.h, ..., sys/resource.h - found
+-- Looking for 4 include files sys/file.h, ..., sys/socket.h
+-- Looking for 4 include files sys/file.h, ..., sys/socket.h - found
+-- Looking for 5 include files sys/file.h, ..., sys/stat.h
+-- Looking for 5 include files sys/file.h, ..., sys/stat.h - found
+-- Looking for 6 include files sys/file.h, ..., sys/time.h
+-- Looking for 6 include files sys/file.h, ..., sys/time.h - found
+-- Looking for 7 include files sys/file.h, ..., dirent.h
+-- Looking for 7 include files sys/file.h, ..., dirent.h - found
+-- Looking for 8 include files sys/file.h, ..., unistd.h
+-- Looking for 8 include files sys/file.h, ..., unistd.h - found
+-- Looking for 9 include files sys/file.h, ..., pwd.h
+-- Looking for 9 include files sys/file.h, ..., pwd.h - found
+-- Looking for 10 include files sys/file.h, ..., pthread.h
+-- Looking for 10 include files sys/file.h, ..., pthread.h - found
+-- Looking for 11 include files sys/file.h, ..., dlfcn.h
+-- Looking for 11 include files sys/file.h, ..., dlfcn.h - found
+-- Looking for 12 include files sys/file.h, ..., netinet/in.h
+-- Looking for 12 include files sys/file.h, ..., netinet/in.h - found
+-- Looking for 13 include files sys/file.h, ..., netdb.h
+-- Looking for 13 include files sys/file.h, ..., netdb.h - found
+-- Looking for 14 include files sys/file.h, ..., arpa/inet.h
+-- Looking for 14 include files sys/file.h, ..., arpa/inet.h - found
+-- Looking for include file quadmath.h
+-- Looking for include file quadmath.h - found
+-- Looking for ceil in m;
+-- Looking for ceil in m; - found
+-- Looking for dlopen in dl;m
+-- Looking for dlopen in dl;m - found
+-- Looking for WSAStartup in ws2_32;m;dl
+-- Looking for WSAStartup in ws2_32;m;dl - not found
+-- Looking for gethostbyname in wsock32;m;dl
+-- Looking for gethostbyname in wsock32;m;dl - not found
+-- Looking for gethostname in ucb;m;dl
+-- Looking for gethostname in ucb;m;dl - not found
+-- Looking for sys/types.h
+-- Looking for sys/types.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Check size of char
+-- Check size of char - done
+-- Check size of short
+-- Check size of short - done
+-- Check size of int
+-- Check size of int - done
+-- Check size of unsigned
+-- Check size of unsigned - done
+-- Check size of long
+-- Check size of long - done
+-- Check size of long long
+-- Check size of long long - done
+-- Check size of float
+-- Check size of float - done
+-- Check size of double
+-- Check size of double - done
+-- Check size of long double
+-- Check size of long double - done
+-- Check size of int8_t
+-- Check size of int8_t - done
+-- Check size of uint8_t
+-- Check size of uint8_t - done
+-- Check size of int_least8_t
+-- Check size of int_least8_t - done
+-- Check size of uint_least8_t
+-- Check size of uint_least8_t - done
+-- Check size of int_fast8_t
+-- Check size of int_fast8_t - done
+-- Check size of uint_fast8_t
+-- Check size of uint_fast8_t - done
+-- Check size of int16_t
+-- Check size of int16_t - done
+-- Check size of uint16_t
+-- Check size of uint16_t - done
+-- Check size of int_least16_t
+-- Check size of int_least16_t - done
+-- Check size of uint_least16_t
+-- Check size of uint_least16_t - done
+-- Check size of int_fast16_t
+-- Check size of int_fast16_t - done
+-- Check size of uint_fast16_t
+-- Check size of uint_fast16_t - done
+-- Check size of int32_t
+-- Check size of int32_t - done
+-- Check size of uint32_t
+-- Check size of uint32_t - done
+-- Check size of int_least32_t
+-- Check size of int_least32_t - done
+-- Check size of uint_least32_t
+-- Check size of uint_least32_t - done
+-- Check size of int_fast32_t
+-- Check size of int_fast32_t - done
+-- Check size of uint_fast32_t
+-- Check size of uint_fast32_t - done
+-- Check size of int64_t
+-- Check size of int64_t - done
+-- Check size of uint64_t
+-- Check size of uint64_t - done
+-- Check size of int_least64_t
+-- Check size of int_least64_t - done
+-- Check size of uint_least64_t
+-- Check size of uint_least64_t - done
+-- Check size of int_fast64_t
+-- Check size of int_fast64_t - done
+-- Check size of uint_fast64_t
+-- Check size of uint_fast64_t - done
+-- Check size of size_t
+-- Check size of size_t - done
+-- Check size of ssize_t
+-- Check size of ssize_t - done
+-- Check size of ptrdiff_t
+-- Check size of ptrdiff_t - done
+-- Check size of off_t
+-- Check size of off_t - done
+-- Check size of time_t
+-- Check size of time_t - done
+-- Check size of _Bool
+-- Check size of _Bool - done
+-- Looking for CLOCK_MONOTONIC
+-- Looking for CLOCK_MONOTONIC - not found
+-- Performing Test H5_HAVE_TM_GMTOFF
+-- Performing Test H5_HAVE_TM_GMTOFF - Success
+-- Performing Test H5_HAVE___TM_GMTOFF
+-- Performing Test H5_HAVE___TM_GMTOFF - Failed
+-- Performing Test H5_HAVE_STRUCT_TIMEZONE
+-- Performing Test H5_HAVE_STRUCT_TIMEZONE - Failed
+-- Looking for gettimeofday
+-- Looking for gettimeofday - found
+-- Performing Test H5_HAVE_STAT_ST_BLOCKS
+-- Performing Test H5_HAVE_STAT_ST_BLOCKS - Success
+-- Looking for ioctl
+-- Looking for ioctl - found
+-- Performing Test H5_HAVE_STRUCT_VIDEOCONFIG
+-- Performing Test H5_HAVE_STRUCT_VIDEOCONFIG - Failed
+-- Performing Test H5_HAVE_STRUCT_TEXT_INFO
+-- Performing Test H5_HAVE_STRUCT_TEXT_INFO - Failed
+-- Looking for _getvideoconfig
+-- Looking for _getvideoconfig - not found
+-- Looking for gettextinfo
+-- Looking for gettextinfo - not found
+-- Looking for _scrsize
+-- Looking for _scrsize - not found
+-- Looking for GetConsoleScreenBufferInfo
+-- Looking for GetConsoleScreenBufferInfo - not found
+-- Looking for TIOCGWINSZ
+-- Looking for TIOCGWINSZ - found
+-- Looking for TIOCGETD
+-- Looking for TIOCGETD - found
+-- Looking for alarm
+-- Looking for alarm - found
+-- Looking for fcntl
+-- Looking for fcntl - found
+-- Looking for flock
+-- Looking for flock - found
+-- Looking for fork
+-- Looking for fork - found
+-- Looking for gethostname
+-- Looking for gethostname - found
+-- Looking for getrusage
+-- Looking for getrusage - found
+-- Looking for pread
+-- Looking for pread - found
+-- Looking for pwrite
+-- Looking for pwrite - found
+-- Looking for strcasestr
+-- Looking for strcasestr - found
+-- Looking for strdup
+-- Looking for strdup - found
+-- Looking for symlink
+-- Looking for symlink - found
+-- Looking for tmpfile
+-- Looking for tmpfile - found
+-- Looking for asprintf
+-- Looking for asprintf - found
+-- Looking for vasprintf
+-- Looking for vasprintf - found
+-- Looking for waitpid
+-- Looking for waitpid - found
+-- Looking for qsort_r
+-- Looking for qsort_r - found
+-- Looking for qsort_s
+-- Looking for qsort_s - not found
+-- Looking for sigsetjmp
+-- Looking for sigsetjmp - found
+-- Looking for clock_gettime
+-- Looking for clock_gettime - found
+-- Looking for clock_gettime in rt
+-- Looking for clock_gettime in rt - found
+-- Looking for clock_gettime in posix4
+-- Looking for clock_gettime in posix4 - not found
+-- Checking if complex number support is available
+-- Looking for complex.h
+-- Looking for complex.h - found
+-- Check size of float _Complex
+-- Check size of float _Complex - done
+-- Check size of double _Complex
+-- Check size of double _Complex - done
+-- Check size of long double _Complex
+-- Check size of long double _Complex - done
+-- Using C99 complex number types
+-- Checking if _Float16 support is available
+-- Check size of _Float16
+-- Check size of _Float16 - done
+-- Looking for FLT16_EPSILON
+-- Looking for FLT16_EPSILON - found
+-- Looking for FLT16_MIN
+-- Looking for FLT16_MIN - found
+-- Looking for FLT16_MAX
+-- Looking for FLT16_MAX - found
+-- Looking for FLT16_MIN_10_EXP
+-- Looking for FLT16_MIN_10_EXP - found
+-- Looking for FLT16_MAX_10_EXP
+-- Looking for FLT16_MAX_10_EXP - found
+-- Looking for FLT16_MANT_DIG
+-- Looking for FLT16_MANT_DIG - found
+-- Looking for fabsf16
+-- Looking for fabsf16 - not found
+-- Found PkgConfig: /home/linuxbrew/.linuxbrew/bin/pkg-config (found version "3.0.6")
+-- Found Perl: /usr/bin/perl (found version "5.38.2")
+-- ... disable color and URL extended diagnostic messages
+-- ....All Warnings are enabled
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Looking for stdatomic.h
+-- Looking for stdatomic.h - found
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3")
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- ... disable color and URL extended diagnostic messages
+-- ....All CXX Warnings are enabled
+-- ....All Warnings are enabled
+-- Configuring done (14.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/hdf5/build
+[1/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5mpi.c.o
+[2/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5ACmpio.c.o
+[3/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5ACdbg.c.o
+[4/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Atest.c.o
+[5/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5dbg.c.o
+[6/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5checksum.c.o
+[7/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5timer.c.o
+[8/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Abtree2.c.o
+[9/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Bcache.c.o
+[10/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Adeprec.c.o
+[11/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5ACproxy_entry.c.o
+[12/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5system.c.o
+[13/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Bdbg.c.o
+[14/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5B2dbg.c.o
+[15/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5B2stat.c.o
+[16/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Cdbg.c.o
+[17/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5B2hdr.c.o
+[18/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5B2test.c.o
+[19/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5B2cache.c.o
+[20/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Cepoch.c.o
+[21/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Adense.c.o
+[22/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5B.c.o
+[23/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5AC.c.o
+[24/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5B2leaf.c.o
+[25/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5.c.o
+[26/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5B2.c.o
+[27/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5B2internal.c.o
+[28/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5C.c.o
+[29/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Cmpio.c.o
+[30/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Aint.c.o
+[31/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Cprefetched.c.o
+[32/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ctest.c.o
+[33/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Clog_json.c.o
+[34/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Cquery.c.o
+[35/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Clog.c.o
+[36/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Clog_trace.c.o
+[37/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ddbg.c.o
+[38/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5B2int.c.o
+[39/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5A.c.o
+[40/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ctag.c.o
+[41/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Cint.c.o
+[42/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dcompact.c.o
+[43/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ddeprec.c.o
+[44/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5trace.c.o
+[45/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Defl.c.o
+[46/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dbtree.c.o
+[47/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dmpio.c.o
+[48/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Cimage.c.o
+[49/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5CX.c.o
+[50/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dnone.c.o
+[51/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dfill.c.o
+[52/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Doh.c.o
+[53/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dbtree2.c.o
+[54/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dlayout.c.o
+[55/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dcontig.c.o
+[56/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dearray.c.o
+[57/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dfarray.c.o
+[58/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dsingle.c.o
+[59/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dtest.c.o
+[60/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dselect.c.o
+[61/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Centry.c.o
+[62/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EAdblkpage.c.o
+[63/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dio.c.o
+[64/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EAdblock.c.o
+[65/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EAint.c.o
+[66/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Edeprec.c.o
+[67/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EAdbg.c.o
+[68/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EAiblock.c.o
+[69/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EAsblock.c.o
+[70/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EAstat.c.o
+[71/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EAhdr.c.o
+[72/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EA.c.o
+[73/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dscatgath.c.o
+[74/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5ESevent.c.o
+[75/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5D.c.o
+[76/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5ESlist.c.o
+[77/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5E.c.o
+[78/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EAtest.c.o
+[79/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fdbg.c.o
+[80/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ffake.c.o
+[81/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fdeprec.c.o
+[82/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fcwfs.c.o
+[83/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5ESint.c.o
+[84/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5ES.c.o
+[85/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5EAcache.c.o
+[86/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fefc.c.o
+[87/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fmpi.c.o
+[88/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fio.c.o
+[89/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Faccum.c.o
+[90/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fsfile.c.o
+[91/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fspace.c.o
+[92/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fmount.c.o
+[93/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ftest.c.o
+[94/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fquery.c.o
+[95/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Eint.c.o
+[96/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FAdblkpage.c.o
+[97/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FAdbg.c.o
+[98/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FA.c.o
+[99/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FAstat.c.o
+[100/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FAint.c.o
+[101/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dint.c.o
+[102/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FAdblock.c.o
+[103/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FAcache.c.o
+[104/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FAhdr.c.o
+[105/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fsuper_cache.c.o
+[106/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDdirect.c.o
+[107/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDhdfs.c.o
+[108/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDmirror.c.o
+[109/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FAtest.c.o
+[110/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDmpio.c.o
+[111/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDmpi.c.o
+[112/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDmulti_int.c.o
+[113/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fsuper.c.o
+[114/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDonion_header.c.o
+[115/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDros3.c.o
+[116/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDros3_s3comms.c.o
+[117/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDonion_history.c.o
+[118/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDcore.c.o
+[119/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDfamily.c.o
+[120/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDstdio_int.c.o
+[121/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDlog.c.o
+[122/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDspace.c.o
+[123/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5F.c.o
+[124/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDtest.c.o
+[125/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDwindows.c.o
+[126/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDsec2.c.o
+[127/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDonion_index.c.o
+[128/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDstdio.c.o
+[129/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Fint.c.o
+[130/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FO.c.o
+[131/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FSint.c.o
+[132/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FSdbg.c.o
+[133/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FSstat.c.o
+[134/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FStest.c.o
+[135/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDsplitter.c.o
+[136/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDonion.c.o
+[137/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dvirtual.c.o
+[138/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FS.c.o
+[139/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Dchunk.c.o
+[140/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gcache.c.o
+[141/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FL.c.o
+[142/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gbtree2.c.o
+[143/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gcompact.c.o
+[144/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDmulti.c.o
+[145/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FD.c.o
+[146/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Glink.c.o
+[147/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gent.c.o
+[148/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FScache.c.o
+[149/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5G.c.o
+[150/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gloc.c.o
+[151/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Goh.c.o
+[152/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Groot.c.o
+[153/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gname.c.o
+[154/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gint.c.o
+[155/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gdense.c.o
+[156/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gdeprec.c.o
+[157/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gstab.c.o
+[158/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FDint.c.o
+[159/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5FSsection.c.o
+[160/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gobj.c.o
+[161/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HF.c.o
+[162/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gtest.c.o
+[163/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gtraverse.c.o
+[164/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Gnode.c.o
+[165/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFdtable.c.o
+[166/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFdblock.c.o
+[167/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFdbg.c.o
+[168/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFbtree2.c.o
+[169/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFstat.c.o
+[170/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFiter.c.o
+[171/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFtest.c.o
+[172/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFspace.c.o
+[173/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HGquery.c.o
+[174/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFtiny.c.o
+[175/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFhdr.c.o
+[176/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFman.c.o
+[177/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HGdbg.c.o
+[178/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HLdbg.c.o
+[179/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HGcache.c.o
+[180/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFhuge.c.o
+[181/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HLdblk.c.o
+[182/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HLprfx.c.o
+[183/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HLint.c.o
+[184/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HG.c.o
+[185/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ideprec.c.o
+[186/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Itest.c.o
+[187/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFiblock.c.o
+[188/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Idbg.c.o
+[189/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HLcache.c.o
+[190/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HL.c.o
+[191/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFcache.c.o
+[192/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Lexternal.c.o
+[193/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5M.c.o
+[194/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5MM.c.o
+[195/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5MFdbg.c.o
+[196/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5I.c.o
+[197/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Obogus.c.o
+[198/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ldeprec.c.o
+[199/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5MFaggr.c.o
+[200/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5MFsection.c.o
+[201/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Obtreek.c.o
+[202/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oainfo.c.o
+[203/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ocache_image.c.o
+[204/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oattr.c.o
+[205/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5HFsection.c.o
+[206/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Odeleted.c.o
+[207/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ocont.c.o
+[208/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ochunk.c.o
+[209/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ocopy_ref.c.o
+[210/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Iint.c.o
+[211/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Odbg.c.o
+[212/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Lint.c.o
+[213/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Odrvinfo.c.o
+[214/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oattribute.c.o
+[215/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5L.c.o
+[216/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oginfo.c.o
+[217/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oflush.c.o
+[218/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ocache.c.o
+[219/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5MF.c.o
+[220/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Odeprec.c.o
+[221/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ofsinfo.c.o
+[222/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Olinfo.c.o
+[223/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Onull.c.o
+[224/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Omtime.c.o
+[225/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ocopy.c.o
+[226/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oname.c.o
+[227/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oefl.c.o
+[228/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ofill.c.o
+[229/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Orefcount.c.o
+[230/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Olink.c.o
+[231/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5O.c.o
+[232/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ounknown.c.o
+[233/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oshmesg.c.o
+[234/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pacpl.c.o
+[235/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Opline.c.o
+[236/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oshared.c.o
+[237/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Osdspace.c.o
+[238/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ostab.c.o
+[239/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oalloc.c.o
+[240/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pdeprec.c.o
+[241/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pfmpl.c.o
+[242/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Otest.c.o
+[243/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Omessage.c.o
+[244/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pmapl.c.o
+[245/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Olayout.c.o
+[246/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Plcpl.c.o
+[247/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pmcpl.c.o
+[248/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pencdec.c.o
+[249/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pstrcpl.c.o
+[250/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pgcpl.c.o
+[251/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Odtype.c.o
+[252/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Oint.c.o
+[253/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ptest.c.o
+[254/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5P.c.o
+[255/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pocpypl.c.o
+[256/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pdapl.c.o
+[257/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5PLint.c.o
+[258/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Plapl.c.o
+[259/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5PLplugin_cache.c.o
+[260/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5PL.c.o
+[261/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5UC.c.o
+[262/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pfcpl.c.o
+[263/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5PLpath.c.o
+[264/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pdxpl.c.o
+[265/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Sdbg.c.o
+[266/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Sdeprec.c.o
+[267/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Smpio.c.o
+[268/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5RS.c.o
+[269/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Sall.c.o
+[270/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pocpl.c.o
+[271/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5PB.c.o
+[272/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Rint.c.o
+[273/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Snone.c.o
+[274/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5RT.c.o
+[275/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5R.c.o
+[276/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5SMbtree2.c.o
+[277/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Stest.c.o
+[278/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Rdeprec.c.o
+[279/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5SMtest.c.o
+[280/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5SMmessage.c.o
+[281/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pint.c.o
+[282/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5SMcache.c.o
+[283/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tcomplex.c.o
+[284/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tarray.c.o
+[285/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5S.c.o
+[286/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tbit.c.o
+[287/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv_array.c.o
+[288/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tcompound.c.o
+[289/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv_bitfield.c.o
+[290/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tcset.c.o
+[291/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv_string.c.o
+[292/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv_reference.c.o
+[293/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv_enum.c.o
+[294/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv_compound.c.o
+[295/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Spoint.c.o
+[296/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tcommit.c.o
+[297/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Sselect.c.o
+[298/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5SM.c.o
+[299/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv.c.o
+[300/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv_vlen.c.o
+[301/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tdbg.c.o
+[302/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tdeprec.c.o
+[303/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tfixed.c.o
+[304/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Toh.c.o
+[305/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Topaque.c.o
+[306/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tfields.c.o
+[307/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tenum.c.o
+[308/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Toffset.c.o
+[309/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tfloat.c.o
+[310/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tpad.c.o
+[311/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pfapl.c.o
+[312/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Torder.c.o
+[313/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TS.c.o
+[314/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tprecis.c.o
+[315/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tstrpad.c.o
+[316/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tvisit.c.o
+[317/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSatomic.c.o
+[318/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSbarrier.c.o
+[319/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSc11.c.o
+[320/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TScond.c.o
+[321/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Pdcpl.c.o
+[322/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tnative.c.o
+[323/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSint.c.o
+[324/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSkey.c.o
+[325/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tref.c.o
+[326/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSmutex.c.o
+[327/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSonce.c.o
+[328/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tvlen.c.o
+[329/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tinit_float.c.o
+[330/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSrwlock.c.o
+[331/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSpthread.c.o
+[332/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSsemaphore.c.o
+[333/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSwin.c.o
+[334/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSrec_rwlock.c.o
+[335/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSpool.c.o
+[336/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5TSthread.c.o
+[337/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLdyn_ops.c.o
+[338/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative.c.o
+[339/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative_blob.c.o
+[340/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative_introspect.c.o
+[341/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative_datatype.c.o
+[342/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative_attr.c.o
+[343/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative_group.c.o
+[344/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative_link.c.o
+[345/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative_dataset.c.o
+[346/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VL.c.o
+[347/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative_file.c.o
+[348/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative_token.c.o
+[349/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLpassthru_int.c.o
+[350/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLnative_object.c.o
+[351/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLquery.c.o
+[352/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLtest.c.o
+[353/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5WB.c.o
+[354/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Zfletcher32.c.o
+[355/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Zszip.c.o
+[356/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Zdeflate.c.o
+[357/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5build_settings.c.o
+[358/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLpassthru.c.o
+[359/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Zshuffle.c.o
+[360/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLint.c.o
+[361/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VM.c.o
+[362/838] Building C object hl/src/CMakeFiles/hdf5_hl-shared.dir/H5DO.c.o
+[363/838] Building C object hl/src/CMakeFiles/hdf5_hl-shared.dir/H5IM.c.o
+[364/838] Building C object hl/src/CMakeFiles/hdf5_hl-shared.dir/H5PT.c.o
+[365/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Znbit.c.o
+[366/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Z.c.o
+[367/838] Building C object hl/src/CMakeFiles/hdf5_hl-shared.dir/H5LD.c.o
+[368/838] Building C object hl/src/CMakeFiles/hdf5_hl-shared.dir/H5LTanalyze.c.o
+[369/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5SL.c.o
+[370/838] Building C object hl/src/CMakeFiles/hdf5_hl-shared.dir/H5LTparse.c.o
+[371/838] Building C object src/CMakeFiles/hdf5-static.dir/H5dbg.c.o
+[372/838] Building C object src/CMakeFiles/hdf5-static.dir/H5checksum.c.o
+[373/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5T.c.o
+[374/838] Building C object src/CMakeFiles/hdf5-static.dir/H5mpi.c.o
+[375/838] Building C object hl/src/CMakeFiles/hdf5_hl-shared.dir/H5DS.c.o
+[376/838] Building C object src/CMakeFiles/hdf5-static.dir/H5timer.c.o
+[377/838] Building C object src/CMakeFiles/hdf5-static.dir/H5system.c.o
+[378/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Abtree2.c.o
+[379/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Adeprec.c.o
+[380/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Atest.c.o
+[381/838] Building C object src/CMakeFiles/hdf5-static.dir/H5.c.o
+[382/838] Building C object src/CMakeFiles/hdf5-static.dir/H5ACmpio.c.o
+[383/838] Building C object src/CMakeFiles/hdf5-static.dir/H5ACdbg.c.o
+[384/838] Building C object hl/src/CMakeFiles/hdf5_hl-shared.dir/H5LT.c.o
+[385/838] Building C object src/CMakeFiles/hdf5-static.dir/H5ACproxy_entry.c.o
+[386/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Bcache.c.o
+[387/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Bdbg.c.o
+[388/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Adense.c.o
+[389/838] Building C object hl/src/CMakeFiles/hdf5_hl-shared.dir/H5TB.c.o
+[390/838] Building C object src/CMakeFiles/hdf5-static.dir/H5B2dbg.c.o
+[391/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Aint.c.o
+[392/838] Building C object src/CMakeFiles/hdf5-static.dir/H5B2cache.c.o
+[393/838] Building C object src/CMakeFiles/hdf5-static.dir/H5AC.c.o
+[394/838] Building C object src/CMakeFiles/hdf5-static.dir/H5B2hdr.c.o
+[395/838] Building C object src/CMakeFiles/hdf5-static.dir/H5B2.c.o
+[396/838] Building C object src/CMakeFiles/hdf5-static.dir/H5B.c.o
+[397/838] Building C object src/CMakeFiles/hdf5-static.dir/H5B2stat.c.o
+[398/838] Building C object src/CMakeFiles/hdf5-static.dir/H5A.c.o
+[399/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Zscaleoffset.c.o
+[400/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Cdbg.c.o
+[401/838] Building C object src/CMakeFiles/hdf5-static.dir/H5B2leaf.c.o
+[402/838] Building C object src/CMakeFiles/hdf5-static.dir/H5trace.c.o
+[403/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Cepoch.c.o
+[404/838] Building C object src/CMakeFiles/hdf5-static.dir/H5B2test.c.o
+[405/838] Building C object src/CMakeFiles/hdf5-static.dir/H5B2internal.c.o
+[406/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Cmpio.c.o
+[407/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Cprefetched.c.o
+[408/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Clog.c.o
+[409/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ctest.c.o
+[410/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Cquery.c.o
+[411/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Clog_trace.c.o
+[412/838] Building C object src/CMakeFiles/hdf5-static.dir/H5C.c.o
+[413/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Clog_json.c.o
+[414/838] Building C object src/CMakeFiles/hdf5-static.dir/H5B2int.c.o
+[415/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5VLcallback.c.o
+[416/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Cint.c.o
+[417/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ddbg.c.o
+[418/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ctag.c.o
+[419/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dcompact.c.o
+[420/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ddeprec.c.o
+[421/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dbtree.c.o
+[422/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Cimage.c.o
+[423/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Defl.c.o
+[424/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dbtree2.c.o
+[425/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Ztrans.c.o
+[426/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dfill.c.o
+[427/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dcontig.c.o
+[428/838] Building C object src/CMakeFiles/hdf5-static.dir/H5CX.c.o
+[429/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dmpio.c.o
+[430/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Centry.c.o
+[431/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dearray.c.o
+[432/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dlayout.c.o
+[433/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dnone.c.o
+[434/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Doh.c.o
+[435/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dfarray.c.o
+[436/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dsingle.c.o
+[437/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dtest.c.o
+[438/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dselect.c.o
+[439/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dio.c.o
+[440/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Edeprec.c.o
+[441/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EAdblkpage.c.o
+[442/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EAdblock.c.o
+[443/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EAdbg.c.o
+[444/838] Building C object src/CMakeFiles/hdf5-static.dir/H5D.c.o
+[445/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Shyper.c.o
+[446/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EAhdr.c.o
+[447/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dscatgath.c.o
+[448/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EA.c.o
+[449/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EAint.c.o
+[450/838] Building C object src/CMakeFiles/hdf5-static.dir/H5E.c.o
+[451/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EAstat.c.o
+[452/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EAiblock.c.o
+[453/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EAsblock.c.o
+[454/838] Building C object src/CMakeFiles/hdf5-static.dir/H5ESevent.c.o
+[455/838] Building C object src/CMakeFiles/hdf5-static.dir/H5ESlist.c.o
+[456/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EAtest.c.o
+[457/838] Building C object src/CMakeFiles/hdf5-static.dir/H5EAcache.c.o
+[458/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fdbg.c.o
+[459/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ffake.c.o
+[460/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fdeprec.c.o
+[461/838] Building C object src/CMakeFiles/hdf5-static.dir/H5ES.c.o
+[462/838] Building C object src/CMakeFiles/hdf5-static.dir/H5ESint.c.o
+[463/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fcwfs.c.o
+[464/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fefc.c.o
+[465/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Faccum.c.o
+[466/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dint.c.o
+[467/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Eint.c.o
+[468/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fmpi.c.o
+[469/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fio.c.o
+[470/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fsfile.c.o
+[471/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fspace.c.o
+[472/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fquery.c.o
+[473/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ftest.c.o
+[474/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fmount.c.o
+[475/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FAdblkpage.c.o
+[476/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FAint.c.o
+[477/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FAdblock.c.o
+[478/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FAhdr.c.o
+[479/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FAdbg.c.o
+[480/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fsuper_cache.c.o
+[481/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FA.c.o
+[482/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FAstat.c.o
+[483/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FAcache.c.o
+[484/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDdirect.c.o
+[485/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDhdfs.c.o
+[486/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FAtest.c.o
+[487/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDmirror.c.o
+[488/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fsuper.c.o
+[489/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDmpi.c.o
+[490/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDmpio.c.o
+[491/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDmulti_int.c.o
+[492/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDros3.c.o
+[493/838] Building C object src/CMakeFiles/hdf5-static.dir/H5F.c.o
+[494/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDonion_header.c.o
+[495/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDonion_history.c.o
+[496/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDfamily.c.o
+[497/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDcore.c.o
+[498/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDros3_s3comms.c.o
+[499/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDlog.c.o
+[500/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dchunk.c.o
+[501/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDonion_index.c.o
+[502/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Fint.c.o
+[503/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Dvirtual.c.o
+[504/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDstdio_int.c.o
+[505/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDwindows.c.o
+[506/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDtest.c.o
+[507/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDspace.c.o
+[508/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDsec2.c.o
+[509/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDstdio.c.o
+[510/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FO.c.o
+[511/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FSint.c.o
+[512/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FSstat.c.o
+[513/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FSdbg.c.o
+[514/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FStest.c.o
+[515/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDonion.c.o
+[516/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDsplitter.c.o
+[517/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FS.c.o
+[518/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gcache.c.o
+[519/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gbtree2.c.o
+[520/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FL.c.o
+[521/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FD.c.o
+[522/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gcompact.c.o
+[523/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDmulti.c.o
+[524/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gent.c.o
+[525/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FScache.c.o
+[526/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Glink.c.o
+[527/838] Building C object src/CMakeFiles/hdf5-static.dir/H5G.c.o
+[528/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Groot.c.o
+[529/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Goh.c.o
+[530/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gint.c.o
+[531/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gdense.c.o
+[532/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gloc.c.o
+[533/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FDint.c.o
+[534/838] Building C object src/CMakeFiles/hdf5-static.dir/H5FSsection.c.o
+[535/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gname.c.o
+[536/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gdeprec.c.o
+[537/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gstab.c.o
+[538/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gobj.c.o
+[539/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HF.c.o
+[540/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gtest.c.o
+[541/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gtraverse.c.o
+[542/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Gnode.c.o
+[543/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFdtable.c.o
+[544/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFdblock.c.o
+[545/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFiter.c.o
+[546/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFbtree2.c.o
+[547/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFstat.c.o
+[548/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFdbg.c.o
+[549/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFtest.c.o
+[550/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFspace.c.o
+[551/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFtiny.c.o
+[552/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFman.c.o
+[553/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFhdr.c.o
+[554/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFhuge.c.o
+[555/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HGdbg.c.o
+[556/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HGcache.c.o
+[557/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HGquery.c.o
+[558/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HLdbg.c.o
+[559/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HLint.c.o
+[560/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HLdblk.c.o
+[561/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HLprfx.c.o
+[562/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFiblock.c.o
+[563/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Idbg.c.o
+[564/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HG.c.o
+[565/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv_complex.c.o
+[566/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Itest.c.o
+[567/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ideprec.c.o
+[568/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HLcache.c.o
+[569/838] Building C object src/CMakeFiles/hdf5-static.dir/H5M.c.o
+[570/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFcache.c.o
+[571/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HL.c.o
+[572/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Lexternal.c.o
+[573/838] Building C object src/CMakeFiles/hdf5-static.dir/H5MFdbg.c.o
+[574/838] Building C object src/CMakeFiles/hdf5-static.dir/H5I.c.o
+[575/838] Building C object src/CMakeFiles/hdf5-static.dir/H5MM.c.o
+[576/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ldeprec.c.o
+[577/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oainfo.c.o
+[578/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Obogus.c.o
+[579/838] Building C object src/CMakeFiles/hdf5-static.dir/H5MFsection.c.o
+[580/838] Building C object src/CMakeFiles/hdf5-static.dir/H5MFaggr.c.o
+[581/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Obtreek.c.o
+[582/838] Building C object src/CMakeFiles/hdf5-static.dir/H5HFsection.c.o
+[583/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ocache_image.c.o
+[584/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ochunk.c.o
+[585/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ocont.c.o
+[586/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oattr.c.o
+[587/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Odeleted.c.o
+[588/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Lint.c.o
+[589/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Iint.c.o
+[590/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Odbg.c.o
+[591/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Odrvinfo.c.o
+[592/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ocopy_ref.c.o
+[593/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oattribute.c.o
+[594/838] Building C object src/CMakeFiles/hdf5-static.dir/H5L.c.o
+[595/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oflush.c.o
+[596/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oginfo.c.o
+[597/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ocache.c.o
+[598/838] Building C object src/CMakeFiles/hdf5-static.dir/H5MF.c.o
+[599/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Odeprec.c.o
+[600/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oefl.c.o
+[601/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ofsinfo.c.o
+[602/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ocopy.c.o
+[603/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Olinfo.c.o
+[604/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Onull.c.o
+[605/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ofill.c.o
+[606/838] Building C object src/CMakeFiles/hdf5-static.dir/H5O.c.o
+[607/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oname.c.o
+[608/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Omtime.c.o
+[609/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Olink.c.o
+[610/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Orefcount.c.o
+[611/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oshmesg.c.o
+[612/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pacpl.c.o
+[613/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ounknown.c.o
+[614/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oalloc.c.o
+[615/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ostab.c.o
+[616/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oshared.c.o
+[617/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Opline.c.o
+[618/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Olayout.c.o
+[619/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Osdspace.c.o
+[620/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv_float.c.o
+[621/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pfmpl.c.o
+[622/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Otest.c.o
+[623/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pdeprec.c.o
+[624/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Omessage.c.o
+[625/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Plcpl.c.o
+[626/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Odtype.c.o
+[627/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pencdec.c.o
+[628/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Oint.c.o
+[629/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pmapl.c.o
+[630/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pmcpl.c.o
+[631/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pgcpl.c.o
+[632/838] Building C object src/CMakeFiles/hdf5-static.dir/H5P.c.o
+[633/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pdapl.c.o
+[634/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ptest.c.o
+[635/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pstrcpl.c.o
+[636/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pocpypl.c.o
+[637/838] Building C object src/CMakeFiles/hdf5-static.dir/H5PLplugin_cache.c.o
+[638/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Plapl.c.o
+[639/838] Building C object src/CMakeFiles/hdf5-static.dir/H5PLint.c.o
+[640/838] Building C object src/CMakeFiles/hdf5-static.dir/H5PL.c.o
+[641/838] Building C object src/CMakeFiles/hdf5-static.dir/H5UC.c.o
+[642/838] Building C object src/CMakeFiles/hdf5-static.dir/H5PLpath.c.o
+[643/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pfcpl.c.o
+[644/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Sdbg.c.o
+[645/838] Building C object src/CMakeFiles/hdf5-static.dir/H5RS.c.o
+[646/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Sdeprec.c.o
+[647/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pdxpl.c.o
+[648/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Smpio.c.o
+[649/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Sall.c.o
+[650/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pocpl.c.o
+[651/838] Building C object src/CMakeFiles/hdf5-static.dir/H5PB.c.o
+[652/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Rint.c.o
+[653/838] Building C object src/CMakeFiles/hdf5-static.dir/H5RT.c.o
+[654/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Snone.c.o
+[655/838] Building C object src/CMakeFiles/hdf5-static.dir/H5R.c.o
+[656/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Stest.c.o
+[657/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Rdeprec.c.o
+[658/838] Building C object src/CMakeFiles/hdf5-static.dir/H5SMbtree2.c.o
+[659/838] Building C object src/CMakeFiles/hdf5-static.dir/H5SMtest.c.o
+[660/838] Building C object src/CMakeFiles/hdf5-static.dir/H5SMmessage.c.o
+[661/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pint.c.o
+[662/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tcomplex.c.o
+[663/838] Building C object src/CMakeFiles/hdf5-static.dir/H5SMcache.c.o
+[664/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tarray.c.o
+[665/838] Building C object src/CMakeFiles/hdf5-static.dir/H5S.c.o
+[666/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv_array.c.o
+[667/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tbit.c.o
+[668/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tcompound.c.o
+[669/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv_bitfield.c.o
+[670/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tcommit.c.o
+[671/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv_enum.c.o
+[672/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv_reference.c.o
+[673/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv_string.c.o
+[674/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv_compound.c.o
+[675/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Sselect.c.o
+[676/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv.c.o
+[677/838] Building C object src/CMakeFiles/hdf5-static.dir/H5SM.c.o
+[678/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Spoint.c.o
+[679/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv_vlen.c.o
+[680/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tdbg.c.o
+[681/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tcset.c.o
+[682/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tdeprec.c.o
+[683/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tfixed.c.o
+[684/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Toh.c.o
+[685/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tenum.c.o
+[686/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tfields.c.o
+[687/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tfloat.c.o
+[688/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Topaque.c.o
+[689/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Toffset.c.o
+[690/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tpad.c.o
+[691/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pfapl.c.o
+[692/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Torder.c.o
+[693/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TS.c.o
+[694/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tvisit.c.o
+[695/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tprecis.c.o
+[696/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tstrpad.c.o
+[697/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tnative.c.o
+[698/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSatomic.c.o
+[699/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSbarrier.c.o
+[700/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSc11.c.o
+[701/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tvlen.c.o
+[702/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSint.c.o
+[703/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Pdcpl.c.o
+[704/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tref.c.o
+[705/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TScond.c.o
+[706/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSkey.c.o
+[707/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSmutex.c.o
+[708/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tinit_float.c.o
+[709/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSpool.c.o
+[710/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSonce.c.o
+[711/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSpthread.c.o
+[712/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSwin.c.o
+[713/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSrwlock.c.o
+[714/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSsemaphore.c.o
+[715/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSrec_rwlock.c.o
+[716/838] Building C object src/CMakeFiles/hdf5-static.dir/H5TSthread.c.o
+[717/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLdyn_ops.c.o
+[718/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative_blob.c.o
+[719/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative.c.o
+[720/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative_datatype.c.o
+[721/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative_attr.c.o
+[722/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative_group.c.o
+[723/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative_link.c.o
+[724/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative_file.c.o
+[725/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative_introspect.c.o
+[726/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative_dataset.c.o
+[727/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VL.c.o
+[728/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative_token.c.o
+[729/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLquery.c.o
+[730/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLpassthru_int.c.o
+[731/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLnative_object.c.o
+[732/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLtest.c.o
+[733/838] Building C object src/CMakeFiles/hdf5-static.dir/H5WB.c.o
+[734/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Zfletcher32.c.o
+[735/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Zdeflate.c.o
+[736/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Zszip.c.o
+[737/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Zshuffle.c.o
+[738/838] Building C object src/CMakeFiles/hdf5-static.dir/H5build_settings.c.o
+[739/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLpassthru.c.o
+[740/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VM.c.o
+[741/838] Building C object hl/src/CMakeFiles/hdf5_hl-static.dir/H5DO.c.o
+[742/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLint.c.o
+[743/838] Building C object src/CMakeFiles/hdf5-static.dir/H5SL.c.o
+[744/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Z.c.o
+[745/838] Building C object hl/src/CMakeFiles/hdf5_hl-static.dir/H5IM.c.o
+[746/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Znbit.c.o
+[747/838] Building C object hl/src/CMakeFiles/hdf5_hl-static.dir/H5PT.c.o
+[748/838] Building C object src/CMakeFiles/hdf5-static.dir/H5T.c.o
+[749/838] Building C object hl/src/CMakeFiles/hdf5_hl-static.dir/H5LTanalyze.c.o
+[750/838] Building C object hl/src/CMakeFiles/hdf5_hl-static.dir/H5LTparse.c.o
+[751/838] Building C object hl/src/CMakeFiles/hdf5_hl-static.dir/H5LD.c.o
+[752/838] Building C object hl/src/CMakeFiles/hdf5_hl-static.dir/H5DS.c.o
+[753/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5ArrayType.cpp.o
+[754/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5AtomType.cpp.o
+[755/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5CommonFG.cpp.o
+[756/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5AbstractDs.cpp.o
+[757/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5CompType.cpp.o
+[758/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5DaccProp.cpp.o
+[759/838] Building C object hl/src/CMakeFiles/hdf5_hl-static.dir/H5LT.c.o
+[760/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5Attribute.cpp.o
+[761/838] Building C object hl/src/CMakeFiles/hdf5_hl-static.dir/H5TB.c.o
+[762/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5DataSpace.cpp.o
+[763/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5EnumType.cpp.o
+[764/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5DcreatProp.cpp.o
+[765/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5DataSet.cpp.o
+[766/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5DxferProp.cpp.o
+[767/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5DataType.cpp.o
+[768/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5FcreatProp.cpp.o
+[769/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5Exception.cpp.o
+[770/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Zscaleoffset.c.o
+[771/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5FloatType.cpp.o
+[772/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5IntType.cpp.o
+[773/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5LaccProp.cpp.o
+[774/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5LcreatProp.cpp.o
+[775/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5FaccProp.cpp.o
+[776/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5IdComponent.cpp.o
+[777/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5Group.cpp.o
+[778/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5Library.cpp.o
+[779/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5File.cpp.o
+[780/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5OcreatProp.cpp.o
+[781/838] Building C object src/CMakeFiles/hdf5-static.dir/H5VLcallback.c.o
+[782/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5VarLenType.cpp.o
+[783/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5StrType.cpp.o
+[784/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5Object.cpp.o
+[785/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5ArrayType.cpp.o
+[786/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5AtomType.cpp.o
+[787/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5CommonFG.cpp.o
+[788/838] Building CXX object hl/c++/src/CMakeFiles/hdf5_hl_cpp-shared.dir/H5PacketTable.cpp.o
+[789/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5AbstractDs.cpp.o
+[790/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5PropList.cpp.o
+[791/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Ztrans.c.o
+[792/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5DaccProp.cpp.o
+[793/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5PredType.cpp.o
+[794/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5CompType.cpp.o
+[795/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5Attribute.cpp.o
+[796/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5DataSpace.cpp.o
+[797/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Shyper.c.o
+[798/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5EnumType.cpp.o
+[799/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5DxferProp.cpp.o
+[800/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5FcreatProp.cpp.o
+[801/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5DataSet.cpp.o
+[802/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-shared.dir/H5Location.cpp.o
+/tmp/hdf5/c++/src/H5Location.cpp: In member function ‘std::string H5::H5Location::getObjnameByIdx(hsize_t) const’:
+/tmp/hdf5/c++/src/H5Location.cpp:2001:46: warning: argument 1 range [9223372036854775809, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+ 2001 |     char *name_C = new char[actual_name_len]();
+      |                                              ^
+In file included from /usr/include/c++/13/bits/exception_ptr.h:38,
+                 from /usr/include/c++/13/exception:164,
+                 from /usr/include/c++/13/ios:41,
+                 from /usr/include/c++/13/ostream:40,
+                 from /usr/include/c++/13/iostream:41,
+                 from /tmp/hdf5/c++/src/H5Location.cpp:13:
+/usr/include/c++/13/new:128:26: note: in a call to allocation function ‘void* operator new [](std::size_t)’ declared here
+  128 | _GLIBCXX_NODISCARD void* operator new[](std::size_t) _GLIBCXX_THROW (std::bad_alloc)
+      |                          ^~~~~~~~
+[803/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5DcreatProp.cpp.o
+[804/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5DataType.cpp.o
+[805/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5Exception.cpp.o
+[806/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5FloatType.cpp.o
+[807/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5LaccProp.cpp.o
+[808/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5IdComponent.cpp.o
+[809/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5FaccProp.cpp.o
+[810/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5LcreatProp.cpp.o
+[811/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5IntType.cpp.o
+[812/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5Group.cpp.o
+[813/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5Library.cpp.o
+[814/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5OcreatProp.cpp.o
+[815/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5VarLenType.cpp.o
+[816/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5File.cpp.o
+[817/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5StrType.cpp.o
+[818/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5Object.cpp.o
+[819/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5PropList.cpp.o
+[820/838] Building CXX object hl/c++/src/CMakeFiles/hdf5_hl_cpp-static.dir/H5PacketTable.cpp.o
+[821/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5PredType.cpp.o
+[822/838] Building CXX object c++/src/CMakeFiles/hdf5_cpp-static.dir/H5Location.cpp.o
+/tmp/hdf5/c++/src/H5Location.cpp: In member function ‘std::string H5::H5Location::getObjnameByIdx(hsize_t) const’:
+/tmp/hdf5/c++/src/H5Location.cpp:2001:46: warning: argument 1 range [9223372036854775809, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]
+ 2001 |     char *name_C = new char[actual_name_len]();
+      |                                              ^
+In file included from /usr/include/c++/13/bits/exception_ptr.h:38,
+                 from /usr/include/c++/13/exception:164,
+                 from /usr/include/c++/13/ios:41,
+                 from /usr/include/c++/13/ostream:40,
+                 from /usr/include/c++/13/iostream:41,
+                 from /tmp/hdf5/c++/src/H5Location.cpp:13:
+/usr/include/c++/13/new:128:26: note: in a call to allocation function ‘void* operator new [](std::size_t)’ declared here
+  128 | _GLIBCXX_NODISCARD void* operator new[](std::size_t) _GLIBCXX_THROW (std::bad_alloc)
+      |                          ^~~~~~~~
+[823/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv_complex.c.o
+[824/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv_float.c.o
+[825/838] Building C object src/CMakeFiles/hdf5-shared.dir/H5Tconv_integer.c.o
+[826/838] Linking C shared library bin/libhdf5.so.320.0.0
+[827/838] Creating library symlink bin/libhdf5.so.320 bin/libhdf5.so
+[828/838] Linking C shared library bin/libhdf5_hl.so.320.0.0
+[829/838] Creating library symlink bin/libhdf5_hl.so.320 bin/libhdf5_hl.so
+[830/838] Linking CXX shared library bin/libhdf5_cpp.so.320.0.0
+[831/838] Linking CXX shared library bin/libhdf5_hl_cpp.so.320.0.0
+[832/838] Creating library symlink bin/libhdf5_cpp.so.320 bin/libhdf5_cpp.so
+[833/838] Creating library symlink bin/libhdf5_hl_cpp.so.320 bin/libhdf5_hl_cpp.so
+[834/838] Building C object src/CMakeFiles/hdf5-static.dir/H5Tconv_integer.c.o
+[835/838] Linking C static library bin/libhdf5.a
+[836/838] Linking C static library bin/libhdf5_hl.a
+[837/838] Linking CXX static library bin/libhdf5_cpp.a
+[838/838] Linking CXX static library bin/libhdf5_hl_cpp.a
+-- Install configuration: "Release"
+-- Installing: /opt/hdf5/include/hdf5.h
+-- Installing: /opt/hdf5/include/H5api_adpt.h
+-- Installing: /opt/hdf5/include/H5public.h
+-- Installing: /opt/hdf5/include/H5Apublic.h
+-- Installing: /opt/hdf5/include/H5ACpublic.h
+-- Installing: /opt/hdf5/include/H5Cpublic.h
+-- Installing: /opt/hdf5/include/H5Dpublic.h
+-- Installing: /opt/hdf5/include/H5Epubgen.h
+-- Installing: /opt/hdf5/include/H5Epublic.h
+-- Installing: /opt/hdf5/include/H5ESdevelop.h
+-- Installing: /opt/hdf5/include/H5ESpublic.h
+-- Installing: /opt/hdf5/include/H5Fpublic.h
+-- Installing: /opt/hdf5/include/H5FDcore.h
+-- Installing: /opt/hdf5/include/H5FDdevelop.h
+-- Installing: /opt/hdf5/include/H5FDdirect.h
+-- Installing: /opt/hdf5/include/H5FDfamily.h
+-- Installing: /opt/hdf5/include/H5FDhdfs.h
+-- Installing: /opt/hdf5/include/H5FDlog.h
+-- Installing: /opt/hdf5/include/H5FDmirror.h
+-- Installing: /opt/hdf5/include/H5FDmpi.h
+-- Installing: /opt/hdf5/include/H5FDmpio.h
+-- Installing: /opt/hdf5/include/H5FDmulti.h
+-- Installing: /opt/hdf5/include/H5FDonion.h
+-- Installing: /opt/hdf5/include/H5FDpublic.h
+-- Installing: /opt/hdf5/include/H5FDros3.h
+-- Installing: /opt/hdf5/include/H5FDsec2.h
+-- Installing: /opt/hdf5/include/H5FDsplitter.h
+-- Installing: /opt/hdf5/include/H5FDstdio.h
+-- Installing: /opt/hdf5/include/H5FDwindows.h
+-- Installing: /opt/hdf5/include/H5FDsubfiling.h
+-- Installing: /opt/hdf5/include/H5FDioc.h
+-- Installing: /opt/hdf5/include/H5Gpublic.h
+-- Installing: /opt/hdf5/include/H5Idevelop.h
+-- Installing: /opt/hdf5/include/H5Ipublic.h
+-- Installing: /opt/hdf5/include/H5Ldevelop.h
+-- Installing: /opt/hdf5/include/H5Lpublic.h
+-- Installing: /opt/hdf5/include/H5Mpublic.h
+-- Installing: /opt/hdf5/include/H5MMpublic.h
+-- Installing: /opt/hdf5/include/H5Opublic.h
+-- Installing: /opt/hdf5/include/H5Ppublic.h
+-- Installing: /opt/hdf5/include/H5PLextern.h
+-- Installing: /opt/hdf5/include/H5PLpublic.h
+-- Installing: /opt/hdf5/include/H5Rpublic.h
+-- Installing: /opt/hdf5/include/H5Spublic.h
+-- Installing: /opt/hdf5/include/H5Tdevelop.h
+-- Installing: /opt/hdf5/include/H5Tpublic.h
+-- Installing: /opt/hdf5/include/H5TSdevelop.h
+-- Installing: /opt/hdf5/include/H5VLconnector.h
+-- Installing: /opt/hdf5/include/H5VLconnector_passthru.h
+-- Installing: /opt/hdf5/include/H5VLnative.h
+-- Installing: /opt/hdf5/include/H5VLpassthru.h
+-- Installing: /opt/hdf5/include/H5VLpublic.h
+-- Installing: /opt/hdf5/include/H5Zdevelop.h
+-- Installing: /opt/hdf5/include/H5Zpublic.h
+-- Up-to-date: /opt/hdf5/include/H5Epubgen.h
+-- Installing: /opt/hdf5/include/H5version.h
+-- Installing: /opt/hdf5/include/H5overflow.h
+-- Installing: /opt/hdf5/include/H5pubconf.h
+-- Installing: /opt/hdf5/lib/libhdf5.a
+-- Installing: /opt/hdf5/lib/libhdf5.so.320.0.0
+-- Installing: /opt/hdf5/lib/libhdf5.so.320
+-- Set non-toolchain portion of runtime path of "/opt/hdf5/lib/libhdf5.so.320.0.0" to "$ORIGIN/../lib:$ORIGIN/"
+-- Installing: /opt/hdf5/lib/libhdf5.so
+-- Installing: /opt/hdf5/lib/pkgconfig/hdf5.pc
+-- Installing: /opt/hdf5/bin/h5cc
+-- Installing: /opt/hdf5/include/H5DOpublic.h
+-- Installing: /opt/hdf5/include/H5DSpublic.h
+-- Installing: /opt/hdf5/include/H5IMpublic.h
+-- Installing: /opt/hdf5/include/H5LTpublic.h
+-- Installing: /opt/hdf5/include/H5PTpublic.h
+-- Installing: /opt/hdf5/include/H5TBpublic.h
+-- Installing: /opt/hdf5/include/H5LDpublic.h
+-- Installing: /opt/hdf5/include/hdf5_hl.h
+-- Installing: /opt/hdf5/lib/libhdf5_hl.a
+-- Installing: /opt/hdf5/lib/libhdf5_hl.so.320.0.0
+-- Installing: /opt/hdf5/lib/libhdf5_hl.so.320
+-- Set non-toolchain portion of runtime path of "/opt/hdf5/lib/libhdf5_hl.so.320.0.0" to "$ORIGIN/../lib:$ORIGIN/"
+-- Installing: /opt/hdf5/lib/libhdf5_hl.so
+-- Installing: /opt/hdf5/lib/pkgconfig/hdf5_hl.pc
+-- Installing: /opt/hdf5/include/H5AbstractDs.h
+-- Installing: /opt/hdf5/include/H5Alltypes.h
+-- Installing: /opt/hdf5/include/H5ArrayType.h
+-- Installing: /opt/hdf5/include/H5AtomType.h
+-- Installing: /opt/hdf5/include/H5Attribute.h
+-- Installing: /opt/hdf5/include/H5Classes.h
+-- Installing: /opt/hdf5/include/H5CommonFG.h
+-- Installing: /opt/hdf5/include/H5CompType.h
+-- Installing: /opt/hdf5/include/H5Cpp.h
+-- Installing: /opt/hdf5/include/H5CppDoc.h
+-- Installing: /opt/hdf5/include/H5DataSet.h
+-- Installing: /opt/hdf5/include/H5DataSpace.h
+-- Installing: /opt/hdf5/include/H5DataType.h
+-- Installing: /opt/hdf5/include/H5DaccProp.h
+-- Installing: /opt/hdf5/include/H5DcreatProp.h
+-- Installing: /opt/hdf5/include/H5DxferProp.h
+-- Installing: /opt/hdf5/include/H5EnumType.h
+-- Installing: /opt/hdf5/include/H5Exception.h
+-- Installing: /opt/hdf5/include/H5FaccProp.h
+-- Installing: /opt/hdf5/include/H5FcreatProp.h
+-- Installing: /opt/hdf5/include/H5File.h
+-- Installing: /opt/hdf5/include/H5FloatType.h
+-- Installing: /opt/hdf5/include/H5Group.h
+-- Installing: /opt/hdf5/include/H5IdComponent.h
+-- Installing: /opt/hdf5/include/H5Include.h
+-- Installing: /opt/hdf5/include/H5IntType.h
+-- Installing: /opt/hdf5/include/H5LaccProp.h
+-- Installing: /opt/hdf5/include/H5LcreatProp.h
+-- Installing: /opt/hdf5/include/H5Library.h
+-- Installing: /opt/hdf5/include/H5Location.h
+-- Installing: /opt/hdf5/include/H5Object.h
+-- Installing: /opt/hdf5/include/H5OcreatProp.h
+-- Installing: /opt/hdf5/include/H5PredType.h
+-- Installing: /opt/hdf5/include/H5PropList.h
+-- Installing: /opt/hdf5/include/H5StrType.h
+-- Installing: /opt/hdf5/include/H5VarLenType.h
+-- Installing: /opt/hdf5/lib/libhdf5_cpp.a
+-- Installing: /opt/hdf5/lib/libhdf5_cpp.so.320.0.0
+-- Installing: /opt/hdf5/lib/libhdf5_cpp.so.320
+-- Set non-toolchain portion of runtime path of "/opt/hdf5/lib/libhdf5_cpp.so.320.0.0" to "$ORIGIN/../lib:$ORIGIN/"
+-- Installing: /opt/hdf5/lib/libhdf5_cpp.so
+-- Installing: /opt/hdf5/lib/pkgconfig/hdf5_cpp.pc
+-- Installing: /opt/hdf5/bin/h5c++
+-- Installing: /opt/hdf5/include/H5PacketTable.h
+-- Installing: /opt/hdf5/lib/libhdf5_hl_cpp.a
+-- Installing: /opt/hdf5/lib/libhdf5_hl_cpp.so.320.0.0
+-- Installing: /opt/hdf5/lib/libhdf5_hl_cpp.so.320
+-- Set non-toolchain portion of runtime path of "/opt/hdf5/lib/libhdf5_hl_cpp.so.320.0.0" to "$ORIGIN/../lib:$ORIGIN/"
+-- Installing: /opt/hdf5/lib/libhdf5_hl_cpp.so
+-- Installing: /opt/hdf5/lib/pkgconfig/hdf5_hl_cpp.pc
+-- Installing: /opt/hdf5/cmake/hdf5-targets.cmake
+-- Installing: /opt/hdf5/cmake/hdf5-targets-release.cmake
+-- Installing: /opt/hdf5/cmake/hdf5-config.cmake
+-- Installing: /opt/hdf5/cmake/hdf5-config-version.cmake
+-- Installing: /opt/hdf5/lib/libhdf5.settings
+-- Installing: /opt/hdf5/share/LICENSE
+-- Installing: /opt/hdf5/share/USING_HDF5_CMake.txt
+-- Installing: /opt/hdf5/share/CHANGELOG.md

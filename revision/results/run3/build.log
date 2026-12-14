@@ -1,0 +1,230 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-13 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The CUDA compiler identification is NVIDIA 12.6.85 with host compiler GNU 13.3.0
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /usr/local/cuda/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /usr/local/cuda/targets/x86_64-linux/include (found suitable version "12.6.85", minimum required is "12")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3")
+-- qe-sto-integrals: HDF5 2.0.0
+-- Found nlohmann_json: /home/linuxbrew/.linuxbrew/share/cmake/nlohmann_json/nlohmann_jsonConfig.cmake (found suitable version "3.12.0", minimum required is "3")
+-- Looking for sgemm_
+-- Looking for sgemm_ - not found
+-- Looking for sgemm_
+-- Looking for sgemm_ - found
+-- Found BLAS: /usr/lib/x86_64-linux-gnu/libopenblas.so
+-- Detected support for C++23 standard
+-- Configuring done (5.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/ijqc/build
+[1/89] Building CXX object engine/core-matrices/CMakeFiles/sto_core_host.dir/src/spherical_harmonics.cpp.o
+[2/89] Building CXX object engine/core-matrices/CMakeFiles/sto_core_host.dir/src/gauss_legendre.cpp.o
+[3/89] Building CXX object engine/core-matrices/CMakeFiles/sto_core_host.dir/src/becke.cpp.o
+[4/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/threads.cpp.o
+[5/89] Building CXX object engine/core-matrices/CMakeFiles/sto_core_host.dir/src/quadrature.cpp.o
+[6/89] Building CXX object engine/core-matrices/CMakeFiles/sto_core_host.dir/src/same_center.cpp.o
+[7/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/coupling_tables.cpp.o
+[8/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/radial_dataset.cpp.o
+[9/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/legendre_coefficients.cpp.o
+[10/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/filon.cpp.o
+[11/89] Building CXX object engine/core-matrices/CMakeFiles/sto_core_host.dir/src/hdf5_writer.cpp.o
+[12/89] Building CXX object engine/core-matrices/CMakeFiles/sto_core_host.dir/src/builder.cpp.o
+[13/89] Building CXX object engine/core-matrices/CMakeFiles/sto_core_host.dir/src/config.cpp.o
+[14/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/hdf5_file.cpp.o
+[15/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/one_centre_eri.cpp.o
+[16/89] Building CUDA object engine/eri/CMakeFiles/cudax.dir/src/cudax/device.cu.o
+[17/89] Linking CUDA static library engine/eri/libcudax.a
+[18/89] Building CXX object engine/core-matrices/CMakeFiles/sto_core_host.dir/src/two_center.cpp.o
+[19/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/contraction_plan.cpp.o
+[20/89] Building CXX object engine/ft-eri/CMakeFiles/ft_eri_host.dir/src/wigner.cpp.o
+[21/89] Building CXX object engine/core-matrices/CMakeFiles/sto_core_host.dir/src/plan.cpp.o
+[22/89] Linking CXX static library engine/core-matrices/libsto_core_host.a
+[23/89] Building CXX object engine/ft-eri/CMakeFiles/ft_eri_host.dir/src/math.cpp.o
+[24/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/three_centre_eri.cpp.o
+[25/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/eri_output.cpp.o
+[26/89] Building CUDA object engine/eri/CMakeFiles/fourier_sto_cuda.dir/src/fourier_sto/cuda/kernels.cu.o
+[27/89] Building CXX object reference/gto-eri-gpu/CMakeFiles/gto_expansion.dir/src/gto_expansion.cpp.o
+[28/89] Linking CXX static library reference/gto-eri-gpu/libgto_expansion.a
+[29/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/two_centre_eri.cpp.o
+[30/89] Building CXX object engine/eri/CMakeFiles/fourier_sto.dir/src/fourier_sto/pair_cache.cpp.o
+[31/89] Linking CXX static library engine/eri/libfourier_sto.a
+[32/89] Building CXX object engine/ft-eri/CMakeFiles/ft_eri_host.dir/src/tail_rule.cpp.o
+[33/89] Building CXX object engine/ft-eri/CMakeFiles/ft_eri_host.dir/src/tail_samples.cpp.o
+[34/89] Building CXX object engine/ft-eri/CMakeFiles/ft_eri_host.dir/src/plan.cpp.o
+[35/89] Building CXX object engine/eri/tests/CMakeFiles/test_one_centre_eri.dir/test_one_centre_eri.cpp.o
+[36/89] Building CXX object engine/ft-eri/CMakeFiles/ft_eri_host.dir/src/layout.cpp.o
+[37/89] Building CXX object engine/eri/tests/CMakeFiles/test_two_centre_eri.dir/test_two_centre_eri.cpp.o
+[38/89] Building CXX object engine/ft-eri/CMakeFiles/ft_eri_host.dir/src/cache_assembly.cpp.o
+[39/89] Linking CXX static library engine/ft-eri/libft_eri_host.a
+[40/89] Building CUDA object engine/core-matrices/CMakeFiles/sto_core.dir/src/gpu_builder_cuda.cu.o
+[41/89] Building CXX object engine/core-matrices/tests/CMakeFiles/test_gauss_legendre.dir/test_gauss_legendre.cpp.o
+[42/89] Linking CXX static library engine/core-matrices/libsto_core.a
+[43/89] Building CXX object engine/core-matrices/tests/CMakeFiles/test_spherical_harmonics.dir/test_spherical_harmonics.cpp.o
+[44/89] Building CXX object engine/eri/tests/CMakeFiles/test_legendre_coefficients.dir/test_legendre_coefficients.cpp.o
+[45/89] Building CXX object engine/core-matrices/tests/CMakeFiles/test_same_center.dir/test_same_center.cpp.o
+[46/89] Building CXX object engine/eri/tests/CMakeFiles/test_filon.dir/test_filon.cpp.o
+[47/89] Building CUDA object engine/eri/CMakeFiles/fourier_sto_cuda.dir/src/fourier_sto/cuda/blas.cu.o
+[48/89] Building CXX object engine/ft-eri/CMakeFiles/ft_plan_hash.dir/tools/ft_plan_hash.cpp.o
+[49/89] Building CXX object engine/core-matrices/tests/CMakeFiles/test_two_center.dir/test_two_center.cpp.o
+[50/89] Linking CXX executable engine/eri/tests/test_one_centre_eri
+[51/89] Building CXX object engine/eri/tests/CMakeFiles/test_three_centre_eri.dir/test_three_centre_eri.cpp.o
+[52/89] Linking CXX executable engine/eri/tests/test_two_centre_eri
+[53/89] Linking CXX executable engine/eri/tests/test_filon
+[54/89] Linking CXX executable engine/eri/tests/test_legendre_coefficients
+[55/89] Linking CXX executable engine/core-matrices/tests/test_gauss_legendre
+[56/89] Linking CXX executable engine/core-matrices/tests/test_spherical_harmonics
+[57/89] Linking CXX executable engine/core-matrices/tests/test_same_center
+[58/89] Linking CXX executable engine/core-matrices/tests/test_two_center
+[59/89] Linking CXX executable engine/ft-eri/ft_plan_hash
+[60/89] Building CXX object reference/gto-eri-gpu/CMakeFiles/gto_eri_gpu_test.dir/tests/gpu_test.cpp.o
+[61/89] Building CXX object engine/core-matrices/CMakeFiles/sto-build-core-matrices.dir/src/main.cpp.o
+[62/89] Linking CXX executable engine/core-matrices/CMakeFiles/sto-build-core-matrices.dir/cmake_device_link.o
+[63/89] Linking CXX executable engine/core-matrices/sto-build-core-matrices
+[64/89] Building CUDA object engine/eri/CMakeFiles/fourier_sto_cuda.dir/src/fourier_sto/cuda/three_centre.cu.o
+[65/89] Building CXX object engine/ft-eri/tests/CMakeFiles/moments_check.dir/moments_check.cpp.o
+[66/89] Building CXX object engine/ft-eri/tests/CMakeFiles/tail_rule_check.dir/tail_rule_check.cpp.o
+[67/89] Linking CXX executable engine/ft-eri/tests/tail_rule_check
+[68/89] Building CUDA object engine/ft-eri/CMakeFiles/ft_eri_cuda.dir/src/cuda/rotation_source.cu.o
+[69/89] Building CXX object engine/ft-eri/tests/CMakeFiles/tail_samples_check.dir/tail_samples_check.cpp.o
+[70/89] Building CUDA object engine/eri/tests/CMakeFiles/test_device_buf.dir/test_device_buf.cu.o
+[71/89] Linking CUDA executable engine/eri/tests/test_device_buf
+[72/89] Building CUDA object engine/ft-eri/CMakeFiles/ft_eri_cuda.dir/src/cuda/moments.cu.o
+[73/89] Building CUDA object reference/gto-eri-gpu/CMakeFiles/gto_eri_gpu_core.dir/src/engine.cu.o
+[74/89] Linking CXX static library reference/gto-eri-gpu/libgto_eri_gpu_core.a
+[75/89] Linking CXX executable reference/gto-eri-gpu/gto_eri_gpu_test
+[76/89] Building CXX object engine/ft-eri/CMakeFiles/ft_eri.dir/src/main.cpp.o
+[77/89] Building CXX object reference/gto-eri-gpu/CMakeFiles/gto-eri-gpu.dir/src/main.cpp.o
+[78/89] Linking CXX executable reference/gto-eri-gpu/gto-eri-gpu
+[79/89] Building CUDA object engine/eri/CMakeFiles/fourier_sto_cuda.dir/src/fourier_sto/cuda/cuda_contraction.cu.o
+/workspace/ijqc/build/_deps/mdspan_impl-src/include/experimental/../mdspan/impl/dynamic_extent.hpp(17): warning #737-D: using-declaration ignored -- it refers to the current namespace
+  using std::dynamic_extent;
+        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/workspace/ijqc/build/_deps/mdspan_impl-src/include/experimental/../mdspan/impl/dynamic_extent.hpp(17): warning #737-D: using-declaration ignored -- it refers to the current namespace
+  using std::dynamic_extent;
+        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[80/89] Linking CXX static library engine/eri/libfourier_sto_cuda.a
+[81/89] Linking CXX executable engine/eri/tests/test_three_centre_eri
+[82/89] Building CUDA object engine/ft-eri/CMakeFiles/ft_eri_cuda.dir/src/cuda/generator.cu.o
+/workspace/ijqc/build/_deps/mdspan_impl-src/include/experimental/../mdspan/impl/dynamic_extent.hpp(17): warning #737-D: using-declaration ignored -- it refers to the current namespace
+  using std::dynamic_extent;
+        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/workspace/ijqc/build/_deps/mdspan_impl-src/include/experimental/../mdspan/impl/dynamic_extent.hpp(17): warning #737-D: using-declaration ignored -- it refers to the current namespace
+  using std::dynamic_extent;
+        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[83/89] Linking CXX static library engine/ft-eri/libft_eri_cuda.a
+[84/89] Linking CXX executable engine/ft-eri/tests/moments_check
+[85/89] Linking CXX executable engine/ft-eri/tests/tail_samples_check
+[86/89] Building CUDA object engine/taylor-tail/CMakeFiles/ft_tail.dir/src/tail_model.cu.o
+/workspace/ijqc/qe-sto-integrals/engine/taylor-tail/src/spectra.cu(329): warning #177-D: variable "es" was declared but never referenced
+    divv(ivpow(ex(ay), 21), iv(nxt_dn(f21), nxt_up(f21)), &t); double es = t.hi;
+                                                                      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/workspace/ijqc/qe-sto-integrals/engine/taylor-tail/src/spectra.cu(330): warning #177-D: variable "ec" was declared but never referenced
+    divv(ivpow(ex(ay), 20), iv(nxt_dn(f20), nxt_up(f20)), &t); double ec = t.hi;
+                                                                      ^
+
+/workspace/ijqc/qe-sto-integrals/engine/taylor-tail/src/tail_model.cu(1191): warning #177-D: variable "zb" was declared but never referenced
+              double za = a.atom == 0 ? 0.0 : R, zb = b.atom == 0 ? 0.0 : R;
+                                                 ^
+
+/workspace/ijqc/qe-sto-integrals/engine/taylor-tail/src/tail_model.cu(638): warning #177-D: function "ft_tail::<unnamed>::kk_rotate_groups" was declared but never referenced
+            void kk_rotate_groups(long long n_items, int LMR, const long long* seg, const int* g_l, const int* g_rot,
+                 ^
+
+/workspace/ijqc/qe-sto-integrals/engine/taylor-tail/src/tail_model.cu(664): warning #177-D: function "ft_tail::<unnamed>::kk_scatter_dense" was declared but never referenced
+            void kk_scatter_dense(long long n, const long long* row, const long long* col, const double* v, int ld,
+                 ^
+
+/workspace/ijqc/qe-sto-integrals/engine/taylor-tail/src/tail_model.cu(668): warning #177-D: function "ft_tail::<unnamed>::kk_scatter_add_cols" was declared but never referenced
+            void kk_scatter_add_cols(long long n_items, int ncols_t, const double* T, const long long* idx, int ld,
+                 ^
+
+[87/89] Linking CUDA static library engine/taylor-tail/CMakeFiles/ft_tail.dir/cmake_device_link.o
+[88/89] Linking CUDA static library engine/taylor-tail/libft_tail.a
+[89/89] Linking CXX executable engine/ft-eri/ft_eri
+-- Install configuration: "Release"
+-- Installing: /opt/qe-sto-integrals/lib/cmake/mdspan/mdspanTargets.cmake
+-- Installing: /opt/qe-sto-integrals/include/mdspan
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/compressed_pair.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/config.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/constant_wrapper.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/default_accessor.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/dims.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/dynamic_extent.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/extents.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/full_extent_t.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/integral_constant_like.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/layout_left.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/layout_padded.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/layout_padded_fwd.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/layout_right.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/layout_stride.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/macros.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/mdarray.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/mdspan.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/no_unique_address.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/strided_slice.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/submdspan.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/submdspan_canonicalize_slices.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/submdspan_extents.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/submdspan_mapping.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/trait_backports.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/type_list.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/impl/utility.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/mdarray.hpp
+-- Installing: /opt/qe-sto-integrals/include/mdspan/mdspan.hpp
+-- Installing: /opt/qe-sto-integrals/lib/cmake/mdspan/mdspanConfig.cmake
+-- Installing: /opt/qe-sto-integrals/lib/cmake/mdspan/mdspanConfigVersion.cmake
+-- Installing: /opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/test_three_centre_eri
+-- Set non-toolchain portion of runtime path of "/opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/test_three_centre_eri" to ""
+-- Installing: /opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/test_device_buf
+-- Installing: /opt/qe-sto-integrals/bin/sto-build-core-matrices
+-- Set non-toolchain portion of runtime path of "/opt/qe-sto-integrals/bin/sto-build-core-matrices" to ""
+-- Installing: /opt/qe-sto-integrals/bin/ft_eri
+-- Set non-toolchain portion of runtime path of "/opt/qe-sto-integrals/bin/ft_eri" to ""
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/selftest/ft_eri.tail_rule/tail_rule_reference.json
+-- Installing: /opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/tail_rule_check
+-- Set non-toolchain portion of runtime path of "/opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/tail_rule_check" to ""
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/selftest/ft_eri.moments_water_dzp/water_dzp.json
+-- Installing: /opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/moments_check
+-- Set non-toolchain portion of runtime path of "/opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/moments_check" to ""
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/selftest/ft_eri.moments_poles/poles.json
+-- Up-to-date: /opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/moments_check
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/selftest/ft_eri.tail_samples_water_dzp/water_dzp.json
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/selftest/ft_eri.tail_samples_water_dzp/tail_sto_reference.json
+-- Installing: /opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/tail_samples_check
+-- Set non-toolchain portion of runtime path of "/opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/tail_samples_check" to ""
+-- Installing: /opt/qe-sto-integrals/bin/gto-eri-gpu
+-- Set non-toolchain portion of runtime path of "/opt/qe-sto-integrals/bin/gto-eri-gpu" to ""
+-- Installing: /opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/gto_eri_gpu_test
+-- Set non-toolchain portion of runtime path of "/opt/qe-sto-integrals/libexec/qe-sto-integrals/selftest/gto_eri_gpu_test" to ""
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/examples
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/examples/cacl2.json
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/examples/caffeine_dzp.json
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/examples/water_dzp.json
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/examples/water_tight_core_diffuse_f.json
+-- Installing: /opt/qe-sto-integrals/share/qe-sto-integrals/selftest/manifest.json

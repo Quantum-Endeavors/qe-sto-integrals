@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "output": "/workspace/ijqc/mem/alkane_C8H18_dzp.h5",
+  "n_atoms": 26,
+  "n_basis_functions": 210,
+  "n_unique_eris": 245433090,
+  "eri_bytes": 1963464720,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 7.38,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 8.727284915745258,
+    "eri_seconds": 117.0047585722059,
+    "eri_report": [
+      "memory  : payload 1191 MiB | tables 26 MiB | moments 3 MiB | output 1873 MiB x 1 chunk | workspaces 11735 MiB | headroom 12219 MiB | k_chunk 96",
+      "setup   : 109.67 ms (upload 7.81308, moments 93.0111 on the device)"
+    ],
+    "eri_contraction_seconds": 116.8167585722059,
+    "write_seconds": 7.909081714227796,
+    "total_seconds": 133.76152621395886,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 60240,
+        "seconds": 0.188,
+        "added_seconds": 0.188
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 4953600,
+        "seconds": 1.841,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}

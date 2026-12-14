@@ -1,0 +1,32 @@
+  WARNING: The script docutils is installed in '/root/.local/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The scripts pyrsa-decrypt, pyrsa-encrypt, pyrsa-keygen, pyrsa-priv2pub, pyrsa-sign and pyrsa-verify are installed in '/root/.local/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+2026-12-14 01:30:08       3146 fourier-sto-eri/ijqc-revision/README.md
+2026-12-14 01:30:08       2286 fourier-sto-eri/ijqc-revision/SHA256SUMS
+2026-12-14 01:30:08    2566028 fourier-sto-eri/ijqc-revision/eo_dzp_eq.sample.json
+2026-12-14 01:30:08        342 fourier-sto-eri/ijqc-revision/eo_dzp_eq.validate.json
+2026-12-14 01:30:08    2599048 fourier-sto-eri/ijqc-revision/eo_dzp_eri_sample.csv
+2026-12-14 01:30:08    2527750 fourier-sto-eri/ijqc-revision/eo_dzp_stretched.sample.json
+2026-12-14 01:30:08        342 fourier-sto-eri/ijqc-revision/eo_dzp_stretched.validate.json
+2026-12-14 01:30:08       1453 fourier-sto-eri/ijqc-revision/figure1/alkane_C1H4_dzp.run.json
+2026-12-14 01:30:08       1452 fourier-sto-eri/ijqc-revision/figure1/alkane_C2H6_dzp.run.json
+2026-12-14 01:30:08       1460 fourier-sto-eri/ijqc-revision/figure1/alkane_C4H10_dzp.run.json
+2026-12-14 01:30:08       1458 fourier-sto-eri/ijqc-revision/figure1/alkane_C6H14_dzp.run.json
+2026-12-14 01:30:08       1459 fourier-sto-eri/ijqc-revision/figure1/alkane_C8H18_dzp.run.json
+2026-12-14 01:30:08       1457 fourier-sto-eri/ijqc-revision/figure1/benzene_dzp.run.json
+2026-12-14 01:30:08       1462 fourier-sto-eri/ijqc-revision/figure1/caffeine_dzp.run.json
+2026-12-14 01:30:08       1454 fourier-sto-eri/ijqc-revision/figure1/ethylene_oxide_dzp.run.json
+2026-12-14 01:30:08       1444 fourier-sto-eri/ijqc-revision/figure1/water_dzp.run.json
+2026-12-14 01:30:08       1216 fourier-sto-eri/ijqc-revision/gto_expansion_rhf_eo_dzp_eq.jsonl
+2026-12-14 01:30:09       1699 fourier-sto-eri/ijqc-revision/inputs/eo_dzp_eq.json
+2026-12-14 01:30:09       1699 fourier-sto-eri/ijqc-revision/inputs/eo_dzp_stretched.json
+2026-12-14 01:30:09        616 fourier-sto-eri/ijqc-revision/inputs/table1_zeta1.json
+2026-12-14 01:30:09   25429176 fourier-sto-eri/ijqc-revision/integrals/eo_dzp_eq.h5
+2026-12-14 01:30:09   25429176 fourier-sto-eri/ijqc-revision/integrals/eo_dzp_stretched.h5
+2026-12-14 01:30:09    2807128 fourier-sto-eri/ijqc-revision/integrals/table1_zeta1.h5
+2026-12-14 01:30:09      30057 fourier-sto-eri/ijqc-revision/sweep.json
+2026-12-14 01:30:09       2034 fourier-sto-eri/ijqc-revision/table1_zeta1_complex.json
+uploaded to s3://qendeavors-public-datasets/fourier-sto-eri/ijqc-revision
+exit 0
