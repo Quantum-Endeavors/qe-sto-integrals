@@ -74,14 +74,17 @@ if [ "$JOB" = memory ]; then
     mkdir -p "$W/mem"
     nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits > "$OUT/idle_memory.txt"
     for m in ethylene_oxide_dzp alkane_C8H18_dzp caffeine_dzp; do
-        nvidia-smi --query-gpu=timestamp,memory.used --format=csv,noheader,nounits -lms 100 > "$OUT/$m.memory.csv" &
+        # sample outside the repository: a file growing in $OUT would make every push's rebase refuse
+        nvidia-smi --query-gpu=timestamp,memory.used --format=csv,noheader,nounits -lms 100 > "$W/mem/$m.memory.csv" &
         SMI=$!
-        step "mem_$m" bash -c "timeout 40m qe-sto-integrals run '$W/figure_inputs/$m.json' -o '$W/mem/$m.h5' > '$OUT/$m.run.json'"
-        kill $SMI; wait $SMI 2>/dev/null
+        timeout 40m qe-sto-integrals run "$W/figure_inputs/$m.json" -o "$W/mem/$m.h5" > "$W/mem/$m.run.json" 2> "$W/mem/$m.log"
+        rc=$?
+        kill $SMI 2>/dev/null; wait $SMI 2>/dev/null
+        cp "$W/mem/$m.memory.csv" "$W/mem/$m.run.json" "$W/mem/$m.log" "$OUT/"
         rm -f "$W/mem/$m.h5"
-        echo "$m peak_used_MiB $(cut -d, -f2 "$OUT/$m.memory.csv" | sort -n | tail -1)" >> "$OUT/peaks.txt"
+        echo "$m rc=$rc peak_used_MiB $(cut -d, -f2 "$OUT/$m.memory.csv" | sort -n | tail -1)" >> "$OUT/peaks.txt"
+        status "$m rc=$rc"
     done
-    push "peaks"
     status "done"
     exit 0
 fi
