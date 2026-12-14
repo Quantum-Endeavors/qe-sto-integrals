@@ -1,0 +1,453 @@
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/core/core_panels/eo_dzp_eq_p16.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.4725310145877302,
+    "eri_seconds": 2.3019002969376743,
+    "eri_report": [
+      "memory  : payload 99 MiB | tables 9 MiB | moments 0 MiB | output 18 MiB x 1 chunk | workspaces 3251 MiB | headroom 9702 MiB | k_chunk 96",
+      "setup   : 43.9652 ms (upload 3.13531, moments 30.9908 on the device)"
+    ],
+    "eri_contraction_seconds": 2.282900296937674,
+    "write_seconds": 0.1956957709044218,
+    "total_seconds": 3.9716593250632286,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.019,
+        "added_seconds": 0.019
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.927,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+Overwritten attributes  get_ovlp get_hcore  of <class 'pyscf.scf.hf.RHF'>
+/workspace/ijqc/venv/lib/python3.14/site-packages/pyscf/gto/mole.py:1334: UserWarning: Function mol.dumps drops attribute energy_nuc because it is not JSON-serializable
+  warnings.warn(msg)
+converged SCF energy = -152.867711658378
+eo_dzp_eq 16 -152.8677116584
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/core/core_panels/eo_dzp_eq_p64.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 64,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 3.0177607857622206,
+    "eri_seconds": 2.335502589121461,
+    "eri_report": [
+      "memory  : payload 99 MiB | tables 9 MiB | moments 0 MiB | output 18 MiB x 1 chunk | workspaces 3251 MiB | headroom 9702 MiB | k_chunk 96",
+      "setup   : 47.3604 ms (upload 3.20444, moments 36.0069 on the device)"
+    ],
+    "eri_contraction_seconds": 2.316502589121461,
+    "write_seconds": 0.1504382761195302,
+    "total_seconds": 5.504949170164764,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.019,
+        "added_seconds": 0.019
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.914,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867712352623
+eo_dzp_eq 64 -152.8677123526
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/core/core_panels/eo_dzp_eq_p256.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 256,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 10.137621236033738,
+    "eri_seconds": 2.3471233271993697,
+    "eri_report": [
+      "memory  : payload 99 MiB | tables 9 MiB | moments 0 MiB | output 18 MiB x 1 chunk | workspaces 3251 MiB | headroom 9702 MiB | k_chunk 96",
+      "setup   : 49.6362 ms (upload 5.34123, moments 33.1237 on the device)"
+    ],
+    "eri_contraction_seconds": 2.32912332719937,
+    "write_seconds": 0.1423182268626988,
+    "total_seconds": 12.628104561939836,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.018,
+        "added_seconds": 0.018
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.921,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.867712352623
+eo_dzp_eq 256 -152.8677123526
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/core/core_panels/eo_dzp_stretched_p16.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 16,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 1.2703572497703135,
+    "eri_seconds": 2.2953748889267445,
+    "eri_report": [
+      "memory  : payload 99 MiB | tables 9 MiB | moments 0 MiB | output 18 MiB x 1 chunk | workspaces 3251 MiB | headroom 9702 MiB | k_chunk 96",
+      "setup   : 48.5122 ms (upload 3.4083, moments 36.645 on the device)"
+    ],
+    "eri_contraction_seconds": 2.2763748889267443,
+    "write_seconds": 0.14718392910435796,
+    "total_seconds": 3.7140154731459916,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.019,
+        "added_seconds": 0.019
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.919,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.840152015192
+eo_dzp_stretched 16 -152.8401520152
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/core/core_panels/eo_dzp_stretched_p64.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 64,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 3.080169449094683,
+    "eri_seconds": 2.335403466131538,
+    "eri_report": [
+      "memory  : payload 99 MiB | tables 9 MiB | moments 0 MiB | output 18 MiB x 1 chunk | workspaces 3251 MiB | headroom 9702 MiB | k_chunk 96",
+      "setup   : 60.7033 ms (upload 3.25036, moments 41.291 on the device)"
+    ],
+    "eri_contraction_seconds": 2.316403466131538,
+    "write_seconds": 0.1394797801040113,
+    "total_seconds": 5.556040469091386,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.019,
+        "added_seconds": 0.019
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.919,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.840152818288
+eo_dzp_stretched 64 -152.8401528183
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri done
+progress: stage=write 2301585/2301585 values
+{
+  "ok": true,
+  "output": "/workspace/ijqc/core/core_panels/eo_dzp_stretched_p256.h5",
+  "n_atoms": 7,
+  "n_basis_functions": 65,
+  "n_unique_eris": 2301585,
+  "eri_bytes": 18412680,
+  "options": {
+    "eri": {
+      "lmax": 34,
+      "k_max": 40.0,
+      "k_scale": 8.0,
+      "k_nodes": 96,
+      "projection_n_u": 48,
+      "radial_panels": 96,
+      "radial_order": 16,
+      "tail_exponent": 45.0,
+      "becke_iterations": 4
+    },
+    "tail": "taylor_model",
+    "tail_nodes": 0,
+    "one_centre": "exact",
+    "two_centre": "exact",
+    "three_centre": "off",
+    "max_zeta": 9.83,
+    "core": {
+      "radial_panels": 256,
+      "radial_order": 22,
+      "angular_n_u": 48,
+      "angular_n_phi": 96,
+      "tail_exponent": 30.0,
+      "becke_iterations": 3
+    }
+  },
+  "engine_version": "0.1.0",
+  "timing": {
+    "core_seconds": 10.311057775747031,
+    "eri_seconds": 2.3485799729824066,
+    "eri_report": [
+      "memory  : payload 99 MiB | tables 9 MiB | moments 0 MiB | output 18 MiB x 1 chunk | workspaces 3251 MiB | headroom 9702 MiB | k_chunk 96",
+      "setup   : 59.8625 ms (upload 3.51521, moments 33.9867 on the device)"
+    ],
+    "eri_contraction_seconds": 2.330579972982407,
+    "write_seconds": 0.14012828469276428,
+    "total_seconds": 12.800774766132236,
+    "exact_passes": {
+      "one_centre": {
+        "mode": "exact",
+        "entries": 22260,
+        "seconds": 0.018,
+        "added_seconds": 0.018
+      },
+      "two_centre": {
+        "mode": "exact",
+        "entries": 466575,
+        "seconds": 0.911,
+        "added_seconds": 0.0
+      },
+      "three_centre": {
+        "mode": "off",
+        "entries": 0,
+        "seconds": 0.0,
+        "added_seconds": 0.0
+      }
+    }
+  }
+}
+converged SCF energy = -152.840152818289
+eo_dzp_stretched 256 -152.8401528183
+eo_dzp_eq            panels   16  E = -152.8677116584  E - E(256) = +6.94e-07  max|dV| = 2.0e-07  max|dS| = 0.0e+00
+eo_dzp_eq            panels   64  E = -152.8677123526  E - E(256) = -3.69e-13  max|dV| = 2.2e-13  max|dS| = 0.0e+00
+eo_dzp_eq            panels  256  E = -152.8677123526  E - E(256) = +0.00e+00  max|dV| = 0.0e+00  max|dS| = 0.0e+00
+eo_dzp_stretched     panels   16  E = -152.8401520152  E - E(256) = +8.03e-07  max|dV| = 2.1e-07  max|dS| = 0.0e+00
+eo_dzp_stretched     panels   64  E = -152.8401528183  E - E(256) = +5.12e-13  max|dV| = 2.6e-13  max|dS| = 0.0e+00
+eo_dzp_stretched     panels  256  E = -152.8401528183  E - E(256) = +0.00e+00  max|dV| = 0.0e+00  max|dS| = 0.0e+00
