@@ -1,0 +1,12 @@
+progress: stage=core started
+progress: stage=core done
+progress: stage=eri started
+progress: stage=eri 12/210 tasks, 5 s elapsed
+progress: stage=eri 39/210 tasks, 10 s elapsed
+progress: stage=eri 76/210 tasks, 15 s elapsed
+progress: stage=eri 116/210 tasks, 20 s elapsed
+progress: stage=eri 172/210 tasks, 25 s elapsed
+progress: stage=eri done
+progress: stage=write 4191960/82953640 values
+progress: stage=write 75429903/82953640 values
+progress: stage=write 82953640/82953640 values
