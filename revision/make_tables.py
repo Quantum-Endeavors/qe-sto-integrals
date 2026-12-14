@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 ATOMS = [r"\mathrm{O}", r"\mathrm{C}_1", r"\mathrm{C}_2", r"\mathrm{H}_1", r"\mathrm{H}_2", r"\mathrm{H}_3", r"\mathrm{H}_4"]
+PLAIN_ATOMS = ["O", "C1", "C2", "H1", "H2", "H3", "H4"]
 CLASSES = ["ssss", "sssp", "sssd", "sspp", "sspd", "ssdd", "sppp", "sppd", "spdd", "sddd",
            "pppp", "pppd", "ppdd", "pddd"]
 P = {-1: "y", 0: "z", 1: "x"}
@@ -42,7 +43,7 @@ def main(run, rhf_series, out):
         rows = [r for r in rows if max(f[4] for f in r["functions"]) == zmax]
         r = max(rows, key=lambda r: abs(r["reference"]))
         f = r["functions"]
-        lines.append(rf"        $({fn(f[0])}\,{fn(f[1])}\mid {fn(f[2])}\,{fn(f[3])})$ & ${sci(r['value'], 11)}$ & ${sci(r['reference'], 11)}$ & ${sci(abs(r['diff']))}$ \\")
+        lines.append(rf"        $({fn(f[0])}\,{fn(f[1])}\mid {fn(f[2])}\,{fn(f[3])})$ & ${sci(r['value'], 11)}$ & ${sci(abs(r['diff']))}$ \\")
     (out / "tab_eo_examples.tex").write_text("\n".join(lines) + "\n")
 
     # per-class maxima, both geometries
@@ -102,7 +103,7 @@ def main(run, rhf_series, out):
         for name, d in (("equilibrium", eq), ("stretched_CO", st)):
             for r in d["rows"]:
                 w.writerow([name, r["label"], *r["orbitals"],
-                            *[x if k != 0 else ATOMS[x].replace("_", "") for f in r["functions"] for k, x in enumerate(f)],
+                            *[x if k != 0 else PLAIN_ATOMS[x] for f in r["functions"] for k, x in enumerate(f)],
                             repr(r["value"]), repr(r["reference"]), repr(r["reference_error"]), repr(r["diff"])])
     print("tables written to", out)
 

@@ -9,4 +9,9 @@ fi
 cd qe-sto-integrals
 git config user.name "ijqc-revision-runner"
 git config user.email "ijqc-revision-runner@users.noreply.github.com"
+if [ "${JOB:-}" = upload ]; then  # no GPU needed: push the supplementary data to S3, log to the branch
+    { bash revision/upload_s3.sh; echo "exit $?"; } > revision/results/upload.log 2>&1
+    git add revision/results/upload.log && git commit -qm "revision: S3 upload log" && git push -q origin HEAD:ijqc-revision
+    exit 0
+fi
 RUN=${RUN:-run2} JOB=${JOB:-validation} nohup timeout 5h bash revision/gpu_job.sh > /workspace/ijqc/job.log 2>&1 &
