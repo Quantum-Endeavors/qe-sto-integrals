@@ -1,2 +1,3 @@
 ethylene_oxide_dzp rc=0 peak_used_MiB  6242
 alkane_C8H18_dzp rc=0 peak_used_MiB  20848
+caffeine_dzp rc=0 peak_used_MiB  29934
