@@ -1,0 +1,9 @@
+alkane_C1H4_dzp              atoms   5  functions   35  unique ERIs 198,765
+alkane_C2H6_dzp              atoms   8  functions   60  unique ERIs 1,675,365
+alkane_C4H10_dzp             atoms  14  functions  110  unique ERIs 18,638,565
+alkane_C6H14_dzp             atoms  20  functions  160  unique ERIs 82,953,640
+alkane_C8H18_dzp             atoms  26  functions  210  unique ERIs 245,433,090
+benzene_dzp                  atoms  12  functions  120  unique ERIs 26,357,430
+caffeine_dzp                 atoms  24  functions  260  unique ERIs 575,639,415
+ethylene_oxide_dzp           atoms   7  functions   65  unique ERIs 2,301,585
+water_dzp                    atoms   3  functions   25  unique ERIs 52,975
