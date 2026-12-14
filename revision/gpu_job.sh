@@ -3,6 +3,7 @@
 # output is committed to the ijqc-revision branch (revision/results/<RUN>/), with status.log as progress.
 set -uo pipefail
 RUN=${RUN:-run2}
+JOB=${JOB:-validation}   # validation (run1/run2) or figure (runtime series for Figure 1)
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$REPO/revision/results/$RUN
 W=/workspace/ijqc
@@ -54,7 +55,9 @@ data() {  # the shipped tables plus L22/L26/L30 for the lmax sweep
     mkdir -p "$W/data/legendre" "$W/data/taylor-tail" \
     && cp "$REPO"/data/legendre/*.h5 "$W/data/legendre/" \
     && gunzip -c "$REPO/data/taylor-tail/tail_tables_v1.bin.gz" > "$W/data/taylor-tail/tail_tables_v1.bin" \
-    && for L in 22 26 30; do python "$REPO/tools/tables/generate_legendre_coefficients.py" $L \
+    || return 1
+    [ "$JOB" = figure ] && return 0
+    for L in 22 26 30; do python "$REPO/tools/tables/generate_legendre_coefficients.py" $L \
            -o "$W/data/legendre/legendre_coefficients_L$L.h5" --overwrite || return 1; done
 }
 export LD_LIBRARY_PATH=/opt/hdf5/lib:${LD_LIBRARY_PATH:-}
@@ -64,6 +67,18 @@ cd "$REPO/revision"
 step deps deps || exit 1
 step build build || exit 1
 step data data || exit 1
+if [ "$JOB" = figure ]; then
+    # Runtime series: each molecule once, integrals written to local disk (not committed), timings committed.
+    python make_figure_inputs.py "$W/figure_inputs" > "$OUT/figure_inputs.txt" 2>&1
+    mkdir -p "$W/fig"
+    for m in water_dzp alkane_C1H4_dzp alkane_C2H6_dzp ethylene_oxide_dzp alkane_C4H10_dzp benzene_dzp \
+             alkane_C6H14_dzp alkane_C8H18_dzp caffeine_dzp; do
+        step "fig_$m" bash -c "timeout 40m qe-sto-integrals run '$W/figure_inputs/$m.json' -o '$W/fig/$m.h5' > '$OUT/$m.run.json'"
+        rm -f "$W/fig/$m.h5"
+    done
+    status "done"
+    exit 0
+fi
 mkdir -p "$W/selftest"
 step selftest qe-sto-integrals selftest --work-dir "$W/selftest"
 # Table 1 functions (zeta = 1 on x = 0..3 bohr): real-harmonic ERIs, converted to complex m afterwards
