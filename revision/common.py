@@ -12,8 +12,10 @@ import h5py
 import numpy as np
 
 
-def run_engine(inp: str, out: str, eri_mod: dict | None = None, tail: str | None = None) -> dict:
-    """`qe-sto-integrals run` with the automatic options changed by `eri_mod` / `tail`; returns the summary."""
+def run_engine(inp: str, out: str, eri_mod: dict | None = None, tail: str | None = None,
+               core_mod: dict | None = None) -> dict:
+    """`qe-sto-integrals run` with the automatic options changed by `eri_mod` / `core_mod` / `tail`;
+    returns the summary."""
     from qe_sto_integrals import driver
 
     original = driver.auto_options
@@ -21,6 +23,7 @@ def run_engine(inp: str, out: str, eri_mod: dict | None = None, tail: str | None
     def patched(doc):
         o = copy.deepcopy(original(doc))
         o["eri"].update(eri_mod or {})
+        o["core"].update(core_mod or {})
         if tail is not None:
             o["tail"] = tail
         return o

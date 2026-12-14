@@ -3,7 +3,7 @@
 # output is committed to the ijqc-revision branch (revision/results/<RUN>/), with status.log as progress.
 set -uo pipefail
 RUN=${RUN:-run2}
-JOB=${JOB:-validation}   # validation (run1/run2) or figure (runtime series for Figure 1)
+JOB=${JOB:-validation}   # validation (run1/run2), figure (Figure 1), memory, core (core-matrix panels)
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$REPO/revision/results/$RUN
 W=/workspace/ijqc
@@ -67,6 +67,12 @@ cd "$REPO/revision"
 step deps deps || exit 1
 step build build || exit 1
 step data data || exit 1
+if [ "$JOB" = core ]; then
+    # RHF energies of ethylene oxide against the core-matrix radial panels (16 was the default before e517706)
+    step core_panels bash -c "python core_panels.py '$W/core/core_panels.json' inputs/eo_dzp_eq.json inputs/eo_dzp_stretched.json; rc=\$?; cp '$W/core/core_panels.json' '$OUT/'; exit \$rc"
+    status "done"
+    exit 0
+fi
 if [ "$JOB" = memory ]; then
     # Device memory: ft_eri's own breakdown (kept in run.json as timing.eri_report) and the peak of
     # nvidia-smi's memory.used, sampled every 100 ms over each whole run (includes the CUDA context).
