@@ -35,15 +35,13 @@ def main(run, rhf_series, out):
     eq = json.load(open(run / "eo_dzp_eq.sample.json"))
     st = json.load(open(run / "eo_dzp_stretched.sample.json"))
 
-    # representative integrals: per class, the largest-magnitude component among those that contain the class's tightest function
+    # representative integrals: per class, the sampled integral with the largest |difference| from the reference
     lines = []
     for c in CLASSES:
         rows = [r for r in eq["rows"] if r["label"].split(":")[0] == c]
-        zmax = max(max(f[4] for f in r["functions"]) for r in rows)
-        rows = [r for r in rows if max(f[4] for f in r["functions"]) == zmax]
-        r = max(rows, key=lambda r: abs(r["reference"]))
+        r = max(rows, key=lambda r: abs(r["diff"]))
         f = r["functions"]
-        lines.append(rf"        $({fn(f[0])}\,{fn(f[1])}\mid {fn(f[2])}\,{fn(f[3])})$ & ${sci(r['value'], 11)}$ & ${sci(abs(r['diff']))}$ \\")
+        lines.append(rf"        {c} & $({fn(f[0])}\,{fn(f[1])}\mid {fn(f[2])}\,{fn(f[3])})$ & ${sci(r['value'], 11)}$ & ${sci(abs(r['diff']))}$ \\")
     (out / "tab_eo_examples.tex").write_text("\n".join(lines) + "\n")
 
     # per-class maxima, both geometries
