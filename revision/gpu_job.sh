@@ -32,7 +32,7 @@ deps() {
     apt-get update -q && apt-get install -y -q --no-install-recommends git ninja-build zlib1g-dev nlohmann-json3-dev \
         libopenblas-dev python3-venv python3-dev curl ca-certificates g++-13 || apt-get install -y -q --no-install-recommends \
         git ninja-build zlib1g-dev nlohmann-json3-dev libopenblas-dev python3-venv python3-dev curl ca-certificates
-    python3 -m venv "$W/venv" && "$W/venv/bin/pip" install -q --upgrade pip "cmake>=3.28" ninja numpy h5py pyscf scipy
+    python3 -m venv "$W/venv" && "$W/venv/bin/pip" install -q --upgrade pip "cmake>=3.28" ninja numpy h5py pyscf==2.15.1 scipy
     if [ ! -f /opt/hdf5/lib/libhdf5_cpp.so ]; then
         curl -fsSL -o /tmp/hdf5.tar.gz https://github.com/HDFGroup/hdf5/releases/download/2.0.0/hdf5-2.0.0.tar.gz \
         && echo "f4c2edc5668fb846627182708dbe1e16c60c467e63177a75b0b9f12c19d7efed  /tmp/hdf5.tar.gz" | sha256sum -c - \
