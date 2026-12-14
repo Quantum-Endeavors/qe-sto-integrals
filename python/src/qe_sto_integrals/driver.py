@@ -246,6 +246,8 @@ def cmd_run(args) -> int:
                        *ft_eri_flags(options, tables)], stage="eri")
         timing["eri_seconds"] = time.monotonic() - t0
         reports = _report_lines(stdout)
+        # ft_eri's device-memory breakdown and setup line, kept for the record (paper: memory residency)
+        timing["eri_report"] = [ln.strip() for ln in stdout.splitlines() if ln.startswith(("memory", "setup"))]
         passes = exact_pass_timing(reports)
         timing["eri_contraction_seconds"] = max(
             0.0, timing["eri_seconds"] - sum(p["added_seconds"] for p in passes.values()))

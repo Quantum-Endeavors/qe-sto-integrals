@@ -56,7 +56,7 @@ data() {  # the shipped tables plus L22/L26/L30 for the lmax sweep
     && cp "$REPO"/data/legendre/*.h5 "$W/data/legendre/" \
     && gunzip -c "$REPO/data/taylor-tail/tail_tables_v1.bin.gz" > "$W/data/taylor-tail/tail_tables_v1.bin" \
     || return 1
-    [ "$JOB" = figure ] && return 0
+    [ "$JOB" != validation ] && return 0
     for L in 22 26 30; do python "$REPO/tools/tables/generate_legendre_coefficients.py" $L \
            -o "$W/data/legendre/legendre_coefficients_L$L.h5" --overwrite || return 1; done
 }
@@ -67,6 +67,24 @@ cd "$REPO/revision"
 step deps deps || exit 1
 step build build || exit 1
 step data data || exit 1
+if [ "$JOB" = memory ]; then
+    # Device memory: ft_eri's own breakdown (kept in run.json as timing.eri_report) and the peak of
+    # nvidia-smi's memory.used, sampled every 100 ms over each whole run (includes the CUDA context).
+    python make_figure_inputs.py "$W/figure_inputs" > "$OUT/figure_inputs.txt" 2>&1
+    mkdir -p "$W/mem"
+    nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits > "$OUT/idle_memory.txt"
+    for m in ethylene_oxide_dzp alkane_C8H18_dzp caffeine_dzp; do
+        nvidia-smi --query-gpu=timestamp,memory.used --format=csv,noheader,nounits -lms 100 > "$OUT/$m.memory.csv" &
+        SMI=$!
+        step "mem_$m" bash -c "timeout 40m qe-sto-integrals run '$W/figure_inputs/$m.json' -o '$W/mem/$m.h5' > '$OUT/$m.run.json'"
+        kill $SMI; wait $SMI 2>/dev/null
+        rm -f "$W/mem/$m.h5"
+        echo "$m peak_used_MiB $(cut -d, -f2 "$OUT/$m.memory.csv" | sort -n | tail -1)" >> "$OUT/peaks.txt"
+    done
+    push "peaks"
+    status "done"
+    exit 0
+fi
 if [ "$JOB" = figure ]; then
     # Runtime series: each molecule once, integrals written to local disk (not committed), timings committed.
     python make_figure_inputs.py "$W/figure_inputs" > "$OUT/figure_inputs.txt" 2>&1
