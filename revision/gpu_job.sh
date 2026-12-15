@@ -3,7 +3,7 @@
 # output is committed to the ijqc-revision branch (revision/results/<RUN>/), with status.log as progress.
 set -uo pipefail
 RUN=${RUN:-run2}
-JOB=${JOB:-validation}   # validation (run1/run2), figure (Figure 1), memory, core (core-matrix panels)
+JOB=${JOB:-validation}   # validation (run1/run2), figure (Figure 1), memory, core (core-matrix panels), rhf
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$REPO/revision/results/$RUN
 W=/workspace/ijqc
@@ -67,6 +67,15 @@ cd "$REPO/revision"
 step deps deps || exit 1
 step build build || exit 1
 step data data || exit 1
+if [ "$JOB" = rhf ]; then
+    # Ethylene oxide with the default options (64 core-matrix panels since e517706): integrals and RHF, timed
+    for g in eo_dzp_eq eo_dzp_stretched; do
+        step "run_$g" bash -c "qe-sto-integrals run inputs/$g.json -o '$W/$g.h5' > '$OUT/$g.run.json'"
+        step "rhf_$g" python -c "import json,common; print(json.dumps(common.rhf('$W/$g.h5'), indent=1))"
+    done
+    status "done"
+    exit 0
+fi
 if [ "$JOB" = core ]; then
     # RHF energies of ethylene oxide against the core-matrix radial panels (16 was the default before e517706)
     step core_panels bash -c "python core_panels.py '$W/core/core_panels.json' inputs/eo_dzp_eq.json inputs/eo_dzp_stretched.json; rc=\$?; cp '$W/core/core_panels.json' '$OUT/'; exit \$rc"
