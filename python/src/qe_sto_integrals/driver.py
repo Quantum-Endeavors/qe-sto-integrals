@@ -225,6 +225,7 @@ def cmd_run(args) -> int:
     data = _data_dir()
     output = Path(args.output)
     work_root = Path(args.work_dir) if args.work_dir else output.parent
+    work_root.mkdir(parents=True, exist_ok=True)  # mkdtemp needs it; a missing one was an uncaught exit 1
     work = Path(tempfile.mkdtemp(prefix=".qe-sto-", dir=work_root))
     timing: dict[str, Any] = {}
     t_start = time.monotonic()
@@ -439,6 +440,8 @@ def cmd_selftest(args) -> int:
     # 2. The bundled examples: run, then compare sampled blocks with gto-eri-gpu.
     examples_dir = _find("QE_STO_EXAMPLES_DIR", prefix / "share/qe-sto-integrals/examples", source / "examples")
     names = SELFTEST_EXAMPLES + (SELFTEST_FULL_EXAMPLES if args.full else ())
+    if args.work_dir:
+        Path(args.work_dir).mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="qe-sto-selftest-", dir=args.work_dir))
     try:
         for name in names:
