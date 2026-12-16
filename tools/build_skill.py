@@ -37,7 +37,9 @@ def build() -> str:
     parts = [(ROOT / "skills" / "skill-header.md").read_text().rstrip()]
     for title, path in SOURCES:
         parts.append(f"## {title}\n\n<!-- generated from {path.relative_to(ROOT)} -->\n\n{demote(path.read_text())}")
-    parts.append("## Examples\n\n- `examples/read_result.py`: dense tensor or single entries.\n"
+    parts.append("## Examples\n\nNext to this file (if you only have SKILL.md, the hosted service also serves them "
+                 "at `https://eri.qendeavors.com/skill/examples/<name>`):\n\n"
+                 "- `examples/read_result.py`: dense tensor or single entries.\n"
                  "- `examples/to_pyscf.py`: RHF in PySCF on these integrals.")
     return "\n\n".join(parts) + "\n"
 

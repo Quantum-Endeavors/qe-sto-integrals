@@ -59,3 +59,26 @@ with h5py.File("result.h5") as f:
 
 To get a dense `N⁴` array for a small molecule, see `skills/qe-sto-integrals/examples/read_result.py`;
 for PySCF, `examples/to_pyscf.py`.
+
+### Using the integrals in PySCF
+
+PySCF never sees the basis functions: give it S, H and the packed ERIs directly. `/eri` is already in
+PySCF's 8-fold `s8` layout, so it goes into `mf._eri` unchanged.
+
+```python
+from pyscf import gto, scf
+
+mol = gto.M()                       # no atoms, no basis: PySCF only needs the electron count
+mol.nelectron = int(Z.sum()) - charge
+mol.incore_anyway = True            # use mf._eri, never recompute
+mol.energy_nuc = lambda *a: e_nuc   # from /geometry (bohr); PySCF cannot compute it without atoms
+mf = scf.RHF(mol)
+mf.get_hcore = lambda *a: H
+mf.get_ovlp = lambda *a: S
+mf._eri = eri                       # f["eri"][...]
+mf.init_guess = "1e"                # needed: the default guess ("minao") builds atoms from mol's basis
+mf.kernel()
+```
+
+The default initial guess fails because `mol` has no atoms or basis;
+`"1e"` diagonalises H in the metric S, which needs nothing else.
