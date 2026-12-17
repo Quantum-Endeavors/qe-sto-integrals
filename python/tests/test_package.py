@@ -353,3 +353,35 @@ def test_odd_integers_are_validation_errors_not_crashes():
     assert codes(_h_doc(atoms=[{"element": "²", "x": 0, "y": 0, "z": 0}])) == ["ELEMENT_UNKNOWN"]
     assert codes(_h_doc(atoms=[{"element": "9" * 5000, "x": 0, "y": 0, "z": 0}])) == ["ELEMENT_UNKNOWN"]
     assert "GEOMETRY_INVALID" in codes(_h_doc(xyz="9" * 5000 + "\ncomment\nH 0 0 0"))
+
+
+# ---- XYZ counts and coordinate overflow (security review R07) ----------------------------------
+_W = "O 0 0 0.117\nH 0 0.757 -0.467\nH 0 -0.757 -0.467"
+_WB = {"O": [{"n": 1, "l": 0, "zeta": 7.66}], "H": [{"n": 1, "l": 0, "zeta": 1.24}]}
+
+
+def _xyz(text):
+    return codes({"geometry": {"units": "angstrom", "xyz": text}, "basis": {"shells": _WB}})
+
+
+def test_xyz_count_must_match_the_atom_lines():
+    assert _xyz("3\nwater\n" + _W) == []
+    assert _xyz("3\n\n" + _W) == []  # a blank comment line is fine
+    assert _xyz(_W) == []  # headerless
+    assert _xyz("2\nwater\n" + _W) == ["XYZ_COUNT_MISMATCH"]  # an extra row is not dropped
+    assert _xyz("4\nwater\n" + _W) == ["XYZ_COUNT_MISMATCH"]  # a missing row is not ignored
+    assert _xyz("3\nwater\nO 0 0 0.117\n\nH 0 0.757 -0.467\nH 0 -0.757 -0.467") == ["XYZ_COUNT_MISMATCH"]
+    assert _xyz("3") == ["XYZ_COUNT_MISMATCH"]
+    assert _xyz("3\nwater\n" + _W + "\n3\nwater again\n" + _W) == ["XYZ_MULTIPLE_FRAMES"]
+    assert len(parse({"geometry": {"units": "angstrom", "xyz": "3\nwater\n" + _W + "\n\n"},
+                      "basis": {"shells": _WB}})["geometry"]) == 3  # trailing blank lines are fine
+
+
+def test_coordinates_that_overflow_are_validation_errors():
+    big = {"element": "H", "x": 10 ** 400, "y": 0, "z": 0}
+    assert codes(_h_doc(atoms=[big])) == ["GEOMETRY_INVALID"]
+    # finite in angstrom, infinite once converted to bohr
+    doc = {"geometry": {"units": "angstrom", "atoms": [{"element": "H", "x": 1.7e308, "y": 0, "z": 0}]},
+           "basis": {"shells": {"H": [{"n": 1, "l": 0, "zeta": 1.24}]}}}
+    assert codes(doc) == ["GEOMETRY_INVALID"]
+    assert _xyz("H 1e999 0 0") == ["GEOMETRY_INVALID"]

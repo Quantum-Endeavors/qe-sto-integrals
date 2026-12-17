@@ -134,7 +134,10 @@ def _element(value: Any) -> int | None:
 def _number(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    x = float(value)
+    try:
+        x = float(value)
+    except OverflowError:  # an int too large for a float
+        return None
     return x if math.isfinite(x) else None
 
 
@@ -151,8 +154,31 @@ def _parse_xyz(text: str, problems: list[Problem]) -> list[tuple[Any, list[Any]]
         return []
     lines = [ln for ln in text.strip().splitlines()]
     if lines and _is_small_int(lines[0].strip()):
+        # Standard XYZ: a count, a comment line (may be blank), then exactly that many atom lines.
+        # A file whose rows don't match its count is refused rather than silently cut or padded
+        # (security review R07): a subset would be computed and charged as a different molecule.
         count = int(lines[0].strip())
-        lines = lines[2 : 2 + count]
+        if len(lines) < 2:
+            problems.append(Problem("XYZ_COUNT_MISMATCH", f"The XYZ header says {count} atoms but there is no "
+                                    "comment line and no atom lines.",
+                                    "Give the count, a comment line (may be empty), then one line per atom."))
+            return []
+        body, rest = lines[2 : 2 + count], [ln for ln in lines[2 + count :] if ln.strip()]
+        blank = sum(1 for ln in body if not ln.strip())
+        if len(body) - blank != count or blank:
+            problems.append(Problem("XYZ_COUNT_MISMATCH",
+                                    f"The XYZ header says {count} atoms but {len(body) - blank} atom lines follow it.",
+                                    "Make the count on the first line equal the number of atom lines (one atom "
+                                    "per line, no blank lines between them)."))
+            return []
+        if rest:
+            several = _is_small_int(rest[0].strip())
+            problems.append(Problem("XYZ_MULTIPLE_FRAMES" if several else "XYZ_COUNT_MISMATCH",
+                                    "The XYZ text has more than one frame; send one geometry." if several else
+                                    f"The XYZ header says {count} atoms but {count + len(rest)} atom lines follow it.",
+                                    "Send a single frame whose count equals its number of atom lines."))
+            return []
+        lines = body
     lines = [ln for ln in lines if ln.strip()]
     if len(lines) > MAX_ATOMS:
         problems.append(Problem("GEOMETRY_TOO_LARGE", f"The geometry has {len(lines)} atoms (limit {MAX_ATOMS}).",
@@ -217,7 +243,7 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
                     problems.append(Problem("GEOMETRY_INVALID", f"Atom {i} is not an object.", "Use {element, x, y, z}."))
                     continue
                 raw_atoms.append((atom.get("element"), [atom.get("x"), atom.get("y"), atom.get("z")]))
-        if not raw_atoms and not any(p.code in ("GEOMETRY_INVALID", "GEOMETRY_TOO_LARGE") for p in problems) \
+        if not raw_atoms and not any(p.code in ("GEOMETRY_INVALID", "GEOMETRY_TOO_LARGE", "XYZ_COUNT_MISMATCH", "XYZ_MULTIPLE_FRAMES") for p in problems) \
                 and isinstance(geometry, dict):
             problems.append(Problem("GEOMETRY_EMPTY", "The geometry has no atoms.", "Give at least one atom."))
 
@@ -237,7 +263,12 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
             problems.append(Problem("GEOMETRY_INVALID", f"Atom {i}: x, y and z must be finite numbers.",
                                     "Give numeric coordinates."))
             continue
-        parsed.atoms.append((z, tuple(c * scale for c in coords)))  # type: ignore[misc,operator]
+        scaled = tuple(c * scale for c in coords)  # type: ignore[operator]
+        if not all(math.isfinite(c) for c in scaled):  # finite in angstrom but not in bohr
+            problems.append(Problem("GEOMETRY_INVALID", f"Atom {i}: a coordinate is too large.",
+                                    "Give coordinates of a real molecule."))
+            continue
+        parsed.atoms.append((z, scaled))  # type: ignore[arg-type]
 
     for i in range(len(parsed.atoms)):
         for j in range(i):

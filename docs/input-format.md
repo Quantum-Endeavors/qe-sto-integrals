@@ -21,7 +21,9 @@
 
 - `geometry.units` is required (`angstrom` | `bohr`); there is no default.
 - Atoms are a list of `{element, x, y, z}` (symbol or atomic number), **or** `"xyz": "<XYZ text>"`
-  (with or without the count and comment lines).
+  (with or without the count and comment lines). With a count line, a comment line (may be empty)
+  must follow and then exactly that many atom lines: a file with more or fewer rows than its count,
+  or more than one frame, is refused (`XYZ_COUNT_MISMATCH`, `XYZ_MULTIPLE_FRAMES`).
 - `basis.shells` gives each element's shells; every atom of an element gets the same shells. Each
   shell stands for its `2l+1` functions.
 
@@ -49,7 +51,7 @@ Codes: `INPUT_INVALID`, `GEOMETRY_MISSING`, `GEOMETRY_INVALID`, `GEOMETRY_EMPTY`
 `BASIS_MISSING`, `BASIS_NAME_UNSUPPORTED`, `BASIS_INVALID`, `BASIS_DUPLICATE_ELEMENT`,
 `BASIS_MISSING_ELEMENT`, `L_OUT_OF_RANGE`, `N_OUT_OF_RANGE`, `ZETA_OUT_OF_RANGE`,
 `DUPLICATE_SHELL`, `TOO_MANY_BASIS_FUNCTIONS`, `GEOMETRY_TOO_LARGE`, `BASIS_TOO_LARGE`,
-`TOO_MANY_PROBLEMS`.
+`TOO_MANY_PROBLEMS`, `XYZ_COUNT_MISMATCH`, `XYZ_MULTIPLE_FRAMES`.
 
 **Size limits**, checked before anything else so that validating an input stays cheap: at most
 1024 atoms (every atom has at least one basis function), an XYZ string of at most 256 KiB, at most
