@@ -48,7 +48,14 @@ Codes: `INPUT_INVALID`, `GEOMETRY_MISSING`, `GEOMETRY_INVALID`, `GEOMETRY_EMPTY`
 `UNITS_INVALID`, `ELEMENT_UNKNOWN`, `ELEMENT_OUT_OF_RANGE`, `ATOMS_TOO_CLOSE` (< 0.5 bohr),
 `BASIS_MISSING`, `BASIS_NAME_UNSUPPORTED`, `BASIS_INVALID`, `BASIS_DUPLICATE_ELEMENT`,
 `BASIS_MISSING_ELEMENT`, `L_OUT_OF_RANGE`, `N_OUT_OF_RANGE`, `ZETA_OUT_OF_RANGE`,
-`DUPLICATE_SHELL`, `TOO_MANY_BASIS_FUNCTIONS`.
+`DUPLICATE_SHELL`, `TOO_MANY_BASIS_FUNCTIONS`, `GEOMETRY_TOO_LARGE`, `BASIS_TOO_LARGE`,
+`TOO_MANY_PROBLEMS`.
+
+**Size limits**, checked before anything else so that validating an input stays cheap: at most
+1024 atoms (every atom has at least one basis function), an XYZ string of at most 256 KiB, at most
+64 `basis.shells` entries and 64 shells per element (unused elements included). At most 50 problems
+are listed; the last then says that more were cut. Values quoted in messages are cut to 40
+characters.
 
 `qe-sto-integrals check input.json` runs only this validation and prints N, the result size and
 the options that would be used.

@@ -45,6 +45,17 @@ ENVELOPE = {
 #: Nuclei closer than this (bohr) are rejected as a geometry error.
 MIN_DISTANCE_BOHR = 0.5
 
+#: Size limits checked before any per-atom or per-pair work, so the cost of validating an input is
+#: bounded whatever is sent. Every atom has at least one basis function, so N <= 1024 already
+#: implies at most 1024 atoms.
+MAX_ATOMS = ENVELOPE["max_basis_functions"]
+MAX_XYZ_CHARS = 256 * 1024
+MAX_BASIS_ELEMENTS = 64  # basis.shells keys (symbols and atomic numbers both count)
+MAX_SHELLS_PER_ELEMENT = 64
+#: At most this many problems are reported; the last one then says that more were cut.
+MAX_PROBLEMS = 50
+_SHOW_CHARS = 40  # user values quoted in messages are cut to this length
+
 SYMBOLS = (
     "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br "
     "Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho "
@@ -74,6 +85,33 @@ class InputError(ValueError):
         self.problems = problems
 
 
+class _Problems(list):
+    """A problem list that stops growing at MAX_PROBLEMS (then says so once)."""
+
+    full = False
+
+    def append(self, problem: Problem) -> None:  # type: ignore[override]
+        if self.full:
+            return
+        if len(self) >= MAX_PROBLEMS - 1:
+            super().append(Problem("TOO_MANY_PROBLEMS", f"More than {MAX_PROBLEMS - 1} problems; the rest are not listed.",
+                                   "Fix the listed problems and send again."))
+            self.full = True
+            return
+        super().append(problem)
+
+
+def _show(value: Any) -> str:
+    """repr() of a user value, cut to a short length for messages."""
+    text = repr(value)
+    return text if len(text) <= _SHOW_CHARS else text[: _SHOW_CHARS - 3] + "..."
+
+
+def _is_small_int(text: str) -> bool:
+    """ASCII digits only, at most 9 of them (str.isdigit also accepts e.g. superscripts, which int() rejects)."""
+    return 0 < len(text) <= 9 and text.isascii() and text.isdigit()
+
+
 def _symbol(z: int) -> str:
     return SYMBOLS[z - 1] if 1 <= z <= len(SYMBOLS) else f"Z={z}"
 
@@ -87,7 +125,7 @@ def _element(value: Any) -> int | None:
         return int(value)
     if isinstance(value, str):
         text = value.strip()
-        if text.isdigit():
+        if _is_small_int(text):
             return int(text)
         return _Z_OF.get(text.lower())
     return None
@@ -107,12 +145,21 @@ class _Parsed:
 
 
 def _parse_xyz(text: str, problems: list[Problem]) -> list[tuple[Any, list[Any]]]:
+    if len(text) > MAX_XYZ_CHARS:
+        problems.append(Problem("GEOMETRY_TOO_LARGE", f"geometry.xyz has {len(text)} characters (limit {MAX_XYZ_CHARS}).",
+                                f"Send at most {MAX_ATOMS} atoms."))
+        return []
     lines = [ln for ln in text.strip().splitlines()]
-    if lines and lines[0].strip().isdigit():
+    if lines and _is_small_int(lines[0].strip()):
         count = int(lines[0].strip())
         lines = lines[2 : 2 + count]
+    lines = [ln for ln in lines if ln.strip()]
+    if len(lines) > MAX_ATOMS:
+        problems.append(Problem("GEOMETRY_TOO_LARGE", f"The geometry has {len(lines)} atoms (limit {MAX_ATOMS}).",
+                                "Use a smaller molecule."))
+        return []
     out = []
-    for i, line in enumerate(ln for ln in lines if ln.strip()):
+    for i, line in enumerate(lines):
         parts = line.split()
         try:
             out.append((parts[0], [float(v) for v in parts[1:4]]))
@@ -120,14 +167,14 @@ def _parse_xyz(text: str, problems: list[Problem]) -> list[tuple[Any, list[Any]]
                 raise ValueError
         except (ValueError, IndexError):
             problems.append(
-                Problem("GEOMETRY_INVALID", f"XYZ line {i + 1} is not 'element x y z': {line.strip()!r}.",
+                Problem("GEOMETRY_INVALID", f"XYZ line {i + 1} is not 'element x y z': {_show(line.strip())}.",
                         "Give one atom per line as 'element x y z'.")
             )
     return out
 
 
 def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
-    problems: list[Problem] = []
+    problems: list[Problem] = _Problems()
     parsed = _Parsed()
     if not isinstance(document, dict):
         return parsed, [Problem("INPUT_INVALID", "The input is not a JSON object.",
@@ -146,7 +193,7 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
             problems.append(Problem("UNITS_MISSING", "geometry.units is missing; there is no default.",
                                     'Set "units" to "angstrom" or "bohr".'))
         elif units not in ("angstrom", "bohr"):
-            problems.append(Problem("UNITS_INVALID", f"geometry.units is {units!r}.",
+            problems.append(Problem("UNITS_INVALID", f"geometry.units is {_show(units)}.",
                                     'Set "units" to "angstrom" or "bohr".'))
         else:
             scale = BOHR_PER_ANGSTROM if units == "angstrom" else 1.0
@@ -161,20 +208,24 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
                 problems.append(Problem("GEOMETRY_INVALID", "geometry.xyz is not a string.", "Pass the XYZ text as a string."))
         elif not isinstance(atoms, list):
             problems.append(Problem("GEOMETRY_INVALID", "geometry.atoms is not a list.", "Pass a list of {element, x, y, z}."))
+        elif len(atoms) > MAX_ATOMS:
+            problems.append(Problem("GEOMETRY_TOO_LARGE", f"The geometry has {len(atoms)} atoms (limit {MAX_ATOMS}).",
+                                    "Use a smaller molecule."))
         else:
             for i, atom in enumerate(atoms):
                 if not isinstance(atom, dict):
                     problems.append(Problem("GEOMETRY_INVALID", f"Atom {i} is not an object.", "Use {element, x, y, z}."))
                     continue
                 raw_atoms.append((atom.get("element"), [atom.get("x"), atom.get("y"), atom.get("z")]))
-        if not raw_atoms and not any(p.code == "GEOMETRY_INVALID" for p in problems) and isinstance(geometry, dict):
+        if not raw_atoms and not any(p.code in ("GEOMETRY_INVALID", "GEOMETRY_TOO_LARGE") for p in problems) \
+                and isinstance(geometry, dict):
             problems.append(Problem("GEOMETRY_EMPTY", "The geometry has no atoms.", "Give at least one atom."))
 
     for i, (element, xyz_values) in enumerate(raw_atoms):
         z = _element(element)
         coords = [_number(v) for v in xyz_values]
         if z is None:
-            problems.append(Problem("ELEMENT_UNKNOWN", f"Atom {i}: element {element!r} is not a symbol or atomic number.",
+            problems.append(Problem("ELEMENT_UNKNOWN", f"Atom {i}: element {_show(element)} is not a symbol or atomic number.",
                                     "Use a symbol such as 'O' or an atomic number such as 8."))
             continue
         if not ENVELOPE["z_min"] <= z <= ENVELOPE["z_max"]:
@@ -204,7 +255,7 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
         return parsed, problems
     if "name" in basis:
         problems.append(Problem("BASIS_NAME_UNSUPPORTED",
-                                f"Named basis sets ({basis['name']!r}) are not built into this engine version.",
+                                f"Named basis sets ({_show(basis['name'])}) are not built into this engine version.",
                                 "Give the shells inline under basis.shells."))
         return parsed, problems
     shells = basis.get("shells")
@@ -212,10 +263,14 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
         problems.append(Problem("BASIS_MISSING", "basis.shells is missing or empty.",
                                 'Give shells per element: {"O": [{"n": 1, "l": 0, "zeta": 7.66}], ...}.'))
         return parsed, problems
+    if len(shells) > MAX_BASIS_ELEMENTS:
+        problems.append(Problem("BASIS_TOO_LARGE", f"basis.shells has {len(shells)} entries (limit {MAX_BASIS_ELEMENTS}).",
+                                "Give shells only for the elements H-Ca, each once."))
+        return parsed, problems
     for key, entries in shells.items():
         z = _element(key)
         if z is None:
-            problems.append(Problem("ELEMENT_UNKNOWN", f"basis.shells key {key!r} is not an element.",
+            problems.append(Problem("ELEMENT_UNKNOWN", f"basis.shells key {_show(key)} is not an element.",
                                     "Key shells by symbol or atomic number."))
             continue
         if z in parsed.shells:
@@ -226,7 +281,14 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
             problems.append(Problem("BASIS_INVALID", f"{_symbol(z)}: shells must be a non-empty list.",
                                     "Give a list of {n, l, zeta}."))
             continue
+        if len(entries) > MAX_SHELLS_PER_ELEMENT:
+            problems.append(Problem("BASIS_TOO_LARGE",
+                                    f"{_symbol(z)}: {len(entries)} shells (limit {MAX_SHELLS_PER_ELEMENT} per element).",
+                                    "Use a smaller basis."))
+            parsed.shells[z] = []
+            continue
         out: list[tuple[int, int, float]] = []
+        seen: set[tuple[int, int, float]] = set()
         for k, shell in enumerate(entries):
             where = f"{_symbol(z)} ({z}), shell {k}"
             if not isinstance(shell, dict):
@@ -258,10 +320,11 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
                                         "Use exponents in 0.45 <= zeta <= 50 (bohr^-1)."))
                 ok = False
             if ok:
-                if (n, l, zeta) in out:
+                if (n, l, zeta) in seen:
                     problems.append(Problem("DUPLICATE_SHELL", f"{where}, zeta {zeta:g} appears twice.",
                                             "Remove the duplicate."))
                 else:
+                    seen.add((n, l, zeta))
                     out.append((n, l, zeta))
         parsed.shells[z] = out
 
@@ -280,14 +343,14 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
 
 def validate(document: Any) -> list[Problem]:
     """Every problem with an input document; empty when it can be computed."""
-    return _check(document)[1]
+    return list(_check(document)[1])
 
 
 def parse(document: Any) -> dict[str, Any]:
     """The planner's ``{geometry, basis_set}`` molecule (bohr), or ``InputError``."""
     parsed, problems = _check(document)
     if problems:
-        raise InputError(problems)
+        raise InputError(list(problems))
     return {
         "geometry": [{"element": z, "x": x, "y": y, "z": zc} for z, (x, y, zc) in parsed.atoms],
         "basis_set": [[{"n": n, "l": l, "zeta": zeta} for n, l, zeta in parsed.shells[z]] for z, _ in parsed.atoms],

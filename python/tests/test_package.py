@@ -1,6 +1,7 @@
 import json
 import os
 import stat
+import time
 import sys
 from pathlib import Path
 
@@ -283,3 +284,72 @@ def test_core_grid_resolves_tight_cores():
 
     doc = plan(parse(WATER)).document()
     assert auto_options(doc)["core"]["radial_panels"] == 64
+
+
+# ---- bounded validation (security review R01) ---------------------------------------------------
+def _atoms(n, spread=2.0):
+    return [{"element": "H", "x": spread * i, "y": 0, "z": 0} for i in range(n)]
+
+
+def _h_doc(atoms=None, xyz=None, shells=None):
+    geometry = {"units": "bohr"}
+    if xyz is not None:
+        geometry["xyz"] = xyz
+    else:
+        geometry["atoms"] = atoms
+    return {"geometry": geometry, "basis": {"shells": shells or {"H": [{"n": 1, "l": 0, "zeta": 1.24}]}}}
+
+
+def test_too_many_atoms_is_rejected_before_any_per_atom_work(monkeypatch):
+    import qe_sto_integrals.envelope as env
+
+    calls = []
+    monkeypatch.setattr(env.math, "dist", lambda a, b: calls.append(1) or 10.0)
+    problems = validate(_h_doc(atoms=_atoms(env.MAX_ATOMS + 1)))
+    assert [p.code for p in problems] == ["GEOMETRY_TOO_LARGE"] and calls == []
+    # a huge list is refused at once, not walked
+    t = time.perf_counter()
+    assert codes(_h_doc(atoms=[{"element": "H", "x": 0, "y": 0, "z": 0}] * 500_000)) == ["GEOMETRY_TOO_LARGE"]
+    assert time.perf_counter() - t < 0.5
+    xyz = "\n".join("H 0 0 %d" % (2 * i) for i in range(env.MAX_ATOMS + 1))
+    assert codes(_h_doc(xyz=xyz)) == ["GEOMETRY_TOO_LARGE"]
+    assert codes(_h_doc(xyz="H 0 0 0\n" * 100_000)) == ["GEOMETRY_TOO_LARGE"]  # over MAX_XYZ_CHARS
+
+
+def test_the_atom_limit_itself_still_plans():
+    import qe_sto_integrals.envelope as env
+
+    doc = _h_doc(atoms=_atoms(env.MAX_ATOMS))
+    assert validate(doc) == []
+    assert len(parse(doc)["geometry"]) == env.MAX_ATOMS
+
+
+def test_problems_are_capped_and_quoted_values_cut():
+    import qe_sto_integrals.envelope as env
+
+    # 300 atoms on one point: 44,850 close pairs, but at most MAX_PROBLEMS problems
+    problems = validate(_h_doc(atoms=_atoms(300, spread=0.0)))
+    assert len(problems) == env.MAX_PROBLEMS and problems[-1].code == "TOO_MANY_PROBLEMS"
+    assert problems[0].code == "ATOMS_TOO_CLOSE"
+    long_name = "X" * 100_000
+    (p,) = validate({"geometry": {"units": "bohr", "atoms": [{"element": long_name, "x": 0, "y": 0, "z": 0}]},
+                     "basis": {"shells": {"H": [{"n": 1, "l": 0, "zeta": 1.0}]}}})
+    assert p.code == "ELEMENT_UNKNOWN" and len(p.message) < 200
+
+
+def test_basis_size_limits():
+    import qe_sto_integrals.envelope as env
+
+    many_keys = {str(i): [{"n": 1, "l": 0, "zeta": 1.0}] for i in range(env.MAX_BASIS_ELEMENTS + 1)}
+    assert codes(_h_doc(atoms=_atoms(1), shells=many_keys)) == ["BASIS_TOO_LARGE"]
+    many_shells = {"H": [{"n": 1, "l": 0, "zeta": 1.0 + 0.01 * k} for k in range(env.MAX_SHELLS_PER_ELEMENT + 1)]}
+    assert "BASIS_TOO_LARGE" in codes(_h_doc(atoms=_atoms(1), shells=many_shells))
+    # an unused element with too many shells is caught too
+    unused = {"H": [{"n": 1, "l": 0, "zeta": 1.0}], "He": many_shells["H"]}
+    assert codes(_h_doc(atoms=_atoms(1), shells=unused)) == ["BASIS_TOO_LARGE"]
+
+
+def test_odd_integers_are_validation_errors_not_crashes():
+    assert codes(_h_doc(atoms=[{"element": "²", "x": 0, "y": 0, "z": 0}])) == ["ELEMENT_UNKNOWN"]
+    assert codes(_h_doc(atoms=[{"element": "9" * 5000, "x": 0, "y": 0, "z": 0}])) == ["ELEMENT_UNKNOWN"]
+    assert "GEOMETRY_INVALID" in codes(_h_doc(xyz="9" * 5000 + "\ncomment\nH 0 0 0"))
