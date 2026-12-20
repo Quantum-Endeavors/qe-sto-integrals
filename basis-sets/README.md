@@ -1,0 +1,15 @@
+# Basis sets
+
+| File | What it is |
+|---|---|
+| `qe-dzp-v2.json` | QE-DZP-V2: an all-electron, uncontracted STO double-zeta-plus-polarization set for H–Ca (Z = 1–20), built from scratch by Quantum Endeavors. |
+
+QE-DZP-V2 is provided so the engine and the ERI service can be used without a basis set of your own.
+We do not claim it is a particularly good basis set. How it was built, the checks that were run
+and its limitations are published through the ERI service's MCP server
+(`https://eri.qendeavors.com/mcp`, `get_documentation('basis-set')`, no token needed).
+Like the rest of the repository, it is licensed under Apache-2.0 (`../LICENSE`).
+
+The JSON's `shells` object is exactly the engine's inline basis format (`docs/input-format.md`):
+per element symbol, a list of `{n, l, zeta}` with `zeta` in bohr⁻¹. Pass it as the input's `basis`
+(`{"shells": ...}`).

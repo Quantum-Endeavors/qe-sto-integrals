@@ -59,3 +59,8 @@ connection, with the token in `QE_STO_INTEGRALS_TOKEN`).
 ## License
 
 Apache-2.0 (`LICENSE`). If you use it in published work, please cite it (`CITATION.cff`).
+
+This covers the basis set in `basis-sets/` too (QE-DZP-V2, H–Ca, built from scratch by Quantum
+Endeavors). It is there so the engine can be used without a basis set of your own; we do not claim
+it is a particularly good one (how it was built: the ERI service's MCP server,
+`get_documentation('basis-set')`).
