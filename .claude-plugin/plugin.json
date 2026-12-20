@@ -1,6 +1,6 @@
 {
   "name": "qe-sto-integrals",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Skill (and hosted-service MCP connection) for computing and using Slater-type-orbital integrals with qe-sto-integrals.",
   "author": {"name": "Quantum Endeavors"},
   "homepage": "https://github.com/Quantum-Endeavors/qe-sto-integrals",
