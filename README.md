@@ -41,6 +41,12 @@ bit the same (`--full` adds a 260-function example; about 10 GB of RAM and disk)
 
 Details: `docs/accuracy.md`, and the method write-ups in `docs/methods/`.
 
+The three- and four-centre ERIs are based in part on the Fourier-transform method of W. Chen,
+L. Silberman, U. Segal and C. Greif, *Fourier Transform-Based Computation of Two-Electron
+Four-Center Coulomb Repulsion Integrals*, arXiv:2610.12608 (2026),
+https://arxiv.org/abs/2610.12608. The closed-form passes, the momentum tail and the exact (AA|BC)
+pass were added since.
+
 ## Supported envelope
 
 H–Ca (Z = 1–20), s–f functions (l ≤ 3), 0.45 ≤ ζ ≤ 50 bohr⁻¹, up to 1024 basis functions. Inputs
@@ -74,7 +80,8 @@ connection, with the token in `QE_STO_INTEGRALS_TOKEN`).
 
 ## License
 
-Apache-2.0 (`LICENSE`). If you use it in published work, please cite it (`CITATION.cff`).
+Apache-2.0 (`LICENSE`). If you use it in published work, please cite it and the paper above
+(`CITATION.cff` lists both).
 
 This covers the basis set in `basis-sets/` too (QE-DZP-V2, H–Ca, built from scratch by Quantum
 Endeavors). It is there so the engine can be used without a basis set of your own; we do not claim

@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use this software, please cite it as below, and the method paper in references."
 title: "qe-sto-integrals: one- and two-electron integrals over Slater-type orbitals on the GPU"
 authors:
   - name: "Quantum Endeavors"
@@ -7,3 +7,22 @@ version: 1.0.0
 date-released: 2026-12-20
 license: Apache-2.0
 repository-code: "https://github.com/Quantum-Endeavors/qe-sto-integrals"
+references:
+  - type: article
+    title: "Fourier Transform-Based Computation of Two-Electron Four-Center Coulomb Repulsion Integrals"
+    authors:
+      - family-names: "Chen"
+        given-names: "William"
+      - family-names: "Silberman"
+        given-names: "Lior"
+      - family-names: "Segal"
+        given-names: "Ury"
+      - family-names: "Greif"
+        given-names: "Chen"
+    year: 2026
+    repository: "https://arxiv.org/abs/2610.12608"
+    identifiers:
+      - type: other
+        value: "arXiv:2610.12608"
+        description: "arXiv preprint"
+    url: "https://arxiv.org/abs/2610.12608"
