@@ -17,11 +17,14 @@ user's own code (example below).
 
 ## Running it
 
-Self-hosted (NVIDIA GPU, compute capability 7.0+):
+Self-hosted (NVIDIA GPU, compute capability 7.0+, NVIDIA Container Toolkit). Build the image from the
+repository first (it is not published to a public registry), then run it:
 
 ```sh
-docker run --rm --gpus all -v "$PWD:/work" -w /work ghcr.io/quantum-endeavors/qe-sto-integrals check input.json
-docker run --rm --gpus all -v "$PWD:/work" -w /work ghcr.io/quantum-endeavors/qe-sto-integrals run input.json -o result.h5
+git clone https://github.com/Quantum-Endeavors/qe-sto-integrals.git && cd qe-sto-integrals
+docker build -t qe-sto-integrals .
+docker run --rm --gpus all -v "$PWD:/work" -w /work qe-sto-integrals check input.json
+docker run --rm --gpus all -v "$PWD:/work" -w /work qe-sto-integrals run input.json -o result.h5
 ```
 
 On a new machine, run `qe-sto-integrals selftest` once (exit 0 = the GPU, driver and engine

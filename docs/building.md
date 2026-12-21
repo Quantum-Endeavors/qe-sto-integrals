@@ -8,7 +8,7 @@ docker run --rm --gpus all -v "$PWD:/work" -w /work qe-sto-integrals check input
 docker run --rm --gpus all -v "$PWD:/work" -w /work qe-sto-integrals run input.json -o result.h5
 ```
 
-Released images: `ghcr.io/quantum-endeavors/qe-sto-integrals:<version>`.
+Build the image yourself as above; we do not publish it to a public registry.
 
 ## From source
 

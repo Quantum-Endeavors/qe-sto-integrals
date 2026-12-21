@@ -4,12 +4,28 @@ One- and two-electron integrals over **Slater-type orbitals** (STOs) on the GPU:
 kinetic, nuclear attraction, core Hamiltonian, dipole integrals and **every unique electron
 repulsion integral**, in one HDF5 file.
 
+Build the Docker image from this repository with the `Dockerfile` at its root (or ask your AI
+coding tool to do it for you). It needs Docker on a Linux machine with an NVIDIA GPU (compute
+capability 7.0+, e.g. V100, A100, H100), the NVIDIA driver and the NVIDIA Container Toolkit; the
+build itself compiles the CUDA code and takes a while:
+
 ```sh
-docker run --rm --gpus all -v "$PWD:/work" -w /work ghcr.io/quantum-endeavors/qe-sto-integrals \
-    run input.json -o result.h5
+git clone https://github.com/Quantum-Endeavors/qe-sto-integrals.git
+cd qe-sto-integrals
+docker build -t qe-sto-integrals .
 ```
 
-First time on a machine, check it: `docker run --rm --gpus all ghcr.io/quantum-endeavors/qe-sto-integrals
+Once it is built, run it from the directory that holds your input:
+
+```sh
+docker run --rm --gpus all -v "$PWD:/work" -w /work qe-sto-integrals check input.json
+docker run --rm --gpus all -v "$PWD:/work" -w /work qe-sto-integrals run input.json -o result.h5
+```
+
+`check` validates the input and prints the problem size and the result file's size; `run` computes
+the integrals. Input format, examples and the result layout: see "Start here" below.
+
+First time on a machine, check it: `docker run --rm --gpus all qe-sto-integrals
 selftest` runs the GPU unit tests and the bundled examples (`examples/`), compares sampled blocks
 with the independent reference program, and runs one example twice to check the output is bit for
 bit the same (`--full` adds a 260-function example; about 10 GB of RAM and disk).
