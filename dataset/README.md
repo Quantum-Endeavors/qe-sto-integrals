@@ -58,3 +58,36 @@ level-to-level difference, i.e. a bound on the *previous* level's error. The med
 
 Layout: see `assemble.py`'s docstring (`/integrals/*` columns, `/clusters/*`, root attributes).
 `flags` bit 1 marks entries whose four zetas are all ≤ 16, the domain of the Taylor-model tail.
+
+## Dataset v3 (the supported envelope)
+
+v2 (above) has shells with n − l ≤ 2 only, so it does not cover the 3s, 4s and 4p shells of
+Na–Ca, and its exponents run to 200. v3 samples exactly the supported envelope
+(`../docs/input-format.md`): Z 1–20, l ≤ 3, l + 1 ≤ n ≤ min(5, l + 4), 0.45 ≤ ζ ≤ 50. Each entry
+also carries the **engine's own value** at its automatic options (`/integrals/engine`), so
+`engine − value` is the engine's error, entry by entry.
+
+`bash run_v3.sh` does everything on one GPU machine (build, clusters, reference, engine, packing,
+summary). The sets:
+
+| prefix | clusters | shells | geometry |
+|---|---|---|---|
+| `s` | 2000 | synthetic: the 13 envelope shell types × 100 log-spaced ζ in [0.45, 50], 2 per centre | QM7 + `small_molecules.json`, shape/distance buckets as in v2 |
+| `q` | 1000 | the same, 3 per centre; four-centre entries only | as `s` |
+| `r` | 600 | QE-DZP-V2 (`../basis-sets/`), 3 of the element's shells per centre | `small_molecules.json` (Li–Ca, F, noble gases), elements kept |
+| `h` | 600 | QE-DZP-V2 shells of Na–Ca (drawn uniformly), 3 per centre | QM7 tuples, elements substituted, scaled up so no pair is closer than the sum of covalent radii |
+| `t` | 300 | synthetic; the first centre has one shell at ζ 0.45 and one at ζ 50 | as `s` |
+| `f` | 300 | synthetic; every centre has an f shell with ζ < 1 (diffuse f) | as `s` |
+
+`small_molecules.py` builds `small_molecules.json`: 52 molecules with the elements QM7 lacks,
+from rounded experimental bond lengths and angles (not optimized; an integral depends only on
+the centres and shells). `check_high_n.py` checks gto-eri(-gpu) against exact one-centre values
+for n − l = 3 and 4 first (CPU: worst 3.9e-14 over 70 integrals); a separate internal cross-check
+of 12 three- and four-centre quartets with n − l = 3, 4 against an independent four-centre code
+agreed to 1.1e-16. `engine_compare.py` runs `ft_eri` per cluster with
+`qe_sto_integrals.options.auto_options` (the options `qe-sto-integrals run` picks for that
+cluster's shells), and `summary.py` reports the engine's error by centre pattern, n − l, l, ζ,
+shell set and edge case.
+
+v2's recipe is unchanged: `make_clusters.py` with its default options produces v2's clusters
+exactly.

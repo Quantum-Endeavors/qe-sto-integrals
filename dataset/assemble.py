@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack gto-eri-gpu's per-cluster outputs into one HDF5 file.
 
-    assemble.py clusters.jsonl out_dir [out_dir ...] -o gto_eri_reference.h5 [--attr key=value ...]
+    assemble.py clusters.jsonl out_dir [out_dir ...] -o gto_eri_reference.h5 [--engine engine_dir] [--attr key=value ...]
 
 Layout (column store, one entry per integral, ordered by cluster then packed slot):
 
@@ -12,10 +12,14 @@ Layout (column store, one entry per integral, ordered by cluster then packed slo
     /integrals/error    float32  |I_k - I_(k-1)| at the returned level (a bound on the previous
                                  level's error; the value itself is typically far better)
     /integrals/level    uint8    gto_eri::kSteps level of the value
+    /integrals/engine   float64  (with --engine, dataset v3) the engine's value of the same entry at its
+                                 automatic options (engine_compare.py); engine - value is its error
     /integrals/flags    uint8    bit 0 converged; bit 1 all four zeta <= 16 (Taylor-tail domain);
                                  bits 2-3 centre pattern (0 ABCD, 1 AA|BC, 2 AB|CC, 3 AB|AC);
                                  bit 4 four distinct centres
-    /clusters/{cluster_id, n_centres, shape, distances, source, first, count, n_zero, min_centres}
+    /clusters/{cluster_id, n_centres, shape, distances, source, shells, edge, first, count, n_zero, min_centres}
+                        shells: "synthetic-v2", "synthetic-v3" or a basis-set name (dataset v3); edge: "",
+                        "tight-diffuse" or "diffuse-f"
                         n_zero: entries that came out exactly 0 (every primitive quartet below
                         the Schwarz cut-off) -- not stored; min_centres 4 = an ABCD-only cluster
     /clusters/plan      the cluster's JSON line (planner document + meta) -- feed it to ft_eri
@@ -45,6 +49,7 @@ def main() -> int:
     ap.add_argument("clusters", type=Path)
     ap.add_argument("out_dirs", type=Path, nargs="+")
     ap.add_argument("-o", "--output", type=Path, required=True)
+    ap.add_argument("--engine", type=Path, help="engine_compare.py output directory (adds /integrals/engine)")
     ap.add_argument("--attr", action="append", default=[], help="extra root attribute key=value")
     args = ap.parse_args()
 
@@ -53,6 +58,9 @@ def main() -> int:
     for d in args.out_dirs:
         for p in d.glob("*.bin"):
             bins[p.stem] = p
+    if args.engine:  # only clusters the engine ran too
+        engine_done = {p.stem for p in args.engine.glob("*.npy")}
+        bins = {k: v for k, v in bins.items() if k in engine_done}
     missing = [c["cluster_id"] for c in clusters if c["cluster_id"] not in bins]
     if missing:
         print(f"warning: {len(missing)} clusters have no output (first: {missing[:5]})", file=sys.stderr)
@@ -67,11 +75,15 @@ def main() -> int:
             "level": g.create_dataset("level", (0,), "u1", maxshape=(None,), chunks=(CHUNK,)),
             "flags": g.create_dataset("flags", (0,), "u1", maxshape=(None,), chunks=(CHUNK,)),
         }
-        rows = {k: [] for k in ("cluster_id", "n_centres", "shape", "distances", "source", "first", "count", "n_zero", "min_centres", "plan")}
+        if args.engine:
+            cols["engine"] = g.create_dataset("engine", (0,), "f8", maxshape=(None,), chunks=(CHUNK,))
+        rows = {k: [] for k in ("cluster_id", "n_centres", "shape", "distances", "source", "shells", "edge", "first", "count", "n_zero", "min_centres", "plan")}
         total = 0
         stats = {"dropped_zeros": 0, "not_converged": 0, "taylor": 0, "four_centre": 0, **{p: 0 for p in PATTERNS.values()}}
         for ci, c in enumerate(cl for cl in clusters if cl["cluster_id"] in bins):
             d = read_bin(bins[c["cluster_id"]])
+            if args.engine:
+                d["engine"] = np.load(args.engine / f"{c['cluster_id']}.npy")
             keep = d["value"] != 0.0  # fully screened entries: counted, not stored
             n_zero = int((~keep).sum())
             d = {k: v[keep] for k, v in d.items()}
@@ -91,6 +103,7 @@ def main() -> int:
                 ("error", d["error"].astype(np.float32)),
                 ("level", d["level"]),
                 ("flags", flags),
+                *((("engine", d["engine"]),) if args.engine else ()),
             ):
                 ds = cols[k]
                 ds.resize(total + n, axis=0)
@@ -102,6 +115,8 @@ def main() -> int:
                 ("shape", m.get("shape", "")),
                 ("distances", m.get("distances", "")),
                 ("source", m.get("source", "")),
+                ("shells", m.get("shells", "synthetic-v2")),
+                ("edge", m.get("edge", "")),
                 ("first", total),
                 ("count", n),
                 ("n_zero", n_zero),
@@ -118,7 +133,7 @@ def main() -> int:
                 stats[name] += int((cls["pattern"] == code).sum())
         cg = h5.create_group("clusters")
         s = h5py.string_dtype()
-        for k in ("cluster_id", "shape", "distances", "source", "plan"):
+        for k in ("cluster_id", "shape", "distances", "source", "shells", "edge", "plan"):
             cg.create_dataset(k, data=np.array(rows[k], dtype=object), dtype=s)
         cg.create_dataset("n_centres", data=np.array(rows["n_centres"], dtype=np.uint8))
         cg.create_dataset("first", data=np.array(rows["first"], dtype=np.uint64))
@@ -126,7 +141,7 @@ def main() -> int:
         cg.create_dataset("n_zero", data=np.array(rows["n_zero"], dtype=np.uint64))
         cg.create_dataset("min_centres", data=np.array(rows["min_centres"], dtype=np.uint8))
 
-        h5.attrs["format"] = "gto-eri-reference-dataset v1"
+        h5.attrs["format"] = "gto-eri-reference-dataset v2" if args.engine else "gto-eri-reference-dataset v1"
         h5.attrs["method"] = "gto-eri-gpu: converged trapezoid Gaussian expansion + McMurchie-Davidson"
         h5.attrs["conventions"] = (
             "normalized STOs N r^(n-1) e^(-zeta r) S_lm, real harmonics (m=+1 x, m=-1 y, m=0 z, Condon-Shortley "
