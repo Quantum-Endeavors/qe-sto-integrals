@@ -64,3 +64,7 @@ This covers the basis set in `basis-sets/` too (QE-DZP-V2, H–Ca, built from sc
 Endeavors). It is there so the engine can be used without a basis set of your own; we do not claim
 it is a particularly good one (how it was built: the ERI service's MCP server,
 `get_documentation('basis-set')`).
+
+## Contact
+
+For details, questions or comments, email info@qendeavors.com.
