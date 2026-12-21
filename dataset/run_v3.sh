@@ -40,14 +40,10 @@ if [ ! -x "$WORK/engine/bin/ft_eri" ]; then
 fi
 export FT_ERI_BINARY="$WORK/engine/bin/ft_eri" QE_STO_DATA_DIR="$REPO/data"
 
-if [ ! -x "$WORK/build-ref/gto-eri-gpu" ]; then
-  step "build gto-eri-gpu"
-  cmake -S "$REPO/reference/gto-eri-gpu" -B "$WORK/build-ref" -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_CUDA_ARCHITECTURES="$GPU_ARCH" >/dev/null && cmake --build "$WORK/build-ref" -j"$(nproc)" >/dev/null \
-    || { echo "gto-eri-gpu build failed"; exit 1; }
-  "$WORK/build-ref/gto_eri_gpu_test" | tail -5 || { echo "gto_eri_gpu_test failed"; exit 1; }
-fi
-GTO="$WORK/build-ref/gto-eri-gpu"
+# gto-eri-gpu is built and installed with the engine (reference/gto-eri-gpu is a subproject).
+GTO="$WORK/engine/bin/gto-eri-gpu"
+[ -f gpu_test.ok ] || { step "gto_eri_gpu_test"
+  "$WORK/build/reference/gto-eri-gpu/gto_eri_gpu_test" | tail -5 && touch gpu_test.ok || { echo "gto_eri_gpu_test failed"; exit 1; }; }
 [ -f high_n.ok ] || { step "check n - l = 3, 4 against exact one-centre values"
   "$PY" "$REPO/dataset/check_high_n.py" "$GTO" --gpu && touch high_n.ok || { echo "high-n check failed"; exit 1; }; }
 
