@@ -16,9 +16,9 @@ file (`/meta` `options_json`). Call `ft_eri` directly to choose others.
 | `projection_n_u` | 48 | angular projection |
 | `tail_exponent` | 45 | radial extent: `r_max = R + 45/beta_min` |
 | `becke_iterations` | 4 | sharpness of the Becke split between the two atoms of a pair |
-| momentum tail | **Taylor-model** (`--tail-model`) when every shell has l ≤ 3 and ζ ≤ 0.62 K = 24.8; else **rational-Filon** with 12 nodes (`--tail-nodes 12`) | the omitted [K, ∞) leaves 3-/4-centre ERIs off by up to ~2e-7; both tails remove it, agreeing to ≤ 1e-14 where both apply; the Taylor model is cheaper |
+| momentum tail | **Taylor-model** (`--tail-model`) when every shell has l ≤ 3 and ζ ≤ 0.62 K = 24.8; else **rational-Filon** with 12 nodes (`--tail-nodes 12`); **none** for a single atom | the omitted [K, ∞) leaves 3-/4-centre ERIs off by up to ~2e-7; both tails remove it, agreeing to ≤ 1e-14 where both apply; the Taylor model is cheaper. A single atom has only one-centre ERIs, which are exact without a tail |
 | one- and two-centre ERIs | exact (closed forms) | `methods/one-centre-closed-form.md`, `methods/two-centre-exact.md` |
-| exact (AA\|BC) pass | on when some ζ > 25, or the molecule has an f shell (since 1.0.1) | without it, s/p/d (AA\|BC) entries stay within ~1.4e-11 up to ζ ≈ 24 and need the pass above; with f shells, dataset v3 found 2.0e-10 at ζ 24.5 and ~5e-11 already at ζ < 10 without it, 3.3e-11 with it (`methods/three-centre-aa.md`) |
+| exact (AA\|BC) pass | on when some ζ > 25, or the molecule has an f shell (since 1.0.1); never for a single atom | without it, s/p/d (AA\|BC) entries stay within ~1.4e-11 up to ζ ≈ 24 and need the pass above; with f shells, dataset v3 found 2.0e-10 at ζ 24.5 and ~5e-11 already at ζ < 10 without it, 3.3e-11 with it (`methods/three-centre-aa.md`) |
 
 ## One-electron matrices (`sto-build-core-matrices`)
 

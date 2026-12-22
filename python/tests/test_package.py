@@ -128,6 +128,29 @@ def test_ft_eri_flags():
     assert ft_eri_flags(opts, None)[-2:] == ["--tail-nodes", "12"]
 
 
+@pytest.mark.parametrize("zeta", [5.7, 40.0])  # below and above the Taylor-model limit
+def test_single_atom_runs_without_a_tail(zeta):
+    """Regression: the Taylor-model tail needs two atoms, so every light single atom failed in ft_eri."""
+    doc = {"geometry": {"units": "bohr", "atoms": [{"element": "C", "x": 0, "y": 0, "z": 0}]},
+           "basis": {"shells": {"C": [{"n": 1, "l": 0, "zeta": zeta}, {"n": 2, "l": 1, "zeta": 1.6}]}}}
+    opts = auto_options(plan(parse(doc)).document())
+    assert (opts["tail"], opts["tail_nodes"], opts["one_centre"]) == ("none", 0, "exact")
+    assert not any(flag.startswith("--tail") for flag in ft_eri_flags(opts, None))
+    # two atoms keep the tail
+    doc["geometry"]["atoms"].append({"element": "C", "x": 0, "y": 0, "z": 2.3})
+    assert auto_options(plan(parse(doc)).document())["tail"] == ("taylor_model" if zeta < 24.8 else "rational_filon")
+
+
+def test_single_atom_skips_the_three_centre_pass():
+    """1.0.1 runs the (AA|BC) pass for f shells and zeta > 25; a single atom has no such entries."""
+    doc = {"geometry": {"units": "bohr", "atoms": [{"element": "S", "x": 0, "y": 0, "z": 0}]},
+           "basis": {"shells": {"S": [{"n": 1, "l": 0, "zeta": 30.0}, {"n": 4, "l": 3, "zeta": 2.0}]}}}
+    opts = auto_options(plan(parse(doc)).document())
+    assert (opts["tail"], opts["three_centre"]) == ("none", "off")
+    doc["geometry"]["atoms"].append({"element": "S", "x": 0, "y": 0, "z": 3.5})
+    assert auto_options(plan(parse(doc)).document())["three_centre"] == "exact"
+
+
 def test_legendre_files_ship_for_every_auto_lmax():
     for lmax in (34, 38):
         assert (REPO / "data" / "legendre" / f"legendre_coefficients_L{lmax}.h5").is_file()
@@ -184,6 +207,15 @@ def test_run_writes_the_documented_layout(fake_engine, capsys):
         k, l = unpair(q)
         assert eri[s] == value(int(i[0]), int(j[0]), int(k[0]), int(l[0]))
     assert read_eri(out, [(2, 3, 6, 0), (3, 2, 0, 6), (6, 0, 3, 2)]).tolist() == [value(2, 3, 6, 0)] * 3
+
+
+def test_run_and_validate_a_single_atom(fake_engine, capsys):
+    out = fake_engine / "atom.h5"
+    assert driver.main(["run", str(REPO / "examples" / "carbon_atom_dzp.json"), "-o", str(out)]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["n_atoms"] == 1 and summary["options"]["tail"] == "none"
+    assert driver.main(["validate", str(out), "--min-centres", "1"]) == 0
+    assert json.loads(capsys.readouterr().out)["blocks"] > 0
 
 
 def test_run_rejects_bad_input_with_exit_2(fake_engine, capsys):
@@ -256,7 +288,8 @@ def test_selftest(fake_engine, monkeypatch, capsys):
     monkeypatch.setenv("QE_STO_SELFTEST_MANIFEST", str(manifest))
     examples = fake_engine / "examples"
     examples.mkdir()
-    (examples / "water_dzp.json").write_text((REPO / "examples" / "water_dzp.json").read_text())
+    for name in ("water_dzp", "carbon_atom_dzp"):
+        (examples / f"{name}.json").write_text((REPO / "examples" / f"{name}.json").read_text())
     monkeypatch.setenv("QE_STO_EXAMPLES_DIR", str(examples))
 
     assert driver.main(["selftest", "--blocks", "4", "--work-dir", str(fake_engine)]) == 0
@@ -265,6 +298,8 @@ def test_selftest(fake_engine, monkeypatch, capsys):
     assert report["ok"] and report["gpus"] == ["Fake GPU, 16384 MiB, 1.0"]
     assert status["unit.passes"] is True and status["unit.no_device"] is None
     assert status["run.water_dzp"] and status["validate.water_dzp"] and status["determinism"]
+    atom = next(c for c in report["checks"] if c["name"] == "validate.carbon_atom_dzp")
+    assert atom["ok"] and atom["entries"] > 0  # one-centre blocks really compared, not skipped
     assert status["example.cacl2"] is None  # not in the examples directory
 
     _script(libexec / "passes", "exit 1")

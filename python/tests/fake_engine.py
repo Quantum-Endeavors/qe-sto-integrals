@@ -36,6 +36,8 @@ def ft_eri(argv):
     plan = json.load(open(argv[0]))
     out = argv[argv.index("-o") + 1]
     assert "--progress" in argv and "-c" in argv
+    if "--tail-model" in argv and len(plan["centers"]) < 2:
+        sys.exit("ft_eri: tail: needs at least two atoms")  # as the real one does
     n = plan["n_basis_functions"]
     m = n * (n + 1) // 2
     perm = np.random.default_rng(7).permutation(m)
