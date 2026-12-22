@@ -361,7 +361,7 @@ def cmd_validate(args) -> int:
 # ---- selftest ----------------------------------------------------------------------------------
 
 #: Examples run by ``selftest``; ``--full`` adds the large one (N = 260, 4.3 GiB of ERIs).
-SELFTEST_EXAMPLES = ("water_dzp", "water_tight_core_diffuse_f", "cacl2")
+SELFTEST_EXAMPLES = ("water_dzp", "water_tight_core_diffuse_f", "cacl2", "carbon_atom_dzp")
 SELFTEST_FULL_EXAMPLES = ("caffeine_dzp",)
 
 
@@ -456,7 +456,10 @@ def cmd_selftest(args) -> int:
                 continue
             record(f"run.{name}", True, seconds, n_basis_functions=summary.get("n_basis_functions"),
                    timing=summary.get("timing"))
-            rc, summary, seconds = _self("validate", str(out), "--blocks", str(args.blocks), timeout=args.timeout)
+            # 3-/4-centre blocks, except where the example has fewer atoms (a single atom: one-centre)
+            centres = str(min(3, int(summary.get("n_atoms", 3))))
+            rc, summary, seconds = _self("validate", str(out), "--blocks", str(args.blocks), "--min-centres", centres,
+                                         timeout=args.timeout)
             record(f"validate.{name}", rc == 0, seconds, entries=summary.get("entries"),
                    max_abs_diff=summary.get("max_abs_diff"), **({} if rc == 0 else {"exit": rc, "detail": summary}))
 

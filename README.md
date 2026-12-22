@@ -62,7 +62,7 @@ outside it are rejected with a code, a message and the fix (`docs/input-format.m
 | `engine/core-matrices` | `sto-build-core-matrices`: S, T, V, H, dipoles |
 | `reference/gto-eri-gpu` | an independent reference: STOs expanded in Gaussians, refined until converged |
 | `python` | the `qe-sto-integrals` driver: validation, options, result file |
-| `examples` | example inputs (water, CaCl2, caffeine), also used by `selftest` |
+| `examples` | example inputs (water, CaCl2, caffeine, a carbon atom), also used by `selftest` |
 | `dataset` | how the gto-eri reference dataset was generated |
 | `data` | Legendre coupling tables (L34, L38) and the Taylor-tail tables |
 | `docs` | conventions, formats, options, accuracy, building; `docs/methods/` for the mathematics |

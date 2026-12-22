@@ -5,7 +5,8 @@ with for a given plan. docs/options.md explains each rule and the measurement be
   40, ``k_scale`` 8, ``k_nodes`` 96, ``projection_n_u`` 48, ``radial_panels`` 96, ``radial_order``
   16, ``tail_exponent`` 45, ``becke_iterations`` 4.
 - momentum tail: ``taylor_model`` when every shell has l <= 3 and zeta <= 0.62 k_max (24.8),
-  else ``rational_filon`` with 12 nodes.
+  else ``rational_filon`` with 12 nodes; ``none`` when all functions sit on one atom (every ERI is
+  then one-centre, hence exact, and the Taylor-model tail refuses a single atom).
 - exact (AA|BC) three-centre pass: on when some zeta > 25.
 - one- and two-centre ERIs: exact.
 - core matrices: ``radial_panels`` 64, ``radial_order`` 22, ``angular_n_u`` 48, ``angular_n_phi``
@@ -64,10 +65,14 @@ def auto_options(document: dict[str, Any]) -> dict[str, Any]:
         eri["lmax"] = max(eri["lmax"], LMAX_DIFFUSE_F)
     taylor_limit = TAYLOR_MODEL_ZETA_PER_K * eri["k_max"]
     taylor = all(int(o["l"]) <= TAYLOR_MODEL_MAX_L and float(o["zeta"]) <= taylor_limit for o in orbitals)
+    if len({o["center_id"] for o in orbitals}) < 2:
+        tail = "none"  # the one-centre pass overwrites every ERI; ft_eri's Taylor tail needs two atoms
+    else:
+        tail = "taylor_model" if taylor else "rational_filon"
     return {
         "eri": eri,
-        "tail": "taylor_model" if taylor else "rational_filon",
-        "tail_nodes": 0 if taylor else TAIL_NODES,
+        "tail": tail,
+        "tail_nodes": TAIL_NODES if tail == "rational_filon" else 0,
         "one_centre": "exact",
         "two_centre": "exact",
         "three_centre": "exact" if max_zeta > THREE_CENTRE_ZETA else "off",
