@@ -6,7 +6,7 @@ with for a given plan. docs/options.md explains each rule and the measurement be
   16, ``tail_exponent`` 45, ``becke_iterations`` 4.
 - momentum tail: ``taylor_model`` when every shell has l <= 3 and zeta <= 0.62 k_max (24.8),
   else ``rational_filon`` with 12 nodes.
-- exact (AA|BC) three-centre pass: on when some zeta > 25.
+- exact (AA|BC) three-centre pass: on when some zeta > 25 or the molecule has an f (l >= 3) shell.
 - one- and two-centre ERIs: exact.
 - core matrices: ``radial_panels`` 64, ``radial_order`` 22, ``angular_n_u`` 48, ``angular_n_phi``
   96, ``tail_exponent`` 30, ``becke_iterations`` 3.
@@ -70,7 +70,7 @@ def auto_options(document: dict[str, Any]) -> dict[str, Any]:
         "tail_nodes": 0 if taylor else TAIL_NODES,
         "one_centre": "exact",
         "two_centre": "exact",
-        "three_centre": "exact" if max_zeta > THREE_CENTRE_ZETA else "off",
+        "three_centre": "exact" if max_zeta > THREE_CENTRE_ZETA or any(int(o["l"]) >= 3 for o in orbitals) else "off",
         "max_zeta": max_zeta,
         "core": dict(CORE_DEFAULTS),
     }

@@ -10,7 +10,7 @@ All figures are maximum absolute errors (hartree for energies, atomic units othe
 | dipoles | Becke grid; same-atom pairs use the exact overlap | grid quantity |
 | one-centre ERIs | closed form (Gaunt coefficients × radial integrals) | exact to rounding |
 | two-centre ERIs | prolate spheroidal coordinates (closed-form potential; Neumann expansion) | ~4e-14 vs gto-eri |
-| (AA\|BC) ERIs | contraction; exact Becke-potential pass when some ζ > 25 | ≤ 5.6e-12 (ζ ≤ 50) |
+| (AA\|BC) ERIs | contraction; exact Becke-potential pass when some ζ > 25 or an f shell | ≤ 5.6e-12 (ζ ≤ 50) |
 | (AB\|AC), (AB\|CD) ERIs | momentum-space contraction + tail | (AB\|AC) ≤ 3.7e-12, (AB\|CD) ≤ 2.4e-12 (ζ ≤ 50) |
 
 The 3- and 4-centre figures are against the gto-eri reference dataset (`../dataset/`): STO

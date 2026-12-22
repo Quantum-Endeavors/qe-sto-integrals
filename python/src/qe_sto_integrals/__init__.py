@@ -5,4 +5,4 @@ the driver around them (``qe-sto-integrals run input.json -o result.h5``), the i
 automatic options, the orbital enumeration and the result-file layout.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"

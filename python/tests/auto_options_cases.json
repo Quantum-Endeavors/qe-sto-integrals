@@ -1,5 +1,5 @@
 {
- "source": "production option rules as of 2026-12-10",
+ "source": "production option rules as of 2026-12-22 (engine 1.0.1: f shells turn the three-centre pass on)",
  "cases": [
   {
    "name": "water_dz",
@@ -574,7 +574,7 @@
     },
     "tail": "taylor_model",
     "tail_nodes": 0,
-    "three_centre": "off"
+    "three_centre": "exact"
    }
   },
   {
@@ -641,7 +641,7 @@
     },
     "tail": "taylor_model",
     "tail_nodes": 0,
-    "three_centre": "off"
+    "three_centre": "exact"
    }
   },
   {
@@ -814,7 +814,7 @@
     },
     "tail": "taylor_model",
     "tail_nodes": 0,
-    "three_centre": "off"
+    "three_centre": "exact"
    }
   },
   {

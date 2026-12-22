@@ -7,7 +7,7 @@ if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
   set(CMAKE_CUDA_ARCHITECTURES 70 80 90)
 endif()
 
-project(qe_sto_integrals VERSION 1.0.0 LANGUAGES CXX)
+project(qe_sto_integrals VERSION 1.0.1 LANGUAGES CXX)
 
 # QE_STO_CUDA=OFF builds only the host libraries and the host-side tests (no CUDA toolkit
 # needed). The programs themselves (ft_eri, sto-build-core-matrices, gto-eri-gpu) need CUDA.
