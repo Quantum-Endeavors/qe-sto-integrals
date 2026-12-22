@@ -36,7 +36,7 @@ exact pass modes and counts).
 
 The two- and three-centre passes run in the background while the contraction runs, so their
 `seconds` can be much larger than their `added_seconds`; the one-centre pass runs inline (the two
-are equal). The three-centre pass runs only when the molecule has a zeta above 25 (`options.md`);
+are equal). The three-centre pass runs only when the molecule has a zeta above 25 or an f shell (`options.md`);
 otherwise its `mode` is `off` and `entries` 0.
 
 The file is written as `<name>.partial` and renamed when complete, so a file with the final name is
