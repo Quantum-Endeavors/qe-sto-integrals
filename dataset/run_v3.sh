@@ -21,6 +21,8 @@ mkdir -p "$WORK" && cd "$WORK"
 exec >>"$WORK/run.log" 2>&1
 step() { echo "=== $(date -u +%FT%TZ) $*"; }
 export PATH=$PATH:/usr/local/cuda/bin
+# the engine binaries link the HDF5/OpenBLAS they were built against (Homebrew on the dataset box)
+[ -d /home/linuxbrew/.linuxbrew/lib ] && export LD_LIBRARY_PATH=/home/linuxbrew/.linuxbrew/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 
 step "machine"
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
@@ -78,10 +80,12 @@ done
 
 step "engine"
 cat v3_real.jsonl v3_heavy.jsonl v3_tight.jsonl v3_difff.jsonl v3_synth.jsonl v3_abcd.jsonl > v3_all.jsonl
-"$PY" "$REPO/dataset/engine_compare.py" v3_all.jsonl ref_* -o engine --jobs 4
+# exit 1 = some clusters failed (listed in engine_values/done.jsonl); 2 = the engine cannot run
+"$PY" "$REPO/dataset/engine_compare.py" v3_all.jsonl ref_* -o engine_values --jobs 4
+[ $? -le 1 ] || { step "engine comparison could not run; stopping"; exit 1; }
 
 step "assemble"
-"$PY" "$REPO/dataset/assemble.py" v3_all.jsonl ref_* --engine engine -o gto_eri_reference_v3.h5 \
+"$PY" "$REPO/dataset/assemble.py" v3_all.jsonl ref_* --engine engine_values -o gto_eri_reference_v3.h5 \
   --attr dataset=v3 --attr engine_commit="$(git -C "$REPO" rev-parse HEAD)" \
   --attr qm7_sha256="$(sha256sum qm7.mat | cut -c1-64)"
 "$PY" "$REPO/dataset/summary.py" gto_eri_reference_v3.h5 > summary_v3.txt

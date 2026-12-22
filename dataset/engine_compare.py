@@ -82,6 +82,12 @@ def main() -> int:
             if c["cluster_id"] in refs and not (args.output / f"{c['cluster_id']}.npy").exists()]
     eri_bin, data = _binary("FT_ERI_BINARY", "ft_eri"), _data_dir()
     tables = str(_tail_tables(data, args.output))
+    # Fail fast when the binary cannot start at all (a missing shared library made every one of
+    # 2935 clusters fail in 7 s, and assemble then wrote an empty file).
+    probe = subprocess.run([eri_bin, "--help"], capture_output=True, text=True)
+    if "error while loading shared libraries" in probe.stderr:
+        print(f"{eri_bin} cannot start: {probe.stderr.strip()}", file=sys.stderr)
+        return 2
     print(f"engine {__version__}: {len(todo)} clusters to run", file=sys.stderr)
     failed = 0
     with (args.output / "done.jsonl").open("a") as done, cf.ThreadPoolExecutor(args.jobs) as pool:
@@ -94,6 +100,10 @@ def main() -> int:
             done.flush()
             if i % 100 == 0 or not r["ok"]:
                 print(f"{i}/{len(todo)} {r['cluster_id']} {'ok' if r['ok'] else 'FAILED'}", file=sys.stderr)
+            if i == 20 and failed == 20:
+                print(f"the first 20 clusters all failed, stopping: {r.get('error', '')[:500]}", file=sys.stderr)
+                pool.shutdown(wait=False, cancel_futures=True)
+                return 2
     print(f"done, {failed} failed", file=sys.stderr)
     return 1 if failed else 0
 
