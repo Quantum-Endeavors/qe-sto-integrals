@@ -257,8 +257,8 @@ from pyscf import gto, scf
 mol = gto.M()                       # no atoms, no basis: PySCF only needs the electron count
 mol.nelectron = int(Z.sum()) - charge
 mol.incore_anyway = True            # use mf._eri, never recompute
-mol.energy_nuc = lambda *a: e_nuc   # from /geometry (bohr); PySCF cannot compute it without atoms
 mf = scf.RHF(mol)
+mf.energy_nuc = lambda *a: e_nuc    # from /geometry (bohr); set it on mf, not on mol (see below)
 mf.get_hcore = lambda *a: H
 mf.get_ovlp = lambda *a: S
 mf._eri = eri                       # f["eri"][...]
@@ -268,6 +268,10 @@ mf.kernel()
 
 The default initial guess fails because `mol` has no atoms or basis;
 `"1e"` diagonalises H in the metric S, which needs nothing else.
+
+Set `energy_nuc` on `mf`, not on `mol`. At `verbose=4` and above, `gto.M()` has already stored a nuclear
+repulsion of zero, so a function set on `mol` afterwards is ignored: the SCF still converges, but the
+energy lacks the nuclear repulsion.
 
 ## Accuracy
 
