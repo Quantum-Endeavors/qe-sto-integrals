@@ -52,8 +52,8 @@ f = h5py.File("eo_dzp_eq.h5")
 Z, R = f["geometry/Z"][...], f["geometry/coordinates"][...]
 mol = gto.M(); mol.nelectron = int(Z.sum()); mol.incore_anyway = True
 e_nuc = sum(Z[a]*Z[b]/np.linalg.norm(R[a]-R[b]) for a in range(len(Z)) for b in range(a))
-mol.energy_nuc = lambda *a: e_nuc
 mf = scf.RHF(mol)
+mf.energy_nuc = lambda *a: e_nuc   # on mf, not mol: at verbose >= 4 a function set on mol is ignored
 mf.get_hcore = lambda *a: f["H"][...]; mf.get_ovlp = lambda *a: f["S"][...]
 mf._eri = f["eri"][...]
 print(mf.kernel())   # -152.867711658
