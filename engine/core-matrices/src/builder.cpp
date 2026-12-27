@@ -31,6 +31,10 @@ double molecule_r_max(const PlanData& data, const CoreMatrixOptions& options) {
     return max_span + options.tail_exponent / alpha_min;
 }
 
+double molecule_alpha_max(const PlanData& data) {
+    return *std::max_element(data.orbital_alphas.begin(), data.orbital_alphas.end());
+}
+
 int apply_same_center_corrections(std::vector<double>& S, std::vector<double>& T, const PlanData& data) {
     int n = data.n_orbitals();
     std::map<int, std::vector<int>> by_center;

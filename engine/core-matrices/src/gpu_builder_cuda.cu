@@ -316,7 +316,7 @@ CoreMatrices build_core_matrices_cuda(const PlanData& data, const CoreMatrixOpti
     // The radial and angular factors are the same for every atom (one r_max for
     // the molecule) -- uploaded once; point_kernel forms the points.
     std::vector<double> r_nodes, r_weights, directions, omega;
-    radial_grid(r_max, options.radial_panels, options.radial_order, r_nodes, r_weights);
+    radial_grid(r_max, options.radial_panels, options.radial_order, molecule_alpha_max(data), r_nodes, r_weights);
     angular_grid(options.angular_n_u, options.angular_n_phi, directions, omega);
     const int n_dir = static_cast<int>(omega.size());
     const long long n_grid_points = static_cast<long long>(r_nodes.size()) * n_dir;

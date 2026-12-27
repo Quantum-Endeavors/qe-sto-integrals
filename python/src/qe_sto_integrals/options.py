@@ -46,7 +46,7 @@ TAIL_NODES = 12
 
 CORE_DEFAULTS: dict[str, Any] = {
     #: 16 equal panels left V_ne off by up to 0.3 Eh for a tight 1s next to diffuse functions
-    #: (K, Ca; less for Na, Mg, S); 64 brings it below 1e-7 Eh (accuracy.md).
+    #: (K, Ca; less for Na, Mg, S); 64 brings it below 1e-7 Eh, and the engine refines the innermost panel (accuracy.md).
     "radial_panels": 64,
     "radial_order": 22,
     "angular_n_u": 48,

@@ -6,7 +6,7 @@ All figures are maximum absolute errors (hartree for energies, atomic units othe
 | quantity | how | accuracy |
 |---|---|---|
 | S, T | closed forms (same atom: Gamma functions; two atoms: Mulliken's prolate spheroidal form) | ~1e-13 vs converged quadrature and 50-digit evaluation |
-| V (nuclear attraction) | Becke multi-centre grid, 64 radial panels, 48×96 angular | energy error ≤ 1e-7 Eh in the cases below |
+| V (nuclear attraction) | Becke multi-centre grid, 64 radial panels refined at the nucleus, 48×96 angular | energy error ≤ 1e-7 Eh in the cases below |
 | dipoles | Becke grid; same-atom pairs use the exact overlap | grid quantity |
 | one-centre ERIs | closed form (Gaunt coefficients × radial integrals) | exact to rounding |
 | two-centre ERIs | prolate spheroidal coordinates (closed-form potential; Neumann expansion) | ~4e-14 vs gto-eri |
@@ -23,7 +23,7 @@ calculation with every integral in closed form; for molecules as tr[D ΔV] again
 with each atom's own-nucleus terms in closed form (in the atoms this estimate matched the true
 energy difference within ~3 %).
 
-| case | 16 panels (the earlier default) | 64 panels (default) |
+| case | 16 equal panels | 64 equal panels (default up to 1.0.1) |
 |---|---|---|
 | Ca atom, TZ | −0.325 | 3.7e-10 |
 | Ca atom, DZ | −7.35e-3 | 8.4e-10 |
@@ -35,6 +35,21 @@ energy difference within ~3 %).
 More panels do not improve on 64. The cause at 16 was a tight 1s next to diffuse functions: the
 radial grid's outer radius follows the most diffuse function, so each of 16 equal panels was
 1.7–3.4 bohr wide.
+
+64 equal panels still missed the tightest functions the engine accepts when a very diffuse one sat
+in the same molecule. Since 1.0.2 the first panel is halved towards the nucleus until it resolves the
+molecule's largest exponent. Largest error of a V entry (hartree; the same grids on the CPU with a
+10×20 angular grid, against 256 or more panels):
+
+| case | 64 equal panels (1.0.1) | 64 refined panels (1.0.2) |
+|---|---|---|
+| KH, QE-DZP-V2 | 7.0e-11 | 9.3e-12 |
+| CaH2, Ca 1s at ζ = 50, H 1s at ζ = 0.45 | 1.0e-2 | 1.4e-11 |
+| Ca and He 15 bohr apart, Ca 1s at ζ = 50, He 1s at ζ = 0.45 | 3.7e-2 | 5.3e-12 |
+
+The error of 1.0.1 grows with the size of the molecule. With QE-DZP-V2 (no ζ above 24.8) it stayed
+below 1e-6 Eh for molecules up to 60 bohr long. S, T and the electron-repulsion integrals never used
+this grid.
 
 **Not yet published here** (being measured for this release): the end-to-end check of this
 repository's build on whole molecules.

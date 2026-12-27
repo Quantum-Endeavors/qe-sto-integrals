@@ -32,4 +32,6 @@ file (`/meta` `options_json`). Call `ft_eri` directly to choose others.
 S and T are exact regardless (closed forms); these settings govern V and the dipoles. The radial
 grid's outer radius follows the most diffuse function and is cut into equal panels, so a tight 1s
 next to diffuse functions (K, Ca; to a lesser degree Na, Mg, S) needs many of them: 16 panels left
-V up to 0.3 Eh too attractive, 64 bring every tested case below 1e-7 Eh (`accuracy.md`).
+V up to 0.3 Eh too attractive, 64 bring the tested molecules below 1e-7 Eh (`accuracy.md`). Since
+1.0.2 the first panel is also halved towards the nucleus until its innermost piece is at most
+3/ζ_max wide, which exponents of about 40 and more next to very diffuse functions need.
