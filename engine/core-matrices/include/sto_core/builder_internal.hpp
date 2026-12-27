@@ -10,6 +10,8 @@
 namespace sto_core {
 
 double molecule_r_max(const PlanData& data, const CoreMatrixOptions& options);
+// The molecule's largest exponent: what radial_grid refines the innermost panel for.
+double molecule_alpha_max(const PlanData& data);
 
 // Overwrites same-center S/T entries with exact closed-form values in place;
 // returns how many pairs (upper triangle, including the diagonal) were

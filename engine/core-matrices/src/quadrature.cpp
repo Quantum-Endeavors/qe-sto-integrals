@@ -1,5 +1,6 @@
 #include "sto_core/quadrature.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -7,19 +8,32 @@
 
 namespace sto_core {
 
-// Panelled Gauss-Legendre nodes/weights on [0, r_max], uniform panel widths.
-void radial_grid(double r_max, int n_panels, int order, std::vector<double>& nodes, std::vector<double>& weights) {
+void radial_grid(
+    double r_max, int n_panels, int order, double alpha_max, std::vector<double>& nodes, std::vector<double>& weights
+) {
     auto [base_nodes, base_weights] = gauss_legendre(order);
 
     nodes.clear();
     weights.clear();
-    nodes.reserve(static_cast<size_t>(n_panels) * order);
-    weights.reserve(static_cast<size_t>(n_panels) * order);
 
-    double panel_width = r_max / n_panels;
-    for (int panel = 0; panel < n_panels; ++panel) {
-        double left = panel * panel_width;
-        double right = left + panel_width;
+    const double panel_width = r_max / n_panels;
+    // Edges of the equal panels, the first one halved towards the nucleus until its innermost
+    // piece spans at most kCoreWidths decay lengths of the tightest function.
+    constexpr double kCoreWidths = 3.0;
+    std::vector<double> edges;
+    for (double edge = panel_width; edge * alpha_max > kCoreWidths;) {
+        edge *= 0.5;
+        edges.push_back(edge);
+    }
+    edges.push_back(0.0);
+    std::reverse(edges.begin(), edges.end());
+    for (int panel = 1; panel <= n_panels; ++panel) edges.push_back(panel * panel_width);
+
+    nodes.reserve((edges.size() - 1) * order);
+    weights.reserve((edges.size() - 1) * order);
+    for (size_t panel = 0; panel + 1 < edges.size(); ++panel) {
+        double left = edges[panel];
+        double right = edges[panel + 1];
         double midpoint = 0.5 * (left + right);
         double half_width = 0.5 * (right - left);
         for (int k = 0; k < order; ++k) {
@@ -55,12 +69,12 @@ void angular_grid(int n_u, int n_phi, std::vector<double>& directions, std::vect
 
 AtomicGrid build_atomic_grid(
     double center_x, double center_y, double center_z,
-    double r_max,
+    double r_max, double alpha_max,
     int radial_panels, int radial_order,
     int angular_n_u, int angular_n_phi
 ) {
     std::vector<double> r_nodes, r_weights;
-    radial_grid(r_max, radial_panels, radial_order, r_nodes, r_weights);
+    radial_grid(r_max, radial_panels, radial_order, alpha_max, r_nodes, r_weights);
 
     std::vector<double> directions, omega_weights;
     angular_grid(angular_n_u, angular_n_phi, directions, omega_weights);
