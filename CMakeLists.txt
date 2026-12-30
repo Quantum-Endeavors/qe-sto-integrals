@@ -7,12 +7,13 @@ if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
   set(CMAKE_CUDA_ARCHITECTURES 70 80 90)
 endif()
 
-project(qe_sto_integrals VERSION 1.0.2 LANGUAGES CXX)
+project(qe_sto_integrals VERSION 1.1.0 LANGUAGES CXX)
 
 # QE_STO_CUDA=OFF builds only the host libraries and the host-side tests (no CUDA toolkit
 # needed). The programs themselves (ft_eri, sto-build-core-matrices, gto-eri-gpu) need CUDA.
 option(QE_STO_CUDA "Build the GPU programs (needs the CUDA toolkit)" ON)
 option(QE_STO_TESTS "Build the tests" ON)
+option(QE_STO_DFT "Build the Kohn-Sham matrix builder (needs Libxc 7)" ON)
 # A local copy of Kokkos mdspan (the directory holding include/mdspan/mdspan.hpp); empty = fetch it.
 set(QE_STO_MDSPAN_DIR "" CACHE PATH "Local Kokkos mdspan source tree (default: download it)")
 
@@ -97,11 +98,14 @@ if(QE_STO_CUDA)
   add_subdirectory(engine/taylor-tail)
 endif()
 add_subdirectory(engine/ft-eri)
+if(QE_STO_DFT)
+  add_subdirectory(engine/dft-matrices)
+endif()
 add_subdirectory(reference/gto-eri-gpu)
 
 get_property(selftests GLOBAL PROPERTY QE_STO_SELFTESTS)
 list(JOIN selftests ",\n" selftests)
 file(WRITE ${CMAKE_BINARY_DIR}/selftest_manifest.json
   "{\n  \"libexec\": \"${CMAKE_INSTALL_LIBEXECDIR}/qe-sto-integrals/selftest\",\n  \"tests\": [\n${selftests}\n  ]\n}\n")
-install(DIRECTORY examples/ DESTINATION ${CMAKE_INSTALL_DATADIR}/qe-sto-integrals/examples FILES_MATCHING PATTERN "*.json")
+install(DIRECTORY examples/ DESTINATION ${CMAKE_INSTALL_DATADIR}/qe-sto-integrals/examples FILES_MATCHING PATTERN "*.json" PATTERN "*.py")
 install(FILES ${CMAKE_BINARY_DIR}/selftest_manifest.json DESTINATION ${QE_STO_SELFTEST_DIR} RENAME manifest.json)

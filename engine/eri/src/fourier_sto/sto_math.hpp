@@ -98,16 +98,30 @@ namespace fourier_sto::sto_math {
             lf1p_  = log_factorial(k1_ + 1);
             lf2_   = log_factorial(k2_);
             lf2p_  = log_factorial(k2_ + 1);
+            // Beyond far_ the density has no charge left that matters: both incomplete-gamma remainders, the second
+            // one relative to the first term, are below 1e-20 (each is at most k + 1 times its largest term).
+            far_ = std::max(k1_, k2_) + 1.0;
+            const auto remainder = [&](f64 x) {
+                const f64 q1 = std::log(k1_ + 1.0) - x + k1_ * std::log(x) - lf1_;
+                const f64 q2 = std::log(k2_ + 1.0) - x + k2_ * std::log(x) - lf2_;
+                return std::max(q1, q2 + (2 * big_l_ + 1) * std::log(x) + lf2_ - lf1_);
+            };
+            while (remainder(far_) > -46.1) {
+                far_ += 1.0;
+            }
         }
 
         [[nodiscard]] f64 operator()(f64 r) const {
             const f64 x = alpha_ * r;
+            if (x >= far_) {
+                return a1_ / ipow(r, big_l_ + 1);
+            }
             return a1_ * lower(k1_, x, lf1_, lf1p_) / ipow(r, big_l_ + 1) + a2_ * upper(k2_, x, lf2_, lf2p_) * ipow(r, big_l_);
         }
 
       private:
         int big_l_, k1_, k2_;
-        f64 alpha_, a1_, a2_, lf1_, lf1p_, lf2_, lf2p_;
+        f64 alpha_, a1_, a2_, lf1_, lf1p_, lf2_, lf2p_, far_;
 
         // P(k+1, x) and Q(k+1, x), regularized incomplete gamma of integer order, each from its
         // cancellation-free side (lf = ln k!, lfp = ln (k+1)!).

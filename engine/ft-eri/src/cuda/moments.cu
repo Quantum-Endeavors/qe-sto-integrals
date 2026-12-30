@@ -105,11 +105,13 @@ namespace ft_eri {
          * Quadrature tiles of one distance: for point p (panel-major, 16 Gauss-
          * Legendre points per panel on phi in [0, pi]) the Chebyshev row
          * cheb[p][n] = T_n(cos phi_p), n < N, and the Bessel-weighted kernel
-         * kernel[p][lambda] = w_p |dk/dphi|_p j_lambda(k_p D). One thread per point.
+         * kernel[p][lambda] = w_p |dk/dphi|_p j_lambda(k_p D), times exp(-k_p^2 / (4 omega^2))
+         * for the long-range operator (omega > 0). One thread per point.
          */
         __global__ void moment_tiles_kernel(double distance, int n_panels, const double* __restrict__ base_x,
                                             const double* __restrict__ base_w, double scale, double theta_max, int n_nodes,
-                                            int n_orders, double* __restrict__ cheb, double* __restrict__ kernel) {
+                                            int n_orders, double omega, double* __restrict__ cheb,
+                                            double* __restrict__ kernel) {
             const int point    = blockIdx.x * blockDim.x + threadIdx.x;
             const int n_points = n_panels * static_cast<int>(kPanelOrder);
             if (point >= n_points) return;
@@ -126,7 +128,11 @@ namespace ft_eri {
             const double sec2     = 1.0 / (c * c);
             const double k        = scale * tan(theta);
             const double jacobian = scale * sec2 * (theta_max / 2.0) * sin(phi);
-            const double factor   = weight * jacobian;
+            double       factor   = weight * jacobian;
+            if (omega > 0.0) { // FilonGrid::operator_factor: erf(omega r)/r instead of 1/r
+                const double q = k / (2.0 * omega);
+                factor *= exp(-q * q);
+            }
 
             double bessel[kMaxOrders];
             spherical_bessel(n_orders - 1, k * distance, bessel);
@@ -237,7 +243,7 @@ namespace ft_eri {
                 const int n_points = static_cast<int>(panels[d] * kPanelOrder);
                 moment_tiles_kernel<<<static_cast<unsigned>((n_points + kThreads - 1) / kThreads), kThreads, 0, stream.get()>>>(
                     distances[d], static_cast<int>(panels[d]), base_x_dev.data(), base_w_dev.data(), grid.scale,
-                    grid.theta_max(), nn, m_orders, cheb.data(), kernel.data());
+                    grid.theta_max(), nn, m_orders, grid.omega, cheb.data(), kernel.data());
                 CUDAX_CHECK(cudaGetLastError());
                 // mu (column-major n_orders x N) = kernel (n_orders x points, lda n_orders) cheb^T (cheb column-major N x points, ldb N)
                 FT_CUBLAS_CHECK(cublasDgemm(blas, CUBLAS_OP_N, CUBLAS_OP_T, m_orders, nn, n_points, &one, kernel.data(),

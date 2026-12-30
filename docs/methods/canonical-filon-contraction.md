@@ -186,7 +186,7 @@ Everything is resident (the payload is 10-40x smaller than the dense table,
 so the staged and streamed loading modes were removed; construction fails
 with a byte breakdown if the resident set plus workspaces exceeds free
 memory). Tasks alternate between **two sets** (stacked bra/ket workspaces,
-task matrices, a GEMM stream and a cuBLASLt workspace each), served by one
+task matrices, a GEMM stream each), served by one
 *prep* stream (composite, operator, rotate, couple): the prep of task t+1
 overlaps the GEMM of task t, and the GEMMs of consecutive tasks may overlap
 each other. Events order every hazard (a GEMM waits for its set's prep, a
@@ -206,7 +206,7 @@ host synchronization remains.
 | operator | prep | `operator_kernel` | `Tcal` for the task's distance from the moment table (skipped while the distance repeats) |
 | rotate (bra) | prep | `rotate_kernel` | one block per (component, k-tile of `rotate_k_tile` nodes); channels outer, **one thread per output `(L, m >= 0)`** inside each channel's degree range (thread `h % blockDim` owns output `h` in every pass, so the two-channel accumulation needs neither atomics nor barriers); the frame's composite is read from the L2-resident global table (`--composite-shared` stages it in shared memory instead — measured slower, section 8); written stacked `[c][re/im][k][H_half]` |
 | couple (ket) | prep | `couple_kernel` | one block per (component, k): the same sparse rotation into shared memory, then one thread per half-spectrum output `(L, m >= 0)` sweeps the row-contiguous effective-operator line of its `m` block, applying `i^(l+l')` as sign/swap arithmetic and the factor 2 for `m > 0` (adjacent threads share operator lines, so the loads broadcast; no reductions) |
-| GEMM | GEMM | cuBLASLt/cuBLAS (`blas.cu`; per-stream Lt workspaces) | `8 * U^T V`, K = `2 k_chunk H_half` (real stacked split-complex), one per k-chunk |
+| GEMM | GEMM | cuBLAS (`blas.cu`) | `8 * U^T V`, one DGEMM per block of 8 nodes, or a few when terms are left out (section 5a) |
 | D = 0 | prep + GEMM | `reconstruct_kernel` + real GEMM | global-frame real reconstruction, K = `k_chunk H` |
 | transform | GEMM | `transform_kernel` x2 | `K_X B K_Y^T` through the per-centre CSR maps |
 | scatter | GEMM | `scatter_kernel` | one thread per global matrix entry; packed index and partner term by formula (section 3), no tables |
@@ -224,6 +224,30 @@ and further reduction would need to give up the GEMM formulation (section
 During development the CUDA stages were compared one by one against a CPU implementation of the
 same contraction, and two GPU runs were required to be bitwise identical (which is what caught a
 thread-ownership race in an intermediate rotate kernel).
+
+### 5a. Terms left out
+
+At node `k` the operator `Tcal` is the truncated multiplication by `exp(i k'.D)` averaged over the node's Lagrange
+polynomial. Multiplying by a phase is a contraction, so the norm of `Tcal` is at most
+`Lambda_k = int |L_k(k')| dk'` (times the operator's factor for the long-range integrals). Leaving the degrees
+`>= L` of node `k` out of the bra therefore changes an entry by at most
+
+    8 Lambda_k |bra component, degrees >= L| |ket component|
+
+and the same with bra and ket exchanged. Rotations keep the norm within a degree, so these norms are those of the
+stored channel values. `--contraction-tolerance` is the allowance per entry, split evenly over the nodes and the two
+sides. `ft_eri` keeps every degree by default (0); `qe-sto-integrals run` allows 1e-14. With an allowance, a component's degrees that are negligible even
+against the largest partner in the molecule are not formed at all, on either side, and the GEMMs leave out what is
+negligible for the pair at hand.
+
+A GEMM needs rectangles. So the components of each centre are sorted by the degree they need and cut into at most 12
+classes, and the stacked rows are ordered by degree within blocks of 8 nodes. The cheapest set of GEMMs that covers
+every pair of classes comes from a small cost model: joining classes multiplies some negligible terms, but small GEMMs
+run far below the peak rate. The nodes of the momentum tail are always taken in full. The code is
+`degree_truncation.{hpp,cpp}`.
+
+Multiplying the small terms in single precision was tried and dropped: a large SGEMM is slower than a DGEMM on an A100
+(13.7 against 18.8 Tflop/s), because only double precision uses its matrix units.
 
 ## 6. Numerical validation (measured during development)
 
@@ -294,9 +318,7 @@ re-validate a new basis class.
 
 The contraction is run by `ft_eri` (`engine/ft-eri/README.md`); its numerical options
 (`k_max`, `k_scale`, `k_nodes`, `lmax`, ...) are plan options, and the `qe-sto-integrals` driver
-picks them (`docs/options.md`). The cuBLASLt algorithm search (benchmarks the heuristics against
-plain Dgemm for every GEMM shape; 0.6 s on caffeine, 1.6 s on C20H42, for a GEMM-stage gain of
-1-8 %) is off by default for a one-shot run.
+picks them (`docs/options.md`).
 
 ## 10. Setup cost (2026-10)
 
@@ -310,7 +332,7 @@ C20H42), the setup around the contraction was reduced from ~5.5 s to 2.0 s (caff
 | host table assembly | ~0.8 -> 0 | ~7 -> 0 | concatenating the scatter tables for upload |
 | upload | 0.32 -> 0.24 | 2.35 -> 0.98 | 3.2 GB of scatter tables on C20H42 (device "tables" 4755 -> 955 MiB) |
 | moment table | 0.89 -> 0.27 | 2.74 -> 0.62 | threads sized to the machine instead of the cgroup CPU quota (throttled); scalar triple loop -> chunked single-threaded DGEMM per distance |
-| GEMM algorithm search | 0.62 -> 0 | 1.58 -> 0 | off by default |
+| GEMM algorithm search | 0.62 -> 0 | 1.58 -> 0 | removed |
 | contraction | 0.88 -> 0.92 | 7.25 -> 7.36 | unchanged within noise |
 
 Outputs agreed with the previous binary to 7e-16 absolute (max |ERI| 4.8); the scatter change is

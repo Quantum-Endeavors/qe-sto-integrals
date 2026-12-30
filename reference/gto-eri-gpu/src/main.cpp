@@ -22,6 +22,8 @@
  * duplicates computed once). Every component of every block is written, as JSON:
  *     {"method", "options", "blocks": [{"shells", "first_orbitals", "l", "values", "errors",
  *      "level", "converged", "seconds"}]}
+ * --omega W (> 0) computes the long-range integrals, erf(W r12)/r12 instead of 1/r12, in every mode.
+ *
  * values[(((ia * nb + ib) * nc + ic) * nd + id)] is (first_a + ia, first_b + ib | first_c + ic,
  * first_d + id), i_x = m_x + l_x. Exit status 3 if any block did not converge.
  */
@@ -63,7 +65,7 @@ namespace {
                      "       gto-eri-gpu blocks <plan.json> <quartets.json> [-o out.json] [--streams N] [--device D] [options]\n"
                      "       gto-eri-gpu request <request.json | -> [options]\n"
                      "       gto-eri-gpu bench [--l a,b,c,d] [--zeta z] [--start-level k] [options]\n"
-                     "options: --rel-tol X --abs-tol X --confirm N --screen-tol X --start-level K --max-level K --r-bytes B\n");
+                     "options: --rel-tol X --abs-tol X --confirm N --omega W --screen-tol X --start-level K --max-level K --r-bytes B\n");
     }
 
     std::string num(double x) {
@@ -419,7 +421,8 @@ namespace {
 
         std::ostringstream out;
         out << "{\n  \"method\": \"gto-eri-gpu\",\n  \"options\": {\"rel_tol\": " << num(opt.rel_tol) << ", \"abs_tol\": " << num(opt.abs_tol)
-            << ", \"confirm\": " << opt.confirm << ", \"screen_tol\": " << num(opt.screen_tol) << "},\n  \"blocks\": [";
+            << ", \"confirm\": " << opt.confirm << ", \"omega\": " << num(opt.omega)
+            << ", \"screen_tol\": " << num(opt.screen_tol) << "},\n  \"blocks\": [";
         int not_converged = 0;
         for (size_t n = 0; n < quartets.size(); ++n) {
             const auto& q = quartets[n];
@@ -565,7 +568,10 @@ int main(int argc, char** argv) {
         };
         if (arg == "--rel-tol") opt.rel_tol = std::atof(next());
         else if (arg == "--abs-tol") opt.abs_tol = std::atof(next());
-        else if (arg == "--screen-tol") opt.screen_tol = std::atof(next());
+        else if (arg == "--omega") {
+            opt.omega = std::atof(next());
+            if (!(opt.omega >= 0.0) || !std::isfinite(opt.omega)) throw std::invalid_argument("--omega must be >= 0");
+        } else if (arg == "--screen-tol") opt.screen_tol = std::atof(next());
         else if (arg == "--start-level") opt.start_level = std::atoi(next());
         else if (arg == "--max-level") opt.max_level = std::atoi(next());
         else if (arg == "--confirm") opt.confirm = std::atoi(next());

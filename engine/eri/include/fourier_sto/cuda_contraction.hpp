@@ -27,13 +27,15 @@
  *   operator     Tcal_i^mu(D) assembled from the moment table for the task's
  *                distance (cached across consecutive tasks of one distance);
  *   rotate       bra: sparse channels -> stacked split-complex displacement-
- *                frame vectors [c][re/im][k][H_half] over the half spectrum
+ *                frame vectors (kernels.cuh) over the half spectrum
  *                m >= 0 (contraction_plan.hpp, half_harmonics; <= 2 terms per
  *                output value, several k per block);
  *   couple       ket: the same sparse rotation into shared memory, then the
  *                fixed-m effective operator (m > 0 outputs doubled), stacked;
- *   GEMM         one FP64 cuBLASLt/cuBLAS GEMM per k-chunk, alpha = 8,
- *                K = 2 k_chunk H_half;
+ *   GEMM         alpha = 8; per block of node_block nodes and per pair of
+ *                component classes, over the lowest degrees; higher ones are
+ *                left out where a bound shows they cannot matter
+ *                (degree_truncation.hpp);
  *   D = 0        global-frame real reconstruction (plain and W_{i,0}(0)-
  *                weighted) and a real GEMM;
  *   transform    B_global = K_X B K_Y^T through the per-centre CSR maps;
@@ -52,6 +54,7 @@
 #include "fourier_sto/coupling_tables.hpp"
 #include "fourier_sto/cuda/blas.cuh"
 #include "fourier_sto/cuda/kernels.cuh"
+#include "fourier_sto/degree_truncation.hpp"
 #include "fourier_sto/filon.hpp"
 #include "fourier_sto/rotation_source.hpp"
 #include "types.hpp"
@@ -73,7 +76,6 @@ namespace fourier_sto {
 
     struct CudaContractionOptions {
         usize k_chunk            = 0; // 0 = auto (largest that fits)
-        usize lt_workspace_bytes = usize{64} << 20;
         usize memory_margin_bytes = usize{512} << 20;
         /** 0 = per-architecture default; warp multiples only. */
         int rotate_block_threads = 0;
@@ -99,13 +101,13 @@ namespace fourier_sto {
         /** Host threads for the moment table; 0 = the CPUs this process may use (cgroup quota aware). */
         usize moment_threads = 0;
         /**
-         * Benchmark the cuBLASLt heuristics against plain Dgemm for every GEMM
-         * shape before the first contraction (blas.cuh). Worth it only when the
-         * same archive is contracted repeatedly: the search costs 0.6-1.6 s and
-         * the best Lt algorithm was measured 1-8 % faster than Dgemm on a GEMM
-         * stage of ~0.5 s (caffeine). ft_eri turns it off.
+         * Allowance per entry (absolute, in units of an ERI) for the angular degrees that are left out;
+         * degree_truncation.hpp has the bound. It is rigorous, so actual changes are far smaller. 0, the
+         * default, keeps every degree.
          */
-        bool search_algorithms = true;
+        f64 tolerance = 0.0;
+        /** Momentum nodes per GEMM: fewer follow the needed degrees more closely, more make larger GEMMs. */
+        usize node_block = 8;
         /**
          * Packed ERI values held on the device at once. 0 = the whole tensor when it fits
          * (the historical behaviour), otherwise auto-sized chunks. Chunked runs
@@ -146,10 +148,10 @@ namespace fourier_sto {
         usize output_bytes      = 0; // the device output buffer (one chunk)
         usize output_chunks     = 1; // passes over the tasks needed to cover the packed tensor
         bool  host_output       = false; // accumulated on the host (output_bytes is then 0)
+        usize workspace_sets    = 2; // 1 when two do not fit
         usize workspace_bytes   = 0; // stacked bra/ket + matrices
         usize fixed_bytes       = 0; // everything but the output and the bra/ket workspaces (margin included)
         usize min_workspace_bytes = 0; // the bra/ket workspaces at the smallest k-chunk
-        usize blas_workspace_bytes = 0;
         usize margin_bytes         = 0;
         usize remaining_bytes      = 0;
         usize k_chunk              = 0;
@@ -160,7 +162,7 @@ namespace fourier_sto {
     struct CudaStageTimings {
         f64 upload_ms    = 0.0;
         f64 moments_ms   = 0.0; // host moment table
-        f64 plan_ms      = 0.0; // matmul algorithm search
+        f64 plan_ms      = 0.0; // degree norms and component classes
         f64 composite_ms = 0.0;
         f64 operator_ms  = 0.0;
         f64 rotate_ms    = 0.0;
@@ -169,6 +171,12 @@ namespace fourier_sto {
         f64 transform_ms = 0.0;
         f64 scatter_ms   = 0.0;
         f64 total_ms     = 0.0;
+    };
+
+    struct CudaGemmWork {
+        f64 all_flops    = 0.0;
+        f64 flops        = 0.0; // done; the others were left out
+        usize gemms      = 0;
     };
 
     class CudaContraction {
@@ -218,25 +226,16 @@ namespace fourier_sto {
         [[nodiscard]] const CudaMemoryReport& memory_report() const noexcept { return memory_; }
         [[nodiscard]] const CudaStageTimings& timings() const noexcept { return stage_timings_; }
         [[nodiscard]] usize k_chunk() const noexcept { return k_chunk_; }
-        [[nodiscard]] std::vector<std::string> matmul_algorithms() const;
+        /** What the GEMMs of the last run multiplied, in flops, next to all degrees in double precision. */
+        [[nodiscard]] const CudaGemmWork& gemm_work() const noexcept { return work_; }
         [[nodiscard]] span<const f64> moment_table() const noexcept { return moments_host_; }
 
         // ---- Validation surface (mirrors CpuContraction's hooks) ----------
         [[nodiscard]] vec<c128> composite_debug(usize task_index, i32 frame);
         [[nodiscard]] vec<f64>  operator_debug(usize task_index);
-        [[nodiscard]] vec<f64>  rotate_debug(usize task_index, bool ket_side, usize k_begin, usize k_count);
-        [[nodiscard]] vec<f64>  couple_debug(usize task_index, usize k_begin, usize k_count);
-        [[nodiscard]] vec<f64>  reconstruct_debug(usize task_index, bool ket_side, usize k_begin, usize k_count, bool weighted);
-        [[nodiscard]] vec<f64>  compute_task_matrix(usize task_index);
         [[nodiscard]] vec<f64>  transformed_task_matrix(usize task_index);
 
       private:
-        struct TaskGemm {
-            cuda::MatmulKey key;
-            const f64*      a;
-            const f64*      b;
-        };
-
         void ensure_composites(const CenterTask& task, cudax::StageTimer& timer);
         void ensure_operator(const CenterTask& task, cudax::StageTimer& timer);
         /** The prep stream waits until the GEMM that last read `set` is done. */
@@ -247,9 +246,13 @@ namespace fourier_sto {
         void finish_unit(usize set);
         void synchronize_streams();
         [[nodiscard]] i32 composite_slot(const CenterTask& task, i32 frame) const;
-        [[nodiscard]] vec<TaskGemm> task_gemms(const CenterTask& task) const;
+        /** Sorts every centre's components into classes and measures the classes (uses radial_). */
+        void build_classes(f64& elapsed_ms);
+        /** The GEMMs of one k-chunk of a task, from the set's workspaces into its two matrices. */
+        void multiply(const CenterTask& task, usize set, usize k_begin, usize k_count);
+        [[nodiscard]] cuda::ChannelTables channel_tables() const;
         [[nodiscard]] cuda::RotateParams rotate_params(const CenterTask& task, bool ket_side, usize k_begin,
-                                                       usize k_count, f64* out) const;
+                                                       usize k_count, usize set);
         void run_task(const CenterTask& task, usize task_index, cudax::StageTimer& timer);
 
         const ContractionPlan* plan_;
@@ -260,11 +263,11 @@ namespace fourier_sto {
 
         cudax::Stream                 stream_;       // prep: composite, operator, rotate, couple
         std::array<cudax::Stream, 2>  gemm_streams_; // per set: GEMM, transform, scatter
-        cuda::CublasHandles           handles_;
-        cuda::MatmulPlanCache         matmuls_;
+        cuda::CublasHandle            blas_;
         std::array<cudax::Event, 2>   prep_done_;
         std::array<cudax::Event, 2>   gemm_done_;
         std::array<bool, 2>           set_used_{false, false};
+        usize                         n_sets_ = 2;
         cudax::Event                  scatter_done_;
         bool                          scatter_pending_ = false;
         /** The packed range [begin, end) the current pass keeps (run_chunked). */
@@ -291,6 +294,8 @@ namespace fourier_sto {
 
         // Resident data.
         cudax::DeviceBuf<f64>     radial_;
+        cudax::DeviceBuf<unsigned char> own_degrees_;     // ChannelTables::own_degrees
+        cudax::DeviceBuf<unsigned char> partner_degrees_;
         cudax::DeviceBuf<double2> rotations_;
         cudax::DeviceBuf<i32>     rotation_offsets_;
         cudax::DeviceBuf<f64>     frame_columns_;
@@ -300,6 +305,7 @@ namespace fourier_sto {
         cudax::DeviceBuf<i64>     component_value_offsets_;
         cudax::DeviceBuf<i32>     component_frame_;
         cudax::DeviceBuf<i32>     component_signature_;
+        cudax::DeviceBuf<i32>     component_order_; // [n_components] class order -> component
         cudax::DeviceBuf<i32>     signature_offsets_;
         cudax::DeviceBuf<i32>     channel_order_;
         cudax::DeviceBuf<i32>     channel_l_begin_;
@@ -345,13 +351,19 @@ namespace fourier_sto {
         cudax::DeviceBuf<f64> output_;
         std::array<cudax::DeviceBuf<f64>, 2> bra_workspace_;
         std::array<cudax::DeviceBuf<f64>, 2> ket_workspace_;
-        std::array<cudax::DeviceBuf<f64>, 2> matrix_;
+        std::array<cudax::DeviceBuf<f64>, 2> matrix_;        // the DGEMMs' part of the task matrix
         std::array<cudax::DeviceBuf<f64>, 2> transform_tmp_;
         std::array<cudax::DeviceBuf<f64>, 2> global_matrix_;
-        cudax::DeviceBuf<f64> matrix_scratch_; // algorithm search only
 
         vec<f64> moments_host_;
         usize    k_chunk_ = 0;
+
+        // Degree truncation (degree_truncation.hpp).
+        vec<f64>           operator_norms_; // [n_k]
+        vec<DegreeClasses> classes_;        // per centre row
+        ClassTails         class_tails_;
+        vec<i32>           position_of_component_; // [n_components] position within the centre's class order
+        CudaGemmWork       work_;
 
         CudaMemoryReport memory_;
         CudaStageTimings stage_timings_;

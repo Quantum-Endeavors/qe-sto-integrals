@@ -13,8 +13,10 @@
 | `/basis/zeta` | [N] float64 | exponent, bohr⁻¹ |
 | `/basis/norm` | [N] float64 | radial normalization `N_n(zeta)` |
 | `/S`, `/T`, `/V`, `/H` | [N, N] float64 | overlap, kinetic, nuclear attraction, T + V |
+| `/W`, `/H_x2c` | [N, N] float64 | only with `run --x2c`: `<grad mu|V|grad nu>`, and the scalar relativistic Hamiltonian to use in place of `/H` (`methods/scalar-x2c.md`); attributes `speed_of_light`, `method` |
 | `/dipole` | [3, N, N] float64 | `<mu|x|nu>`, `<mu|y|nu>`, `<mu|z|nu>`, origin (0,0,0) |
-| `/eri` | [M(M+1)/2] float64 | unique ERIs at `slot_index(i, j, k, l)`; 1-D chunks of 2²⁰ values |
+| `/eri` | [M(M+1)/2] float64 | unique ERIs at `slot_index(i, j, k, l)`. Absent with `run --no-eri` |
+| `/eri_lr` | as `/eri` | only with `run --long-range OMEGA`: the ERIs of erf(ω r12)/r12, same order; attributes `omega` (bohr⁻¹), `operator` |
 
 `/meta` attributes: `format` (`qe-sto-integrals-result`), `format_version` (1), `engine_version`,
 `convention_version` (1, `conventions.md`), `units`, `eri_index` (`slot_index`),
@@ -31,6 +33,7 @@ exact pass modes and counts).
 | `core_seconds` | one-electron matrices (S, T, V, H, dipoles) |
 | `eri_seconds` | the ERI step, all of it: the contraction plus what the exact passes added |
 | `eri_contraction_seconds` | `eri_seconds` minus every pass's `added_seconds` |
+| `eri_lr_seconds` | the long-range ERIs (only with `--long-range`) |
 | `write_seconds` | writing this file |
 | `exact_passes` | per pass (`one_centre`, `two_centre`, `three_centre`): `mode` (`exact`/`off`), `entries` (ERIs it overwrote with exact values), `seconds` (its own compute time), `added_seconds` (how much it lengthened the ERI step) |
 
@@ -41,6 +44,13 @@ otherwise its `mode` is `off` and `entries` 0.
 
 The file is written as `<name>.partial` and renamed when complete, so a file with the final name is
 always whole.
+
+## Long-range ERIs
+
+`qe-sto-integrals run input.json -o result.h5 --long-range 0.3` also computes the ERIs of
+erf(ω r12)/r12, which range-separated hybrid functionals need for their long-range exchange (ω = 0.3 is
+ωB97M-V's). ω is in bohr⁻¹, from 0.1 to 0.5. They double the size of the result file. The short-range
+ERIs, erfc(ω r12)/r12, are `/eri` − `/eri_lr`. `/eri` is the same with or without the option.
 
 ## Reading it
 

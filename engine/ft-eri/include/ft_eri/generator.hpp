@@ -58,6 +58,11 @@ namespace ft_eri {
         /** Radial-transform strategy of the tail pass: 0 = one cuBLAS GEMM per degree, 1 = one stacked-degree GEMM, 2 = split reduction kernel. */
         int tail_transform = 1;
         /**
+         * Leave the same-centre blocks' low-band rows to the exact evaluator (upload_exact_low_samples
+         * writes them afterwards): the long-range operator. 1/r keeps the numerical rows.
+         */
+        bool low_exact_same_center = false;
+        /**
          * Generate the same-centre blocks' tail rows numerically too (diagnostic:
          * the production path leaves them to the exact evaluator, which
          * upload_exact_tail_samples writes afterwards).
@@ -110,5 +115,9 @@ namespace ft_eri {
     /** Write the exact same-centre tail rows (tail_samples.hpp) into the device payload. */
     void upload_exact_tail_samples(cudax::DeviceBuf<f64>& payload, const AssembledCache& assembled,
                                    const ExactTailSamples& samples);
+
+    /** Write the exact same-centre low-band rows (exact_same_center_low_samples) into the device payload. */
+    void upload_exact_low_samples(cudax::DeviceBuf<f64>& payload, const AssembledCache& assembled,
+                                  const ExactTailSamples& samples);
 
 } // namespace ft_eri

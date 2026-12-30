@@ -108,6 +108,34 @@ namespace {
         }
     }
 
+    // (1sA 1sA | 1sB 1sB) with erf(omega r)/r: in momentum space each density is (1 + k^2/(4 z^2))^-2, so
+    //     I = 2/pi int_0^inf (1 + k^2/4za^2)^-2 (1 + k^2/4zb^2)^-2 e^(-k^2/4 omega^2) sin(kR)/(kR) dk.
+    // The integrand is even and analytic in k, so the trapezoid rule converges geometrically.
+    double long_range_1s(double za, double zb, double R, double omega) {
+        const int    n = 4000;
+        const double h = 16.0 * omega / n;
+        double       sum = 0.5;
+        for (int i = 1; i <= n; ++i) {
+            const double k = i * h, a = 1 + k * k / (4 * za * za), b = 1 + k * k / (4 * zb * zb);
+            sum += std::exp(-k * k / (4 * omega * omega)) / (a * a * b * b) * (R > 0 ? std::sin(k * R) / (k * R) : 1.0);
+        }
+        return 2.0 / 3.14159265358979323846 * h * sum;
+    }
+
+    void test_long_range() {
+        for (double omega : {0.2, 0.3, 1.0}) {
+            for (double R : {0.0, 1.8}) {
+                gto_eri_gpu::Options o;
+                o.omega = omega;
+                const Shell a = shell(1, 0, 1.3, 0, 0, 0), b = shell(1, 0, 7.66, 0, 0, R);
+                const auto  r = engine->compute({a, a, b, b}, o);
+                char what[96];
+                std::snprintf(what, sizeof what, "erf(%.1f r)/r (1sA 1sA | 1sB 1sB) R = %.1f", omega, R);
+                close(what, r.value[0], long_range_1s(1.3, 7.66, R, omega), 1e-12);
+            }
+        }
+    }
+
     void test_deterministic() {
         const std::array<Shell, 4> sh{shell(4, 3, 1.2, 0, 0, 0), shell(3, 2, 2.0, 2.0, 0, 0), shell(2, 1, 0.8, 0, 2.2, 0.4),
                                       shell(4, 3, 3.0, -1, 1, 1.5)};
@@ -126,6 +154,7 @@ int main() {
     gto_eri_gpu::Engine e(0);
     engine = &e;
     test_closed_forms();
+    test_long_range();
     test_deterministic();
     test_one_centre_s();
     std::printf("%s (%d failure%s)\n", failures ? "FAILED" : "PASSED", failures, failures == 1 ? "" : "s");

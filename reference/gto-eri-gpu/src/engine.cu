@@ -282,6 +282,7 @@ namespace gto_eri_gpu {
             int L, nb_tuv, nk_tuv, nR, nck, ncp, n_atiles, tiles_per_bra, Bi, Tk, warp_R;
             int n_bra, n_ket;
             double screen_tol;
+            double omega2; // omega^2 of the long-range operator, 0 for 1/r
             const double* bp;
             const double* bP;
             const double* Qb; // sorted, descending
@@ -338,15 +339,20 @@ namespace gto_eri_gpu {
                     ++count;
                     const int    bi = a.bra_order[ib], ki = a.ket_order[ik];
                     const double p = a.bp[bi], qq = a.kp[ki];
-                    const double alpha = p * qq / (p + qq);
+                    double       alpha = p * qq / (p + qq);
                     const double X = a.bP[3 * bi] - a.kP[3 * ki], Y = a.bP[3 * bi + 1] - a.kP[3 * ki + 1],
                                  Z = a.bP[3 * bi + 2] - a.kP[3 * ki + 2];
                     PQ[3 * q] = X;
                     PQ[3 * q + 1] = Y;
                     PQ[3 * q + 2] = Z;
                     double* F = Fp + q * (a.L + 1);
-                    boys_dev(a.L, alpha * (X * X + Y * Y + Z * Z), F, a.boys);
                     double f = 2.0 * pow(kPi, 2.5) / (p * qq * sqrt(p + qq));
+                    if (a.omega2 > 0.0) {
+                        const double attenuation = a.omega2 / (alpha + a.omega2);
+                        alpha *= attenuation;
+                        f *= sqrt(attenuation);
+                    }
+                    boys_dev(a.L, alpha * (X * X + Y * Y + Z * Z), F, a.boys);
                     for (int n = 0; n <= a.L; ++n) {
                         F[n] *= f;
                         f *= -2.0 * alpha;
@@ -701,6 +707,7 @@ namespace gto_eri_gpu {
                 a.n_bra = n_bra;
                 a.n_ket = n_ket;
                 a.screen_tol = opt.screen_tol;
+                a.omega2 = opt.omega * opt.omega;
                 a.bp = d_bp.ptr;
                 a.bP = d_bP.ptr;
                 a.Qb = d_Qb_sorted.ptr;

@@ -15,7 +15,6 @@
 #include <cmath>
 #include <cstdio>
 #include <numeric>
-#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -38,7 +37,10 @@ namespace fourier_sto {
         [[nodiscard]] int default_couple_block_threads(int /*compute_major*/) { return 256; }
         [[nodiscard]] int default_rotate_k_tile(int /*compute_major*/) { return 8; }
 
-        /** Alternating stacked bra/ket workspace sets (prep of one overlaps the GEMM of the other). */
+        /**
+         * Workspace sets to use when they fit: the preparation of one overlaps the GEMM of the other. A pair of heavy
+         * atoms needs tens of GB of matrices per set, and gets one.
+         */
         constexpr usize kWorkspaceSets = 2;
 
         [[nodiscard]] const ContractionPlan& require_runtime(const ContractionPlan& plan) {
@@ -74,8 +76,7 @@ namespace fourier_sto {
         rotation_source_(rotation_source),
         stream_(),
         gemm_streams_(),
-        handles_(gemm_streams_[0].get()),
-        matmuls_(options.lt_workspace_bytes, kWorkspaceSets) {
+        blas_(gemm_streams_[0].get()) {
         const auto coefficient_inputs = extract_coefficient_inputs(coefficients);
         if (coefficient_inputs.lmax != inputs_.lmax) {
             throw std::runtime_error("coefficient archive lmax (" + std::to_string(coefficient_inputs.lmax)
@@ -83,7 +84,7 @@ namespace fourier_sto {
         }
         // The Filon grid covers the low band only; tail nodes (if any) follow it on the same axis.
         const usize n_low = inputs_.n_k - inputs_.n_tail;
-        grid_ = FilonGrid::make(inputs_.k_max, inputs_.k_scale, n_low);
+        grid_ = FilonGrid::make(inputs_.k_max, inputs_.k_scale, n_low, inputs_.omega);
         for (usize i = 0; i < n_low; ++i) {
             if (std::abs(grid_.k[i] - inputs_.k_nodes[i]) > 1e-12 * std::max(1.0, inputs_.k_nodes[i])) {
                 throw std::runtime_error("cache k nodes disagree with the Filon grid definition");
@@ -208,33 +209,36 @@ namespace fourier_sto {
                + t_rows_host.size() + t_cols_host.size() + coefficient_inputs.mu_offsets.size()
                + inputs_.n_frames + 1) * sizeof(i32)
             + inputs_.component_value_offsets.size() * sizeof(i64)
+            + 2 * inputs_.n_components * inputs_.n_k // own_degrees_, partner_degrees_
             + (t_vals_host.size() + coefficient_inputs.values.size() + inputs_.n_k) * sizeof(f64);
         const usize moment_bytes    = (resident_moments.empty() ? moments_host_.size() : resident_moments.size()) * sizeof(f64);
+        // A resident payload is counted although free_bytes no longer holds it: ft_eri's Taylor-model tail allocates
+        // its device memory after this plan, and lives on that slack.
         const usize operator_bytes  = inputs_.n_k * per_k * sizeof(f64);
         const usize composite_bytes = (plan_->max_task_frames + 1) * n_comp * sizeof(double2);
-        const usize matrix_bytes = (plan_->max_matrix_values
-                                    + kWorkspaceSets * (plan_->max_matrix_values + plan_->max_global_matrix_values
-                                                        + std::max<usize>(1, [&] {
-                                                              usize best = 0;
-                                                              for (const CenterTask& task : plan_->tasks) {
-                                                                  best = std::max(best, task.bra_global_count * task.ket_count);
-                                                              }
-                                                              return best;
-                                                          }())))
-                                   * sizeof(f64);
-        const usize blas_bytes = kWorkspaceSets * options_.lt_workspace_bytes;
-        const usize fixed_without_output = radial_bytes + static_bytes + moment_bytes + operator_bytes
-                                           + composite_bytes + matrix_bytes + blas_bytes
-                                           + options_.memory_margin_bytes;
+        usize tmp_values = 1; // the half-transformed matrix
+        for (const CenterTask& task : plan_->tasks) {
+            tmp_values = std::max(tmp_values, task.bra_global_count * task.ket_count);
+        }
+        const usize set_matrix_bytes = sizeof(f64) * (plan_->max_matrix_values + plan_->max_global_matrix_values + tmp_values);
+        const usize shared_bytes     = radial_bytes + static_bytes + moment_bytes + operator_bytes + composite_bytes
+                                       + options_.memory_margin_bytes;
         // Two stacked bra/ket sets (prep of one overlaps the GEMM of the other); the half-spectrum
         // stacked size 2*k*n_half also covers the D = 0 path's dense k*n_h real vectors.
         const usize side_max = std::max({plan_->max_bra_count, plan_->max_ket_count, plan_->max_zero_count});
         const auto  workspace_for = [&](usize k_chunk) {
-            return kWorkspaceSets * 2 * stacked_values(side_max, k_chunk, n_half) * sizeof(f64);
+            return n_sets_ * 2 * stacked_values(side_max, k_chunk, n_half) * kStackedValueBytes;
         };
-        // select_k_chunk never goes below min(16, n_k); a fixed k_chunk is what it is.
-        const usize min_workspace_bytes = workspace_for(options_.k_chunk != 0 ? std::min(options_.k_chunk, inputs_.n_k)
-                                                                              : std::min<usize>(16, inputs_.n_k));
+        // select_k_chunk never goes below min(kMinKChunk, n_k); a fixed k_chunk is what it is.
+        const usize min_k_chunk = options_.k_chunk != 0 ? std::min(options_.k_chunk, inputs_.n_k)
+                                                        : std::min<usize>(kMinKChunk, inputs_.n_k);
+        n_sets_ = kWorkspaceSets;
+        if (shared_bytes + n_sets_ * set_matrix_bytes + workspace_for(min_k_chunk) > free_bytes) {
+            n_sets_ = 1;
+        }
+        const usize min_workspace_bytes  = workspace_for(min_k_chunk);
+        const usize matrix_bytes         = n_sets_ * set_matrix_bytes;
+        const usize fixed_without_output = shared_bytes + matrix_bytes;
         // The packed output: whole when it fits next to the smallest workspaces (unchanged
         // behaviour otherwise), else in chunks -- half of what the fixed buffers and those
         // workspaces leave holds one chunk, the rest feeds the bra/ket workspaces
@@ -264,13 +268,13 @@ namespace fourier_sto {
             message << "the canonical cache does not fit on this device: payload " << radial_bytes << " B, tables "
                     << static_bytes << " B, moments " << moment_bytes << " B, operator " << operator_bytes
                     << " B, composites " << composite_bytes << " B, output " << output_bytes << " B, matrices "
-                    << matrix_bytes << " B, BLAS " << blas_bytes << " B, margin "
+                    << matrix_bytes << " B in " << n_sets_ << " set(s), margin "
                     << options_.memory_margin_bytes << " B, free " << free_bytes << " B";
             throw std::runtime_error(message.str());
         }
         k_chunk_ = options_.k_chunk != 0
                        ? std::min(options_.k_chunk, inputs_.n_k)
-                       : select_k_chunk(inputs_.n_k, n_half, side_max, side_max, (free_bytes - fixed) / kWorkspaceSets);
+                       : select_k_chunk(inputs_.n_k, n_half, side_max, side_max, (free_bytes - fixed) / n_sets_);
         const usize workspace_bytes = workspace_for(k_chunk_);
         if (fixed + workspace_bytes > free_bytes) {
             std::ostringstream message;
@@ -289,10 +293,10 @@ namespace fourier_sto {
             .output_bytes         = output_bytes,
             .output_chunks        = host_output_ ? 1 : (plan_->packed_size + chunk_values - 1) / chunk_values,
             .host_output          = host_output_,
+            .workspace_sets       = n_sets_,
             .workspace_bytes      = workspace_bytes + matrix_bytes,
             .fixed_bytes          = fixed_without_output,
             .min_workspace_bytes  = min_workspace_bytes,
-            .blas_workspace_bytes = blas_bytes,
             .margin_bytes         = options_.memory_margin_bytes,
             .remaining_bytes      = free_bytes - fixed - workspace_bytes + options_.memory_margin_bytes,
             .k_chunk              = k_chunk_,
@@ -340,7 +344,6 @@ namespace fourier_sto {
         entry_lp_                = upload(entry_lp);
         tcal_mu_offsets_         = upload(tcal_offsets_host);
         transform_row_offsets_   = upload(t_rows_host);
-        transform_columns_       = upload(t_cols_host);
         transform_values_        = upload(t_vals_host);
         component_owners_        = upload(inputs_.component_pair_ids);
         pair_component_ids_      = upload(inputs_.pair_component_ids);
@@ -384,18 +387,11 @@ namespace fourier_sto {
             const u64 r_hi = static_cast<u64>(std::min(bra_hi, ket_hi));
             task_packed_ranges_.emplace_back(row_start(r_lo), row_start(r_hi) + (n - 1 - r_hi));
         }
-        for (usize set = 0; set < kWorkspaceSets; ++set) {
+        for (usize set = 0; set < n_sets_; ++set) {
             bra_workspace_[set] = DeviceBuf<f64>{stacked_values(side_max, k_chunk_, n_half)};
             ket_workspace_[set] = DeviceBuf<f64>{stacked_values(side_max, k_chunk_, n_half)};
-            bra_workspace_[set].zero();
-            ket_workspace_[set].zero();
         }
-        matrix_scratch_  = DeviceBuf<f64>{plan_->max_matrix_values};
-        usize tmp_values = 1;
-        for (const CenterTask& task : plan_->tasks) {
-            tmp_values = std::max(tmp_values, task.bra_global_count * task.ket_count);
-        }
-        for (usize set = 0; set < kWorkspaceSets; ++set) {
+        for (usize set = 0; set < n_sets_; ++set) {
             matrix_[set]        = DeviceBuf<f64>{plan_->max_matrix_values};
             transform_tmp_[set] = DeviceBuf<f64>{tmp_values};
             global_matrix_[set] = DeviceBuf<f64>{plan_->max_global_matrix_values};
@@ -405,16 +401,17 @@ namespace fourier_sto {
         }
         host_threads_ = effective_hardware_threads();
 
-        // ---- Register (and, on request, benchmark) every GEMM shape up front ----
-        const auto plan_start = std::chrono::steady_clock::now();
-        for (const CenterTask& task : plan_->tasks) {
-            for (const auto& [key, a, b] : task_gemms(task)) {
-                matmuls_.prepare(handles_, key, a, b, matrix_scratch_.data(), gemm_streams_[0].get(),
-                                 options_.search_algorithms);
+        // ---- Component classes; the transforms' columns follow the classes' order ----
+        build_classes(stage_timings_.plan_ms);
+        for (usize row = 0; row < plan_->transforms.size(); ++row) {
+            const CenterTransform& transform = plan_->transforms[row];
+            const usize            begin     = transform.canonical_components.begin;
+            for (usize e = 0; e < transform.columns.size(); ++e) {
+                i32& column = t_cols_host[transform_entry_base_[row] + e];
+                column      = position_of_component_[begin + static_cast<usize>(column)];
             }
         }
-        CUDAX_CHECK(cudaStreamSynchronize(gemm_streams_[0].get()));
-        stage_timings_.plan_ms = host_elapsed_ms(plan_start);
+        transform_columns_     = upload(t_cols_host);
         memory_.h5_read_calls  = inputs_.radial != nullptr ? inputs_.radial->read_call_count() : 0;
         (void)n_orders;
     }
@@ -454,28 +451,112 @@ namespace fourier_sto {
         }
     }
 
-    std::set<usize> chunk_sizes_of(usize n_k, usize k_chunk) {
-        std::set<usize> sizes;
-        for (usize k_begin = 0; k_begin < n_k; k_begin += k_chunk) {
-            sizes.insert(std::min(k_chunk, n_k - k_begin));
+    void CudaContraction::build_classes(f64& elapsed_ms) {
+        const auto  start        = std::chrono::steady_clock::now();
+        const usize n_components = inputs_.n_components;
+        const usize n_k          = inputs_.n_k;
+        const usize n_degrees    = inputs_.lmax + 1;
+        operator_norms_ = node_operator_norms(grid_, inputs_.n_tail);
+
+        cuda::DegreeNormParams params{
+            .tables = channel_tables(), .n_components = n_components, .n_k = n_k, .n_degrees = n_degrees,
+            .component_class = nullptr, .class_tails = nullptr, .largest = nullptr, .own_degrees = nullptr,
+            .partner_degrees = nullptr, .keys = nullptr,
+        };
+        const auto tails_of = [&](const vec<i32>& component_class, usize n_classes) {
+            const DeviceBuf<i32> classes = upload(component_class);
+            DeviceBuf<f64>       tails{n_classes * n_k * n_degrees};
+            tails.zero();
+            params.component_class = classes.data();
+            params.class_tails     = tails.data();
+            params.own_degrees     = nullptr;
+            cuda::launch_degree_norms(params, stream_.get());
+            CUDAX_CHECK(cudaStreamSynchronize(stream_.get()));
+            vec<f64> host(tails.size());
+            tails.copy_to_host(std::span<f64>{host});
+            return host;
+        };
+
+        // Per component, against the largest partner anywhere in the molecule: the degrees that matter,
+        // and as the sort key the work they make.
+        vec<f64>  largest   = tails_of(vec<i32>(n_components, 0), 1);
+        const f64 allowance = options_.tolerance / (kTruncationShares * static_cast<f64>(n_k));
+        for (usize i = 0; i < largest.size(); ++i) {
+            const f64 factor = kContractionOutsideFactor * operator_norms_[i / n_degrees];
+            if (largest[i] > 0.0) {
+                largest[i] = allowance > 0.0 ? largest[i] * factor / allowance : std::numeric_limits<f64>::infinity();
+            }
         }
-        return sizes;
+        const DeviceBuf<f64> largest_device = upload(largest);
+        DeviceBuf<i32>       keys_device{n_components};
+        keys_device.zero();
+        own_degrees_           = DeviceBuf<unsigned char>{n_components * n_k};
+        partner_degrees_       = DeviceBuf<unsigned char>{n_components * n_k};
+        params.class_tails     = nullptr;
+        params.largest         = largest_device.data();
+        params.own_degrees     = own_degrees_.data();
+        params.partner_degrees = partner_degrees_.data();
+        params.keys            = keys_device.data();
+        cuda::launch_degree_norms(params, stream_.get());
+        CUDAX_CHECK(cudaStreamSynchronize(stream_.get()));
+        vec<i32> keys(n_components);
+        keys_device.copy_to_host(std::span<i32>{keys});
+
+        vec<i32> order(n_components);
+        std::iota(order.begin(), order.end(), 0);
+        vec<i32> component_class(n_components, 0);
+        position_of_component_.assign(n_components, 0);
+        usize n_classes = 0;
+        for (const CenterTransform& transform : plan_->transforms) {
+            const IndexRange range = transform.canonical_components;
+            const auto       first = order.begin() + static_cast<std::ptrdiff_t>(range.begin);
+            std::stable_sort(first, first + static_cast<std::ptrdiff_t>(range.size()), [&](i32 a, i32 b) {
+                return keys[static_cast<usize>(a)] > keys[static_cast<usize>(b)];
+            });
+            DegreeClasses classes{.bounds = class_bounds(range.size()), .first_id = n_classes};
+            for (usize c = 0; c < classes.size(); ++c) {
+                for (usize local = classes.bounds[c]; local < classes.bounds[c + 1]; ++local) {
+                    const auto component              = static_cast<usize>(order[range.begin + local]);
+                    component_class[component]        = static_cast<i32>(n_classes + c);
+                    position_of_component_[component] = static_cast<i32>(local);
+                }
+            }
+            n_classes += classes.size();
+            classes_.push_back(std::move(classes));
+        }
+        class_tails_     = ClassTails{.values = tails_of(component_class, n_classes), .n_k = n_k, .n_degrees = n_degrees};
+        component_order_ = upload(order);
+        elapsed_ms       = host_elapsed_ms(start);
     }
 
-    vec<CudaContraction::TaskGemm> CudaContraction::task_gemms(const CenterTask& task) const {
-        const usize   n_h    = inputs_.n_harmonics;
-        const usize   n_half = inputs_.n_half;
-        vec<TaskGemm> gemms;
-        for (const usize size : chunk_sizes_of(inputs_.n_k, k_chunk_)) {
-            const usize rows = task.zero_displacement ? size * n_h : 2 * size * n_half;
-            gemms.push_back(TaskGemm{
-                .key = cuda::MatmulKey{.m = task.bra_count, .n = task.ket_count, .k = rows, .lda = rows,
-                                       .ldb = rows, .ldc = task.bra_count},
-                .a   = bra_workspace_[0].data(),
-                .b   = ket_workspace_[0].data(),
-            });
+    void CudaContraction::multiply(const CenterTask& task, usize set, usize k_begin, usize k_count) {
+        const bool  dense       = task.zero_displacement; // real vectors over all m, else re/im over m >= 0
+        const usize rows_node   = dense ? inputs_.n_harmonics : 2 * inputs_.n_half;
+        const auto  rows_below  = [dense](usize degree) { return dense ? degree * degree : degree * (degree + 1); };
+        const usize ld          = k_count * rows_node;
+        const cudaStream_t stream = gemm_streams_[set].get();
+        for (usize first = 0; first < k_count; first += options_.node_block) {
+            const usize nodes = std::min(options_.node_block, k_count - first);
+            const vec<GemmBlock> blocks =
+                plan_gemm_blocks(classes_[task.bra_center], classes_[task.ket_center], class_tails_, operator_norms_,
+                                 k_begin + first, k_begin + first + nodes, options_.tolerance);
+            work_.all_flops += 2.0 * static_cast<f64>(nodes * rows_node) * static_cast<f64>(task.bra_count)
+                               * static_cast<f64>(task.ket_count);
+            work_.gemms += blocks.size();
+            for (const GemmBlock& block : blocks) {
+                const usize row  = first * rows_node;
+                const usize rows = nodes * rows_below(block.degrees);
+                const usize a    = block.bra_begin * ld + row;
+                const usize b    = block.ket_begin * ld + row;
+                const usize c    = block.ket_begin * task.bra_count + block.bra_begin;
+                const cuda::GemmShape shape{.m = block.bra_count, .n = block.ket_count, .k = rows, .ld_ab = ld,
+                                            .ld_c = task.bra_count};
+                work_.flops += 2.0 * static_cast<f64>(rows) * static_cast<f64>(block.bra_count)
+                               * static_cast<f64>(block.ket_count);
+                cuda::accumulate_gemm(blas_, shape, kContractionOutsideFactor, bra_workspace_[set].data() + a,
+                                      ket_workspace_[set].data() + b, matrix_[set].data() + c, stream);
+            }
         }
-        return gemms;
     }
 
     i32 CudaContraction::composite_slot(const CenterTask& task, i32 frame) const {
@@ -568,23 +649,30 @@ namespace fourier_sto {
         tcal_distance_ = static_cast<i64>(task.distance_id);
     }
 
+    cuda::ChannelTables CudaContraction::channel_tables() const {
+        return cuda::ChannelTables{
+            .radial                  = radial_.data(),
+            .component_n_values      = component_n_values_.data(),
+            .component_value_offsets = component_value_offsets_.data(),
+            .component_frame         = component_frame_.data(),
+            .component_signature     = component_signature_.data(),
+            .component_order         = component_order_.data(),
+            .signature_offsets       = signature_offsets_.data(),
+            .channel_order           = channel_order_.data(),
+            .channel_l_begin         = channel_l_begin_.data(),
+            .channel_l_end           = channel_l_end_.data(),
+            .channel_l_step          = channel_l_step_.data(),
+            .channel_value_offset    = channel_value_offset_.data(),
+            .own_degrees             = own_degrees_.data(),
+            .partner_degrees         = partner_degrees_.data(),
+        };
+    }
+
     cuda::RotateParams CudaContraction::rotate_params(const CenterTask& task, bool ket_side, usize k_begin,
-                                                      usize k_count, f64* out) const {
+                                                      usize k_count, usize set) {
         const IndexRange components = ket_side ? task.ket_components : task.bra_components;
         return cuda::RotateParams{
-            .tables = cuda::ChannelTables{
-                .radial                  = radial_.data(),
-                .component_n_values      = component_n_values_.data(),
-                .component_value_offsets = component_value_offsets_.data(),
-                .component_frame         = component_frame_.data(),
-                .component_signature     = component_signature_.data(),
-                .signature_offsets       = signature_offsets_.data(),
-                .channel_order           = channel_order_.data(),
-                .channel_l_begin         = channel_l_begin_.data(),
-                .channel_l_end           = channel_l_end_.data(),
-                .channel_l_step          = channel_l_step_.data(),
-                .channel_value_offset    = channel_value_offset_.data(),
-            },
+            .tables           = channel_tables(),
             .n_k              = inputs_.n_k,
             .n_h              = inputs_.n_half, // half spectrum (rotate/couple outputs)
             .component_begin  = components.begin,
@@ -599,86 +687,62 @@ namespace fourier_sto {
             .k_count          = k_count,
             .k_tile           = rotate_k_tile_,
             .composite_in_shared = composite_in_shared_,
-            .out              = out,
+            .node_block       = options_.node_block,
+            .out              = (ket_side ? ket_workspace_ : bra_workspace_)[set].data(),
         };
     }
 
     void CudaContraction::run_task(const CenterTask& task, usize task_index, StageTimer& timer) {
-        const usize n_h     = inputs_.n_harmonics; // dense real, D = 0 path
-        const usize n_half  = inputs_.n_half;      // complex half spectrum
-        const bool  profile = options_.profile;
-        const cuda::ChannelTables tables = rotate_params(task, false, 0, 1, nullptr).tables;
-        const usize        set         = task_index % kWorkspaceSets;
+        const bool         profile     = options_.profile;
+        const usize        set         = task_index % n_sets_;
         const cudaStream_t gemm_stream = gemm_streams_[set].get();
-        f64* const         matrix      = matrix_[set].data();
 
-        if (task.zero_displacement) {
-            for (usize k_begin = 0; k_begin < inputs_.n_k; k_begin += k_chunk_) {
-                const usize k_count = std::min(k_chunk_, inputs_.n_k - k_begin);
-                begin_unit(set);
-                f64* bra = bra_workspace_[set].data();
-                f64* ket = ket_workspace_[set].data();
-                timer.time(profile, stream_.get(), stage_timings_.rotate_ms, [&] {
-                    cuda::launch_reconstruct(
-                        cuda::ReconstructParams{
-                            .tables = tables, .n_k = inputs_.n_k, .n_h = n_h,
-                            .component_begin = task.bra_components.begin, .component_count = task.bra_count,
-                            .frame_columns = frame_columns_.data(), .frame_offsets = frame_offsets_.data(),
-                            .n_frame_values = inputs_.n_frame_values, .m_max = inputs_.m_max,
-                            .weights = nullptr, .k_begin = k_begin, .k_count = k_count,
-                            .out = bra},
-                        rotate_block_, stream_.get());
-                    cuda::launch_reconstruct(
-                        cuda::ReconstructParams{
-                            .tables = tables, .n_k = inputs_.n_k, .n_h = n_h,
-                            .component_begin = task.ket_components.begin, .component_count = task.ket_count,
-                            .frame_columns = frame_columns_.data(), .frame_offsets = frame_offsets_.data(),
-                            .n_frame_values = inputs_.n_frame_values, .m_max = inputs_.m_max,
-                            .weights = zero_weights_.data(), .k_begin = k_begin, .k_count = k_count,
-                            .out = ket},
-                        rotate_block_, stream_.get());
-                });
-                hand_over_unit(set);
-                const usize rows = k_count * n_h;
-                const cuda::MatmulKey key{.m = task.bra_count, .n = task.ket_count, .k = rows, .lda = rows,
-                                          .ldb = rows, .ldc = task.bra_count};
-                timer.time(profile, gemm_stream, stage_timings_.gemm_ms, [&] {
-                    matmuls_.execute(handles_, key, kContractionOutsideFactor, bra, ket,
-                                     k_begin == 0 ? 0.0 : 1.0, matrix, gemm_stream, set);
-                });
-                finish_unit(set);
-            }
-        } else {
+        const usize matrix_values = task.bra_count * task.ket_count;
+        CUDAX_CHECK(cudaMemsetAsync(matrix_[set].data(), 0, matrix_values * sizeof(f64), gemm_stream));
+
+        if (!task.zero_displacement) {
             ensure_composites(task, timer);
             ensure_operator(task, timer);
-            for (usize k_begin = 0; k_begin < inputs_.n_k; k_begin += k_chunk_) {
-                const usize k_count = std::min(k_chunk_, inputs_.n_k - k_begin);
-                begin_unit(set);
-                f64* bra = bra_workspace_[set].data();
-                f64* ket = ket_workspace_[set].data();
-                timer.time(profile, stream_.get(), stage_timings_.rotate_ms, [&] {
-                    cuda::launch_rotate(rotate_params(task, false, k_begin, k_count, bra), rotate_block_, stream_.get());
-                });
+        }
+        const auto reconstruct = [&](bool ket_side, usize k_begin, usize k_count) {
+            cuda::launch_reconstruct(
+                cuda::ReconstructParams{
+                    .tables = channel_tables(), .n_k = inputs_.n_k, .n_h = inputs_.n_harmonics,
+                    .component_begin = (ket_side ? task.ket_components : task.bra_components).begin,
+                    .component_count = ket_side ? task.ket_count : task.bra_count,
+                    .frame_columns = frame_columns_.data(), .frame_offsets = frame_offsets_.data(),
+                    .n_frame_values = inputs_.n_frame_values, .m_max = inputs_.m_max,
+                    .weights = ket_side ? zero_weights_.data() : nullptr, .k_begin = k_begin, .k_count = k_count,
+                    .node_block = options_.node_block,
+                    .out        = (ket_side ? ket_workspace_ : bra_workspace_)[set].data()},
+                rotate_block_, stream_.get());
+        };
+        for (usize k_begin = 0; k_begin < inputs_.n_k; k_begin += k_chunk_) {
+            const usize k_count = std::min(k_chunk_, inputs_.n_k - k_begin);
+            begin_unit(set);
+            timer.time(profile, stream_.get(), stage_timings_.rotate_ms, [&] {
+                if (task.zero_displacement) {
+                    reconstruct(false, k_begin, k_count);
+                    reconstruct(true, k_begin, k_count);
+                } else {
+                    cuda::launch_rotate(rotate_params(task, false, k_begin, k_count, set), rotate_block_, stream_.get());
+                }
+            });
+            if (!task.zero_displacement) {
                 timer.time(profile, stream_.get(), stage_timings_.couple_ms, [&] {
                     cuda::launch_couple(
                         cuda::CoupleParams{
-                            .base            = rotate_params(task, true, k_begin, k_count, ket),
+                            .base            = rotate_params(task, true, k_begin, k_count, set),
                             .tcal            = tcal_.data(),
                             .per_k           = tau_values_per_k(inputs_.lmax),
                             .tcal_mu_offsets = tcal_mu_offsets_.data(),
                         },
                         couple_block_, stream_.get());
                 });
-                hand_over_unit(set);
-                const usize rows = 2 * k_count * n_half;
-                const cuda::MatmulKey key{.m = task.bra_count, .n = task.ket_count, .k = rows, .lda = rows,
-                                          .ldb = rows, .ldc = task.bra_count};
-                timer.time(profile, gemm_stream, stage_timings_.gemm_ms, [&] {
-                    matmuls_.execute(handles_, key, kContractionOutsideFactor, bra, ket,
-                                     k_begin == 0 ? 0.0 : 1.0, matrix, gemm_stream, set);
-                });
-                finish_unit(set);
             }
+            hand_over_unit(set);
+            timer.time(profile, gemm_stream, stage_timings_.gemm_ms, [&] { multiply(task, set, k_begin, k_count); });
+            finish_unit(set);
         }
 
         // ---- canonical -> global transform (the set's GEMM stream owns its matrices) ----
@@ -692,7 +756,7 @@ namespace fourier_sto {
                     .values      = transform_values_.data(),
                     .n_rows      = task.bra_global_count,
                     .n_other     = task.ket_count,
-                    .in          = matrix,
+                    .in          = matrix_[set].data(),
                     .in_ld       = task.bra_count,
                     .out         = transform_tmp_[set].data(),
                     .out_ld      = task.bra_global_count,
@@ -802,6 +866,7 @@ namespace fourier_sto {
         stage_timings_.composite_ms = stage_timings_.operator_ms = stage_timings_.rotate_ms =
             stage_timings_.couple_ms = stage_timings_.gemm_ms = stage_timings_.transform_ms =
                 stage_timings_.scatter_ms = 0.0;
+        work_ = {};
         std::fill(target, target + plan_->packed_size, 0.0);
         host_target_ = target;
         synchronize_streams();
@@ -863,9 +928,14 @@ namespace fourier_sto {
         stage_timings_.composite_ms = stage_timings_.operator_ms = stage_timings_.rotate_ms =
             stage_timings_.couple_ms = stage_timings_.gemm_ms = stage_timings_.transform_ms =
                 stage_timings_.scatter_ms = 0.0;
+        work_ = {};
         const usize n_chunks = (plan_->packed_size + output_chunk_values_ - 1) / output_chunk_values_;
         const usize n_tasks  = plan_->tasks.size();
-        vec<f64>    host(output_chunk_values_);
+        // The host sees the chunk in slices: one is copied while the sink takes the one before it.
+        constexpr usize kSlice = usize{1} << 24; // 128 MiB
+        std::array<cudax::PinnedBuf<f64>, 2> slices{
+            cudax::PinnedBuf<f64>{std::min(kSlice, output_chunk_values_)},
+            cudax::PinnedBuf<f64>{output_chunk_values_ > kSlice ? std::min(kSlice, output_chunk_values_ - kSlice) : 0}};
         StageTimer  timer;
         auto        last_report = start;
         for (usize chunk = 0; chunk < n_chunks; ++chunk) {
@@ -896,15 +966,25 @@ namespace fourier_sto {
                 options_.device_chunk_hook(static_cast<usize>(output_begin_), output_.data(),
                                            static_cast<usize>(output_end_ - output_begin_));
             }
-            output_.copy_to_host(std::span<f64>{host.data(), host.size()});
-            sink(static_cast<usize>(output_begin_),
-                 span<const f64>{host.data(), static_cast<usize>(output_end_ - output_begin_)});
+            const usize count = static_cast<usize>(output_end_ - output_begin_);
+            const auto  copy  = [&](usize slice) {
+                const usize begin = slice * kSlice;
+                if (begin < count) {
+                    CUDAX_CHECK(cudaMemcpyAsync(slices[slice % 2].data(), output_.data() + begin,
+                                                std::min(kSlice, count - begin) * sizeof(f64), cudaMemcpyDeviceToHost,
+                                                stream_.get()));
+                }
+            };
+            copy(0);
+            for (usize slice = 0; slice * kSlice < count; ++slice) {
+                CUDAX_CHECK(cudaStreamSynchronize(stream_.get()));
+                copy(slice + 1);
+                const usize begin = slice * kSlice;
+                sink(static_cast<usize>(output_begin_) + begin,
+                     span<const f64>{slices[slice % 2].data(), std::min(kSlice, count - begin)});
+            }
         }
         stage_timings_.total_ms = host_elapsed_ms(start);
-    }
-
-    std::vector<std::string> CudaContraction::matmul_algorithms() const {
-        return matmuls_.descriptions();
     }
 
     // ---- Validation surface ------------------------------------------------
@@ -938,79 +1018,6 @@ namespace fourier_sto {
         return host;
     }
 
-    vec<f64> CudaContraction::rotate_debug(usize task_index, bool ket_side, usize k_begin, usize k_count) {
-        const CenterTask& task = plan_->tasks.at(task_index);
-        if (task.zero_displacement) {
-            throw std::invalid_argument("zero-displacement tasks have no rotation stage");
-        }
-        StageTimer timer;
-        synchronize_streams();
-        ensure_composites(task, timer);
-        DeviceBuf<f64>& workspace = ket_side ? ket_workspace_[0] : bra_workspace_[0];
-        cuda::launch_rotate(rotate_params(task, ket_side, k_begin, k_count, workspace.data()), rotate_block_, stream_.get());
-        CUDAX_CHECK(cudaStreamSynchronize(stream_.get()));
-        const IndexRange components = ket_side ? task.ket_components : task.bra_components;
-        vec<f64> host(stacked_values(components.size(), k_count, inputs_.n_half));
-        CUDAX_CHECK(cudaMemcpy(host.data(), workspace.data(), host.size() * sizeof(f64), cudaMemcpyDeviceToHost));
-        return host;
-    }
-
-    vec<f64> CudaContraction::couple_debug(usize task_index, usize k_begin, usize k_count) {
-        const CenterTask& task = plan_->tasks.at(task_index);
-        if (task.zero_displacement) {
-            throw std::invalid_argument("zero-displacement tasks have no coupling stage");
-        }
-        StageTimer timer;
-        synchronize_streams();
-        ensure_composites(task, timer);
-        ensure_operator(task, timer);
-        cuda::launch_couple(
-            cuda::CoupleParams{
-                .base            = rotate_params(task, true, k_begin, k_count, ket_workspace_[0].data()),
-                .tcal            = tcal_.data(),
-                .per_k           = tau_values_per_k(inputs_.lmax),
-                .tcal_mu_offsets = tcal_mu_offsets_.data(),
-            },
-            couple_block_, stream_.get());
-        CUDAX_CHECK(cudaStreamSynchronize(stream_.get()));
-        vec<f64> host(stacked_values(task.ket_count, k_count, inputs_.n_half));
-        CUDAX_CHECK(cudaMemcpy(host.data(), ket_workspace_[0].data(), host.size() * sizeof(f64), cudaMemcpyDeviceToHost));
-        return host;
-    }
-
-    vec<f64> CudaContraction::reconstruct_debug(usize task_index, bool ket_side, usize k_begin, usize k_count,
-                                                bool weighted) {
-        const CenterTask& task = plan_->tasks.at(task_index);
-        const IndexRange components = ket_side ? task.ket_components : task.bra_components;
-        const cuda::ChannelTables tables = rotate_params(task, false, 0, 1, nullptr).tables;
-        synchronize_streams();
-        cuda::launch_reconstruct(
-            cuda::ReconstructParams{
-                .tables = tables, .n_k = inputs_.n_k, .n_h = inputs_.n_harmonics,
-                .component_begin = components.begin, .component_count = components.size(),
-                .frame_columns = frame_columns_.data(), .frame_offsets = frame_offsets_.data(),
-                .n_frame_values = inputs_.n_frame_values, .m_max = inputs_.m_max,
-                .weights = weighted ? zero_weights_.data() : nullptr, .k_begin = k_begin, .k_count = k_count,
-                .out = bra_workspace_[0].data()},
-            rotate_block_, stream_.get());
-        CUDAX_CHECK(cudaStreamSynchronize(stream_.get()));
-        vec<f64> host(components.size() * k_count * inputs_.n_harmonics);
-        CUDAX_CHECK(cudaMemcpy(host.data(), bra_workspace_[0].data(), host.size() * sizeof(f64), cudaMemcpyDeviceToHost));
-        return host;
-    }
-
-    vec<f64> CudaContraction::compute_task_matrix(usize task_index) {
-        const CenterTask& task = plan_->tasks.at(task_index);
-        StageTimer        timer;
-        synchronize_streams();
-        run_task(task, task_index, timer);
-        synchronize_streams();
-        vec<f64> host(task.bra_count * task.ket_count);
-        CUDAX_CHECK(cudaMemcpy(host.data(), matrix_[task_index % kWorkspaceSets].data(), host.size() * sizeof(f64),
-                               cudaMemcpyDeviceToHost));
-        return host;
-    }
-
     vec<f64> CudaContraction::transformed_task_matrix(usize task_index) {
         const CenterTask& task = plan_->tasks.at(task_index);
         StageTimer        timer;
@@ -1018,7 +1025,7 @@ namespace fourier_sto {
         run_task(task, task_index, timer);
         synchronize_streams();
         vec<f64> host(task.bra_global_count * task.ket_global_count);
-        CUDAX_CHECK(cudaMemcpy(host.data(), global_matrix_[task_index % kWorkspaceSets].data(),
+        CUDAX_CHECK(cudaMemcpy(host.data(), global_matrix_[task_index % n_sets_].data(),
                                host.size() * sizeof(f64), cudaMemcpyDeviceToHost));
         return host;
     }

@@ -30,6 +30,7 @@ namespace ft_eri {
             out.radial_order     = static_cast<usize>(options.radial_order_value());
             out.tail_exponent    = options.tail_exponent_value();
             out.becke_iterations = static_cast<usize>(options.becke_iterations_value());
+            out.omega            = options.omega_value();
             return out;
         }
 
@@ -112,8 +113,12 @@ namespace ft_eri {
         const auto     layout_start = Clock::now();
 
         out.grid      = fourier_sto::FilonGrid::make(plan.options.k_max_value(), plan.options.k_scale_value(),
-                                                     static_cast<usize>(plan.options.k_nodes_value()));
+                                                     static_cast<usize>(plan.options.k_nodes_value()),
+                                                     plan.options.omega_value());
         if (options.tail != nullptr) {
+            if (plan.options.long_range()) {
+                throw std::invalid_argument("the long-range operator takes no momentum tail");
+            }
             if (std::abs(options.tail->map.k_match - out.grid.k_max) > 1e-12 * out.grid.k_max) {
                 throw std::invalid_argument("the tail rule's matching point must equal the plan's k_max");
             }

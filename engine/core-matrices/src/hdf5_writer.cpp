@@ -78,6 +78,8 @@ void write_hdf5(const std::string& path, const CoreMatrices& matrices, const Pla
     write_matrix(file, "dipole_y", matrices.dipole_y, matrices.n);
     write_matrix(file, "dipole_z", matrices.dipole_z, matrices.n);
 
+    if (!matrices.W.empty()) write_matrix(file, "W", matrices.W, matrices.n); // <grad mu|V_ne|grad nu>
+
     write_int_vector(file, "center_ids", data.center_ids);
     write_int_vector(file, "center_elements", data.center_elements);
     write_coordinates(file, "center_coordinates", data.center_coordinates, data.n_centers());

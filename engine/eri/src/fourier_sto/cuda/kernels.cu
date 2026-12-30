@@ -57,6 +57,18 @@ namespace fourier_sto::cuda {
         }
 
         /**
+         * Row of (degree, m) for node k_local of the stacked layout (kernels.cuh) when a node carries
+         * parts * n_h(degree) rows per degree: `width` rows of this degree per node and part, and
+         * `below` rows per node and part in the lower degrees.
+         */
+        __device__ inline usize stacked_row(usize k_local, usize k_count, usize node_block, usize n_h, usize parts,
+                                            usize part, usize below, usize width, usize m) {
+            const usize first = k_local / node_block * node_block;
+            const usize nodes = min(node_block, k_count - first);
+            return parts * (first * n_h + nodes * below) + (parts * (k_local - first) + part) * width + m;
+        }
+
+        /**
          * Sparse rotation of one (component, k) into re/im vectors over the
          * half spectrum m >= 0 (n_h = (lmax+1)(lmax+2)/2 entries, index
          * L(L+1)/2 + m; contraction_plan.hpp explains why m < 0 is never
@@ -66,7 +78,8 @@ namespace fourier_sto::cuda {
          * zeroing pass and in every channel pass, so the accumulation needs
          * no synchronization and no atomics: a thread only ever touches its
          * own outputs. The degree step is 1 (two-centre) or 2 (same-centre
-         * parity), so the membership test needs no division.
+         * parity), so the membership test needs no division. Only the first
+         * own_degrees of the component are formed; the others are zero.
          */
         __device__ inline void rotate_into(const RotateParams& p, usize component, usize k,
                                            const double2* composite, f64* out_re, f64* out_im) {
@@ -76,6 +89,7 @@ namespace fourier_sto::cuda {
             const usize signature = static_cast<usize>(p.tables.component_signature[component]);
             const i32   ch_begin  = p.tables.signature_offsets[signature];
             const i32   ch_end    = p.tables.signature_offsets[signature + 1];
+            const unsigned kept   = p.tables.own_degrees[component * p.n_k + k];
             for (unsigned h = threadIdx.x; h < p.n_h; h += blockDim.x) {
                 out_re[h] = 0.0;
                 out_im[h] = 0.0;
@@ -87,7 +101,8 @@ namespace fourier_sto::cuda {
                 const i32      v_off   = p.tables.channel_value_offset[channel];
                 const usize    column  = static_cast<usize>(p.tables.channel_order[channel] + static_cast<i32>(p.m_max));
                 const unsigned h_begin = static_cast<unsigned>(l_begin) * static_cast<unsigned>(l_begin + 1) / 2;
-                const unsigned h_end   = static_cast<unsigned>(l_end + 1) * static_cast<unsigned>(l_end + 2) / 2;
+                const unsigned degrees = min(static_cast<unsigned>(l_end + 1), kept);
+                const unsigned h_end   = degrees * (degrees + 1) / 2;
                 // First output >= h_begin owned by this thread (h == threadIdx.x mod blockDim.x).
                 const unsigned first   = h_begin + (threadIdx.x + blockDim.x - h_begin % blockDim.x) % blockDim.x;
                 for (unsigned h = first; h < h_end; h += blockDim.x) {
@@ -121,7 +136,7 @@ namespace fourier_sto::cuda {
             f64*     u_im         = u_re + p.n_h;
 
             const usize local     = blockIdx.y;
-            const usize component = p.component_begin + local;
+            const usize component = static_cast<usize>(p.tables.component_order[p.component_begin + local]);
             const i32   frame     = p.tables.component_frame[component];
             const i32   slot      = p.frame_slots[frame + 1];
             const double2* source = p.composites + static_cast<usize>(slot) * p.composite_values;
@@ -139,11 +154,15 @@ namespace fourier_sto::cuda {
             const usize tile_end   = min(tile_begin + static_cast<usize>(p.k_tile), p.k_count);
             for (usize k_local = tile_begin; k_local < tile_end; ++k_local) {
                 rotate_into(p, component, p.k_begin + k_local, composite, u_re, u_im);
-                f64* out_re = p.out + local * (2 * p.k_count * p.n_h) + k_local * p.n_h;
-                f64* out_im = out_re + p.k_count * p.n_h;
+                const usize column = local * (2 * p.k_count * p.n_h);
                 for (unsigned h = threadIdx.x; h < p.n_h; h += blockDim.x) {
-                    out_re[h] = u_re[h];
-                    out_im[h] = u_im[h];
+                    const usize degree = static_cast<usize>(p.harmonic_degree[h]);
+                    const usize below  = degree * (degree + 1) / 2;
+                    const usize re     = column + stacked_row(k_local, p.k_count, p.node_block, p.n_h, 2, 0, below,
+                                                              degree + 1, h - below);
+                    const usize im     = re + degree + 1;
+                    p.out[re]          = u_re[h];
+                    p.out[im]          = u_im[h];
                 }
                 __syncthreads();
             }
@@ -153,7 +172,8 @@ namespace fourier_sto::cuda {
          * One block per (component, k node): sparse rotation into shared
          * memory, then one thread per output harmonic sweeps the
          * row-contiguous effective-operator line of its |m| block, applying
-         * i^(l+l') as sign/swap arithmetic (details below).
+         * i^(l+l') as sign/swap arithmetic (details below). Degrees that no
+         * bra component needs from this one are written as zeros.
          */
         __global__ void couple_kernel(CoupleParams p) {
             extern __shared__ f64 shared[];
@@ -163,7 +183,7 @@ namespace fourier_sto::cuda {
 
             const usize k_local   = blockIdx.x;
             const usize local     = blockIdx.y;
-            const usize component = p.base.component_begin + local;
+            const usize component = static_cast<usize>(p.base.tables.component_order[p.base.component_begin + local]);
             const i32   frame     = p.base.tables.component_frame[component];
             const i32   slot      = p.base.frame_slots[frame + 1];
             const double2* source = p.base.composites + static_cast<usize>(slot) * p.base.composite_values;
@@ -176,11 +196,15 @@ namespace fourier_sto::cuda {
                 composite = staging;
             }
             __syncthreads();
-            rotate_into(p.base, component, p.base.k_begin + k_local, composite, u_re, u_im);
+            const usize kept_at = component * p.base.n_k + p.base.k_begin + k_local;
+            const i32   sources = p.base.tables.own_degrees[kept_at];
+            const i32   outputs = sources > 0 ? p.base.tables.partner_degrees[kept_at] : 0;
+            if (outputs > 0) {
+                rotate_into(p.base, component, p.base.k_begin + k_local, composite, u_re, u_im);
+            }
 
             const f64* tcal_row = p.tcal + (p.base.k_begin + k_local) * p.per_k;
-            f64* out_re = p.base.out + local * (2 * p.base.k_count * p.base.n_h) + k_local * p.base.n_h;
-            f64* out_im = out_re + p.base.k_count * p.base.n_h;
+            const usize column = local * (2 * p.base.k_count * p.base.n_h);
 
             /*
              * One thread per output harmonic h = (degree, m >= 0) of the half
@@ -200,7 +224,7 @@ namespace fourier_sto::cuda {
                 const f64* line = tcal_row + static_cast<usize>(p.tcal_mu_offsets[mu])
                                   + (static_cast<usize>(degree) - mu) * dimension;
                 f64 acc_re = 0.0, acc_im = 0.0;
-                for (usize source = mu; source <= p.base.lmax; ++source) {
+                for (usize source = mu; degree < outputs && source < static_cast<usize>(sources); ++source) {
                     const f64      t     = line[source - mu];
                     const unsigned phase = (static_cast<usize>(degree) + source) & 3U;
                     const usize    h_in  = source * (source + 1) / 2 + mu;
@@ -214,8 +238,11 @@ namespace fourier_sto::cuda {
                     }
                 }
                 const f64 factor = mu == 0 ? 1.0 : 2.0;
-                out_re[h] = factor * acc_re;
-                out_im[h] = factor * acc_im;
+                const usize re = column + stacked_row(k_local, p.base.k_count, p.base.node_block, p.base.n_h, 2, 0,
+                                                      base, static_cast<usize>(degree) + 1, mu);
+                const usize im = re + static_cast<usize>(degree) + 1;
+                p.base.out[re] = factor * acc_re;
+                p.base.out[im] = factor * acc_im;
             }
         }
 
@@ -223,11 +250,17 @@ namespace fourier_sto::cuda {
         __global__ void reconstruct_kernel(ReconstructParams p) {
             const usize k_local   = blockIdx.x;
             const usize local     = blockIdx.y;
-            const usize component = p.component_begin + local;
+            const usize component = static_cast<usize>(p.tables.component_order[p.component_begin + local]);
             const usize k         = p.k_begin + k_local;
-            f64* out = p.out + (local * p.k_count + k_local) * p.n_h;
-            for (unsigned h = threadIdx.x; h < p.n_h; h += blockDim.x) {
-                out[h] = 0.0;
+            const usize column_begin = local * p.k_count * p.n_h;
+            const auto  row_of       = [&](usize degree, usize m_index) {
+                return column_begin + stacked_row(k_local, p.k_count, p.node_block, p.n_h, 1, 0, degree * degree,
+                                                  2 * degree + 1, m_index);
+            };
+            for (usize degree = 0; degree * degree < p.n_h; ++degree) {
+                for (unsigned m_index = threadIdx.x; m_index < static_cast<unsigned>(2 * degree + 1); m_index += blockDim.x) {
+                    p.out[row_of(degree, m_index)] = 0.0;
+                }
             }
             __syncthreads();
             const f64   scale     = p.weights == nullptr ? 1.0 : p.weights[k];
@@ -246,21 +279,70 @@ namespace fourier_sto::cuda {
                 for (usize j = 0; j < n_degrees; ++j) {
                     const i32   degree = l_begin + static_cast<i32>(j) * step;
                     const f64   value  = scale * row[v_off + j];
-                    const usize base   = static_cast<usize>(degree) * static_cast<usize>(degree);
                     if (frame < 0) {
                         if (threadIdx.x == 0) {
-                            out[base + static_cast<usize>(order + degree)] += value;
+                            p.out[row_of(static_cast<usize>(degree), static_cast<usize>(order + degree))] += value;
                         }
                     } else {
                         const f64* columns = p.frame_columns + static_cast<usize>(frame) * p.n_frame_values
                                              + static_cast<usize>(p.frame_offsets[degree]);
                         const usize column = static_cast<usize>(order + static_cast<i32>(p.m_max));
                         for (unsigned m_index = threadIdx.x; m_index < static_cast<unsigned>(2 * degree + 1); m_index += blockDim.x) {
-                            out[base + m_index] += columns[m_index * width + column] * value;
+                            p.out[row_of(static_cast<usize>(degree), m_index)] += columns[m_index * width + column] * value;
                         }
                     }
                 }
                 __syncthreads();
+            }
+        }
+
+        __global__ void degree_norms_kernel(DegreeNormParams p) {
+            const usize total = p.n_components * p.n_k;
+            for (usize index = blockIdx.x * u64{blockDim.x} + threadIdx.x; index < total;
+                 index += u64{gridDim.x} * blockDim.x) {
+                const usize component = index / p.n_k;
+                const usize k         = index % p.n_k;
+                f64         tail[kMaxTruncationDegrees];
+                for (usize l = 0; l < p.n_degrees; ++l) {
+                    tail[l] = 0.0;
+                }
+                const usize n_values  = static_cast<usize>(p.tables.component_n_values[component]);
+                const f64*  row       = p.tables.radial + p.tables.component_value_offsets[component] + k * n_values;
+                const usize signature = static_cast<usize>(p.tables.component_signature[component]);
+                for (i32 channel = p.tables.signature_offsets[signature]; channel < p.tables.signature_offsets[signature + 1]; ++channel) {
+                    const f64* value = row + p.tables.channel_value_offset[channel];
+                    for (i32 l = p.tables.channel_l_begin[channel]; l <= p.tables.channel_l_end[channel];
+                         l += p.tables.channel_l_step[channel], ++value) {
+                        tail[l] += *value * *value;
+                    }
+                }
+                f64 sum = 0.0;
+                for (usize l = p.n_degrees; l-- > 0;) {
+                    sum += tail[l];
+                    tail[l] = sqrt(sum);
+                }
+                if (p.class_tails != nullptr) {
+                    f64* out = p.class_tails + (static_cast<usize>(p.component_class[component]) * p.n_k + k) * p.n_degrees;
+                    for (usize l = 0; l < p.n_degrees && tail[l] > 0.0; ++l) {
+                        // Non-negative doubles order like their bit patterns.
+                        unsigned long long bits;
+                        memcpy(&bits, &tail[l], sizeof(bits));
+                        atomicMax(reinterpret_cast<unsigned long long*>(out + l), bits);
+                    }
+                }
+                if (p.own_degrees != nullptr) {
+                    const f64* largest = p.largest + k * p.n_degrees;
+                    usize      own = 0, partner = 0;
+                    while (own < p.n_degrees && tail[own] > 0.0 && tail[own] * largest[0] > 1.0) {
+                        ++own;
+                    }
+                    while (partner < p.n_degrees && tail[0] > 0.0 && tail[0] * largest[partner] > 1.0) {
+                        ++partner;
+                    }
+                    p.own_degrees[index]     = static_cast<unsigned char>(own);
+                    p.partner_degrees[index] = static_cast<unsigned char>(partner);
+                    atomicAdd(p.keys + component, static_cast<i32>(own * (own + 1)));
+                }
             }
         }
 
@@ -300,8 +382,7 @@ namespace fourier_sto::cuda {
                 for (i32 e = p.row_offsets[g]; e < p.row_offsets[g + 1]; ++e) {
                     const usize c = static_cast<usize>(p.columns[e]);
                     // left: in[c, b] (c canonical bra row); right: in[b, c] (b bra global row, c canonical ket col)
-                    const f64 value = p.left ? p.in[c + b * p.in_ld] : p.in[b + c * p.in_ld];
-                    sum += p.values[e] * value;
+                    sum += p.values[e] * p.in[p.left ? c + b * p.in_ld : b + c * p.in_ld];
                 }
                 if (p.left) {
                     p.out[g + b * p.out_ld] = sum;
@@ -437,6 +518,18 @@ namespace fourier_sto::cuda {
         }
         const dim3 grid(static_cast<unsigned>(params.k_count), static_cast<unsigned>(params.component_count));
         reconstruct_kernel<<<grid, block_threads, 0, stream>>>(params);
+        CUDAX_CHECK(cudaGetLastError());
+    }
+
+    void launch_degree_norms(const DegreeNormParams& params, cudaStream_t stream) {
+        if (params.n_degrees > kMaxTruncationDegrees) {
+            throw std::invalid_argument("too many angular degrees for the degree norms");
+        }
+        const usize total = params.n_components * params.n_k;
+        if (total == 0) {
+            return;
+        }
+        degree_norms_kernel<<<grid_1d(total, 256), 256, 0, stream>>>(params);
         CUDAX_CHECK(cudaGetLastError());
     }
 

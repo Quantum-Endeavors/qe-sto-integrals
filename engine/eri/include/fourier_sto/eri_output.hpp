@@ -18,7 +18,8 @@
  *   |                       two_centre ("prolate" | "none"), n_two_centre,
  *   |                       three_centre ("becke_potential" | "none"), n_three_centre
  *   ├── eri/values          float64 [M(M+1)/2] — chunked, Fletcher32,
- *   |                       no compression, NaN fill
+ *   |                       no compression, NaN fill; absent when the values
+ *   |                       went into a result file (slot_ordered_values.hpp)
  *   ├── lookup/pair_index_lut  int32 [N, N]  (mu, nu) -> canonical pair ID
  *   ├── lookup/pair_orbitals   int32 [M, 2]  pair ID -> (mu, nu), mu <= nu
  *   └── plan/               the original numerical definition
@@ -41,6 +42,7 @@
  * protocol as the caches. The reader rejects anything else.
  */
 
+#include "fourier_sto/slot_ordered_values.hpp"
 #include "types.hpp"
 
 #include <filesystem>
@@ -170,13 +172,17 @@ namespace fourier_sto {
      *
      * ThreeCentreMode::exact does the same for every (AA|BC) entry, on its own background
      * thread; the three patches are applied together.
+     *
+     * With `slot_ordered` the values go there instead of into this file, which then has no
+     * eri/values.
      */
     class PackedEriWriter {
       public:
         PackedEriWriter(const std::filesystem::path& path, const PairCache& cache, std::string_view backend,
                         OneCentreMode one_centre = OneCentreMode::off,
                         TwoCentreMode two_centre = TwoCentreMode::off,
-                        ThreeCentreMode three_centre = ThreeCentreMode::off);
+                        ThreeCentreMode three_centre = ThreeCentreMode::off,
+                        std::unique_ptr<SlotOrderedValues> slot_ordered = nullptr);
         ~PackedEriWriter();
         PackedEriWriter(const PackedEriWriter&)            = delete;
         PackedEriWriter& operator=(const PackedEriWriter&) = delete;

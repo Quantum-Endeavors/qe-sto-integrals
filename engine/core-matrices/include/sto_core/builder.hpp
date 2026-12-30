@@ -18,9 +18,9 @@ struct CoreMatrices {
     std::vector<double> dipole_x;  // (n, n)
     std::vector<double> dipole_y;  // (n, n)
     std::vector<double> dipole_z;  // (n, n)
+    // W = <grad mu| V_ne |grad nu>, for the scalar X2C Hamiltonian; empty unless options.x2c.
+    std::vector<double> W; // (n, n)
     double r_max = 0.0;
 };
-
-
 
 } // namespace sto_core

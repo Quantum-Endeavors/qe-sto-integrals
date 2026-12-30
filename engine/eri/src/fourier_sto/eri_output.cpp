@@ -82,6 +82,7 @@ namespace fourier_sto {
         usize                 n_packed = 0;
         H5::H5File            file;
         H5::DataSet           values;
+        std::unique_ptr<SlotOrderedValues> slot_ordered; // instead of `values` when set
         bool                  finished = false;
 
         OneCentreMode  one_centre = OneCentreMode::off;
@@ -144,7 +145,7 @@ namespace fourier_sto {
 
     PackedEriWriter::PackedEriWriter(const std::filesystem::path& path, const PairCache& cache,
                                      std::string_view backend, OneCentreMode one_centre, TwoCentreMode two_centre,
-                                     ThreeCentreMode three_centre)
+                                     ThreeCentreMode three_centre, std::unique_ptr<SlotOrderedValues> slot_ordered)
         : state_(std::make_unique<State>()) {
         require_hdf5_suffix(path);
         const usize n_basis  = cache.n_basis();
@@ -152,6 +153,7 @@ namespace fourier_sto {
         const usize n_packed = n_pairs * (n_pairs + 1) / 2;
         state_->path       = path;
         state_->n_packed   = n_packed;
+        state_->slot_ordered = std::move(slot_ordered);
         state_->one_centre = one_centre;
         if (one_centre == OneCentreMode::exact) {
             const BasisSet& basis = cache.basis;
@@ -232,6 +234,12 @@ namespace fourier_sto {
                                    H5::PredType::NATIVE_INT64, static_cast<i64>(n_pairs));
             write_scalar_attr<i64>(file, "n_unique_eris", H5::PredType::STD_I64LE,
                                    H5::PredType::NATIVE_INT64, static_cast<i64>(n_packed));
+            // Only a long-range file carries these: without them the operator is 1/r.
+            if (cache.metadata.numerical.omega > 0.0) {
+                write_string_attr(file, "operator", "erf(omega*r12)/r12");
+                write_scalar_attr<f64>(file, "omega", H5::PredType::IEEE_F64LE, H5::PredType::NATIVE_DOUBLE,
+                                       cache.metadata.numerical.omega);
+            }
             write_string_attr(file, "one_centre",
                               one_centre == OneCentreMode::exact ? "closed_form" : "none");
             write_scalar_attr<i64>(file, "n_one_centre", H5::PredType::STD_I64LE, H5::PredType::NATIVE_INT64,
@@ -247,7 +255,7 @@ namespace fourier_sto {
 
 
             // ---- eri/values: chunked + Fletcher32, uncompressed, NaN fill (written by write()) --
-            {
+            if (state_->slot_ordered == nullptr) {
                 file.createGroup("eri");
                 const hsize_t       dims[1] = {n_packed};
                 const H5::DataSpace space{1, dims};
@@ -324,6 +332,9 @@ namespace fourier_sto {
                 write_int("radial_order", numerical.radial_order);
                 write_float("tail_exponent", numerical.tail_exponent);
                 write_int("becke_iterations", numerical.becke_iterations);
+                if (numerical.omega > 0.0) {
+                    write_float("omega", numerical.omega);
+                }
 
                 const TailOptions& tail = cache.metadata.tail;
                 if (tail.n_nodes > 0) {
@@ -379,6 +390,41 @@ namespace fourier_sto {
         const usize     end   = offset + values.size();
         auto            next  = std::ranges::lower_bound(slots, static_cast<u64>(offset));
         const auto      last  = std::ranges::lower_bound(slots, static_cast<u64>(end));
+        // Apply time is shared by the patches; it is reported once, on the one-centre line when that
+        // patch is on, else on the two-centre line.
+        const auto add_apply_time = [&](std::chrono::steady_clock::time_point since) {
+            (state_->one_centre == OneCentreMode::exact ? state_->stats.apply_ms : state_->two_stats.apply_ms) +=
+                std::chrono::duration<f64, std::milli>(std::chrono::steady_clock::now() - since).count();
+        };
+        const auto exact_entry = [&](usize index, f64 contracted) {
+            const f64 exact      = state_->patch.values[index];
+            const f64 correction = std::abs(exact - contracted);
+            const auto record    = [correction](auto& stats) {
+                stats.max_abs_correction = std::max(stats.max_abs_correction, correction);
+                ++stats.applied;
+            };
+            if (state_->two[index] == 2) {
+                record(state_->three_stats);
+            } else if (state_->two[index] == 1) {
+                record(state_->two_stats);
+            } else {
+                record(state_->stats);
+            }
+            return exact;
+        };
+        if (state_->slot_ordered != nullptr) {
+            state_->slot_ordered->write(offset, values);
+            const auto  patch_start = std::chrono::steady_clock::now();
+            const usize first       = static_cast<usize>(next - slots.begin());
+            const usize count       = static_cast<usize>(last - next);
+            for (usize index = first; index < first + count; ++index) {
+                (void)exact_entry(index, values[slots[index] - offset]);
+            }
+            state_->slot_ordered->overwrite(span<const u64>{slots}.subspan(first, count),
+                                            span<const f64>{state_->patch.values}.subspan(first, count));
+            add_apply_time(patch_start);
+            return;
+        }
         if (next == last) {
             write_range(offset, values);
             return;
@@ -397,29 +443,10 @@ namespace fourier_sto {
             scratch.assign(values.begin() + static_cast<std::ptrdiff_t>(chunk_begin - offset),
                            values.begin() + static_cast<std::ptrdiff_t>(chunk_end - offset));
             for (; next != last && *next < chunk_end; ++next) {
-                const usize index = static_cast<usize>(next - slots.begin());
-                const f64   exact = state_->patch.values[index];
-                f64&        entry = scratch[*next - chunk_begin];
-                if (state_->two[index] == 2) {
-                    state_->three_stats.max_abs_correction =
-                        std::max(state_->three_stats.max_abs_correction, std::abs(exact - entry));
-                    ++state_->three_stats.applied;
-                } else if (state_->two[index] == 1) {
-                    state_->two_stats.max_abs_correction =
-                        std::max(state_->two_stats.max_abs_correction, std::abs(exact - entry));
-                    ++state_->two_stats.applied;
-                } else {
-                    state_->stats.max_abs_correction =
-                        std::max(state_->stats.max_abs_correction, std::abs(exact - entry));
-                    ++state_->stats.applied;
-                }
-                entry = exact;
+                f64& entry = scratch[*next - chunk_begin];
+                entry      = exact_entry(static_cast<usize>(next - slots.begin()), entry);
             }
-            // Apply time is shared by the two patches; it is reported once, on the one-centre line
-            // when that patch is on, else on the two-centre line.
-            const f64 spent =
-                std::chrono::duration<f64, std::milli>(std::chrono::steady_clock::now() - patch_start).count();
-            (state_->one_centre == OneCentreMode::exact ? state_->stats.apply_ms : state_->two_stats.apply_ms) += spent;
+            add_apply_time(patch_start);
             write_range(chunk_begin, scratch);
             cursor = chunk_end;
         }
@@ -598,6 +625,9 @@ namespace fourier_sto {
             throw fail("one-centre overwrite applied " + std::to_string(state_->stats.applied) + " of "
                        + std::to_string(state_->stats.count)
                        + " entries (an ERI entry was written twice or never)");
+        }
+        if (state_->slot_ordered != nullptr) {
+            state_->slot_ordered->finish();
         }
         try {
             H5::H5File& file = state_->file;

@@ -79,11 +79,42 @@ an exact angular quadrature.
 - **Panels:** 12 points each.
 - **φ:** analytic.
 
+### Tight cores
+
+A core exponent ζ puts structure of size 1/(ζR) at the nucleus, at ξ = 1, η = ±1. Above ζR = 200 the rules above
+fail, for three separate reasons:
+
+- 96 points in η are too coarse there;
+- the exp-sinh nodes are spaced by ever larger ratios towards ξ = 1, so they get sparser where the core is;
+- the Neumann sum needs L ~ √(ζR), beyond the table of Q.
+
+So an atom pair with a function above ζR = 200 takes a second path; other pairs keep the first one.
+
+- **Grid.** The potential route gets its own rule: 20-point Gauss–Legendre panels in ξ and in η, each reaching 3
+  times farther from the nucleus than the one before. It needs no table of Q.
+- **(AB| densities with a tight function** leave the Neumann route. The other function is smooth near the tight
+  one's nucleus, so its Taylor series there turns the density into a short sum of one-centre terms
+  r^p e^(−ζr) Y_LM, whose potentials are closed form. They are integrated on the same grid against every (AB|
+  density. The series is analytic for r < R; its coefficients come from Cauchy's formula on the circle |r| = R/4,
+  which avoids cancellation. Term k is of size k!/(ζR)^k; at most 25 are kept.
+
+Largest error against gto-eri, 12 to 32 random integrals per system with n ≤ 7 and l ≤ 3, before and after:
+
+| system | before | after |
+|---|---|---|
+| ζ 50000 beside light functions, R = 2.9 | 2.9e-3 | 1.6e-15 |
+| ζ 12000 beside light functions, R = 2.9 | 2.8e-3 | 8.0e-16 |
+| ζ 3000 and 900, R = 5.3 | 2.4e-8 | 3.8e-17 |
+| ζ 43 and 900, R = 4.6 | 1.0e-6 | 2.6e-17 |
+| ζ 50, R = 20 | 1.6e-12 | 1.6e-16 |
+
+The last row is inside the limits of the earlier versions.
+
 ## Code
 
 | File | What |
 |---|---|
-| `engine/eri/include/fourier_sto/two_centre_eri.hpp`, `src/fourier_sto/two_centre_eri.cpp` | `build_two_centre_patch(...)` → every two-centre slot (canonical p ≤ q) and its value, threaded over atom pairs (largest first). |
+| `engine/eri/include/fourier_sto/two_centre_eri.hpp`, `src/fourier_sto/two_centre_eri.cpp` | `build_two_centre_patch(...)` → every two-centre slot (canonical p ≤ q) and its value. An atom pair that is a large part of the work uses every thread; the others are spread over the threads. |
 | `engine/eri/src/fourier_sto/two_centre_tables.inc` | Generated: the ξ nodes, their weights, and Q_L^M on them. |
 | `engine/eri/src/fourier_sto/eri_output.cpp` | `PackedEriWriter(..., TwoCentreMode::exact)`: the constructor starts the patch on a background thread, the first `write()` waits for it, and it is merged with the one-centre patch (each chunk copied once). `finish()` checks every slot was written once and records `two_centre` / `n_two_centre`. |
 | `engine/eri/tools/make_two_centre_refs.py`, `engine/eri/tests/two_centre_refs.inc` | `gto-eri` reference values for the test. |
@@ -103,12 +134,15 @@ TWO_CENTRE mode=exact count=93825 atom_pairs=1 skipped_pairs=0 evaluate_ms=253.1
 
 - **l ≤ 3.** An atom pair with a g function is skipped: its entries keep the contraction's
   values, counted in `skipped_pairs`.
-- **Memory:** each thread holds the pair's local ERI matrix (n_lp² doubles, n_lp = n(n+1)/2
-  local pairs). That is 1.7 MB for a C–O DZP pair, and ~170 MB for an iodine–iodine triple-zeta
-  pair (outside this engine's supported elements).
+- **Memory:** each atom pair in work holds its local ERI matrix (n_lp² doubles, n_lp = n(n+1)/2
+  local pairs): 1.7 MB for a C–O DZP pair, 0.5 GB for a Te–Te pair with 126 functions and 7.6 GB with 248, plus
+  16 bytes per entry of the result.
 - **Cost:** lactose/DZP is 119 CPU-s (17 s on 8 laptop threads), hidden behind the GPU
-  contraction. The profile is about 40% BLAS GEMM and 30% the pair-frame loops.
-  A GPU port is the next step only if the overlap stops covering it.
+  contraction.
+- **Heavy atoms** cost far more, about the fourth power of the functions on the pair. The potential route goes over
+  the grid in tiles of 20 × 20 points and leaves out, tile by tile, densities that add less than 1e-18 to every
+  integral; for a Te–Te pair that is three quarters of the GEMM work. Te2H2 with 136 functions takes 14 s on 4 cores
+  and 10 s on 16 threads beside a GPU run, with 272 functions 50 s there. Values do not depend on the threads.
 
 ## Validation
 
@@ -120,6 +154,9 @@ TWO_CENTRE mode=exact count=93825 atom_pairs=1 skipped_pairs=0 evaluate_ms=253.1
   | water-like s/p (O–H and H–H pairs) | 114 | 3.7e-14 |
   | CO-like with d functions and tight cores, tilted axis | 150 | 4.7e-14 |
   | heavy diatomic: ζ up to 48.6, n = 5, f, tilted axis | 102 | 9.8e-16 |
+  | ζ 50 at 20 bohr from its partner | 27 | 1.6e-16 |
+  | ζ up to 50000, n ≤ 7 | 32 | 1.6e-15 |
+  | tight cores on both atoms | 4 | 3.8e-17 |
 
   It also checks that the patch holds exactly the canonical two-centre slots, ascending and
   unique, and that a g function skips the pair.

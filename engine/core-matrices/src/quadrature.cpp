@@ -2,102 +2,51 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 
 #include "sto_core/gauss_legendre.hpp"
 
 namespace sto_core {
 
-void radial_grid(
-    double r_max, int n_panels, int order, double alpha_max, std::vector<double>& nodes, std::vector<double>& weights
-) {
-    auto [base_nodes, base_weights] = gauss_legendre(order);
+namespace {
 
-    nodes.clear();
-    weights.clear();
+constexpr double kCorePanel = 3.0;      // first panel, in units of 1 / (the atom's largest exponent)
+constexpr double kNeighbourPanel = 0.25; // widest panel inside the molecule / nearest-neighbour distance
+constexpr double kMargin = 4.0;         // bohr beyond the farthest atom that count as inside
+constexpr double kTailGrowth = 1.5;
+constexpr double kTailPanel = 4.0;      // bohr, widest panel in the tail
 
-    const double panel_width = r_max / n_panels;
-    // Edges of the equal panels, the first one halved towards the nucleus until its innermost
-    // piece spans at most kCoreWidths decay lengths of the tightest function.
-    constexpr double kCoreWidths = 3.0;
-    std::vector<double> edges;
-    for (double edge = panel_width; edge * alpha_max > kCoreWidths;) {
-        edge *= 0.5;
-        edges.push_back(edge);
+} // namespace
+
+RadialGrid atom_radial_grid(const PlanData& data, int home, const CoreMatrixOptions& options) {
+    const double* xyz = data.center_coordinates.data();
+    double nearest = HUGE_VAL, farthest = 0.0;
+    for (int c = 0; c < data.n_centers(); ++c) {
+        if (c == home) continue;
+        const double d = std::hypot(xyz[3 * c] - xyz[3 * home], xyz[3 * c + 1] - xyz[3 * home + 1], xyz[3 * c + 2] - xyz[3 * home + 2]);
+        nearest = std::min(nearest, d);
+        farthest = std::max(farthest, d);
     }
-    edges.push_back(0.0);
-    std::reverse(edges.begin(), edges.end());
-    for (int panel = 1; panel <= n_panels; ++panel) edges.push_back(panel * panel_width);
+    double tightest = 0.0;
+    for (int i = 0; i < data.n_orbitals(); ++i) {
+        if (data.orbital_center_rows[i] == home) tightest = std::max(tightest, data.orbital_alphas[i]);
+    }
+    const double most_diffuse = *std::min_element(data.orbital_alphas.begin(), data.orbital_alphas.end());
+    const double end = farthest + options.tail_exponent / most_diffuse;
+    const double inside = std::min(options.panel_width, kNeighbourPanel * nearest);
 
-    nodes.reserve((edges.size() - 1) * order);
-    weights.reserve((edges.size() - 1) * order);
-    for (size_t panel = 0; panel + 1 < edges.size(); ++panel) {
-        double left = edges[panel];
-        double right = edges[panel + 1];
-        double midpoint = 0.5 * (left + right);
-        double half_width = 0.5 * (right - left);
-        for (int k = 0; k < order; ++k) {
-            nodes.push_back(midpoint + half_width * base_nodes[k]);
-            weights.push_back(half_width * base_weights[k]);
+    const auto [x, w] = gauss_legendre(options.radial_order);
+    RadialGrid grid;
+    double left = 0.0;
+    double width = tightest > 0.0 ? std::min(inside, kCorePanel / tightest) : inside;
+    while (left < end) {
+        width = std::min(width, end - left);
+        for (std::size_t k = 0; k < x.size(); ++k) {
+            grid.nodes.push_back(left + 0.5 * width * (1.0 + x[k]));
+            grid.weights.push_back(0.5 * width * w[k]);
         }
+        left += width;
+        width = left < farthest + kMargin ? std::min(2.0 * width, inside) : std::min(kTailGrowth * width, kTailPanel);
     }
-}
-
-// Unit directions and solid-angle weights (sum to 4*pi): Gauss-Legendre in
-// u = cos(theta), uniform in phi. u-major ordering (matches quadrature.py).
-void angular_grid(int n_u, int n_phi, std::vector<double>& directions, std::vector<double>& weights) {
-    auto [u, w_u] = gauss_legendre(n_u);
-    double dphi = 2.0 * std::numbers::pi / n_phi;
-
-    directions.clear();
-    weights.clear();
-    directions.reserve(static_cast<size_t>(n_u) * n_phi * 3);
-    weights.reserve(static_cast<size_t>(n_u) * n_phi);
-
-    for (int i = 0; i < n_u; ++i) {
-        double ui = u[i];
-        double sin_theta = std::sqrt(std::max(0.0, 1.0 - ui * ui));
-        for (int j = 0; j < n_phi; ++j) {
-            double phi = dphi * j;
-            directions.push_back(sin_theta * std::cos(phi));
-            directions.push_back(sin_theta * std::sin(phi));
-            directions.push_back(ui);
-            weights.push_back(w_u[i] * dphi);
-        }
-    }
-}
-
-AtomicGrid build_atomic_grid(
-    double center_x, double center_y, double center_z,
-    double r_max, double alpha_max,
-    int radial_panels, int radial_order,
-    int angular_n_u, int angular_n_phi
-) {
-    std::vector<double> r_nodes, r_weights;
-    radial_grid(r_max, radial_panels, radial_order, alpha_max, r_nodes, r_weights);
-
-    std::vector<double> directions, omega_weights;
-    angular_grid(angular_n_u, angular_n_phi, directions, omega_weights);
-
-    int n_r = static_cast<int>(r_nodes.size());
-    int n_dir = static_cast<int>(omega_weights.size());
-
-    AtomicGrid grid;
-    grid.points.resize(static_cast<size_t>(n_r) * n_dir * 3);
-    grid.weights.resize(static_cast<size_t>(n_r) * n_dir);
-
-    for (int a = 0; a < n_r; ++a) {
-        double r = r_nodes[a];
-        double base_weight = r_weights[a] * r * r;
-        for (int g = 0; g < n_dir; ++g) {
-            size_t idx = static_cast<size_t>(a) * n_dir + g;
-            grid.points[3 * idx + 0] = center_x + r * directions[3 * g + 0];
-            grid.points[3 * idx + 1] = center_y + r * directions[3 * g + 1];
-            grid.points[3 * idx + 2] = center_z + r * directions[3 * g + 2];
-            grid.weights[idx] = base_weight * omega_weights[g];
-        }
-    }
-
     return grid;
 }
 

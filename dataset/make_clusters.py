@@ -289,6 +289,8 @@ def main() -> int:
         if isinstance(bdoc["shells"], dict):  # basis-sets/*.json: {"shells": {"H": [{n, l, zeta}], ...}}
             symbols = ["H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca"]
             for sym, shells in bdoc["shells"].items():
+                if sym not in symbols:  # the dataset is H-Ca; the set goes on to radon
+                    continue
                 z = symbols.index(sym) + 1
                 real[z] = [(int(sh["n"]), int(sh["l"]), float(sh["zeta"])) for sh in shells]
         else:  # the backend's flat list: {"shells": [{element, n, l, zeta}, ...]}

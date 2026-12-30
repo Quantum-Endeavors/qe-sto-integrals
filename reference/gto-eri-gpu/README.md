@@ -29,7 +29,7 @@ gto-eri-gpu request request.json        # a list of single integrals, JSON resul
 gto-eri-gpu clusters clusters.jsonl -o out_dir [--streams 4] [--shard i/n] [--min-centres 3]
 gto-eri-gpu bench [--l 3,3,3,3]
 # shared options: --rel-tol --abs-tol --confirm N (consecutive agreeing levels after the first, 2)
-#                 --screen-tol --start-level --max-level
+#                 --omega W (> 0: erf(W r12)/r12 instead of 1/r12) --screen-tol --start-level --max-level
 ```
 
 **`blocks`** — given a plan (`docs/plan-format.md`) and a list of shell quartets, output every

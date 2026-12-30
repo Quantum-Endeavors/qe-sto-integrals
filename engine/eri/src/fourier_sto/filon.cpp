@@ -95,7 +95,7 @@ namespace fourier_sto {
                     f64 k = 0.0, jac = 0.0;
                     jacobian_and_k(grid, q.phi[point], k, jac);
                     spherical_bessel(lambda_max, k * distance, bessel);
-                    const f64 scale = q.weight[point] * jac;
+                    const f64 scale = q.weight[point] * jac * grid.operator_factor(k);
                     f64* kernel_row = kernel.data() + local * n_orders;
                     for (usize lambda = 0; lambda < n_orders; ++lambda) {
                         kernel_row[lambda] = scale * bessel[lambda];
@@ -130,7 +130,7 @@ namespace fourier_sto {
                 f64 k = 0.0, jac = 0.0;
                 jacobian_and_k(grid, q.phi[point], k, jac);
                 spherical_bessel(lambda_max, k * distance, bessel);
-                const f64 scale = q.weight[point] * jac;
+                const f64 scale = q.weight[point] * jac * grid.operator_factor(k);
                 const f64 x     = std::cos(q.phi[point]);
                 f64       t_prev = 1.0;
                 f64       t_cur  = x;
@@ -175,14 +175,18 @@ namespace fourier_sto {
 
     } // namespace
 
-    FilonGrid FilonGrid::make(f64 k_max, f64 scale, usize n_nodes) {
+    FilonGrid FilonGrid::make(f64 k_max, f64 scale, usize n_nodes, f64 omega) {
         if (!(k_max > 0.0) || !(scale > 0.0) || n_nodes < 2) {
             throw std::invalid_argument("FilonGrid needs k_max > 0, scale > 0, n_nodes >= 2");
+        }
+        if (!(omega >= 0.0) || !std::isfinite(omega)) {
+            throw std::invalid_argument("FilonGrid needs omega >= 0 (0 = the full Coulomb operator)");
         }
         FilonGrid grid;
         grid.k_max   = k_max;
         grid.scale   = scale;
         grid.n_nodes = n_nodes;
+        grid.omega   = omega;
         grid.x.resize(n_nodes);
         grid.theta.resize(n_nodes);
         grid.k.resize(n_nodes);
@@ -197,6 +201,14 @@ namespace fourier_sto {
 
     f64 FilonGrid::theta_max() const noexcept {
         return std::atan(k_max / scale);
+    }
+
+    f64 FilonGrid::operator_factor(f64 k) const noexcept {
+        if (omega == 0.0) {
+            return 1.0;
+        }
+        const f64 q = k / (2.0 * omega);
+        return std::exp(-q * q);
     }
 
     f64 FilonGrid::phi(usize index) const noexcept {
@@ -286,7 +298,7 @@ namespace fourier_sto {
         for (usize point = 0; point < q.phi.size(); ++point) {
             f64 k = 0.0, jac = 0.0;
             jacobian_and_k(grid, q.phi[point], k, jac);
-            const f64 scale  = q.weight[point] * jac;
+            const f64 scale  = q.weight[point] * jac * grid.operator_factor(k);
             const f64 x      = std::cos(q.phi[point]);
             f64       t_prev = 1.0;
             f64       t_cur  = x;

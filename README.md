@@ -50,7 +50,8 @@ pass were added since.
 ## Supported envelope
 
 H–Ca (Z = 1–20), s–f functions (l ≤ 3), 0.45 ≤ ζ ≤ 50 bohr⁻¹, up to 1024 basis functions. Inputs
-outside it are rejected with a code, a message and the fix (`docs/input-format.md`).
+outside it are rejected with a code, a message and the fix (`docs/input-format.md`). With the scalar
+relativistic Hamiltonian (`run --x2c`) it goes up to radon (`docs/methods/scalar-x2c.md`).
 
 ## Repository
 
@@ -59,7 +60,8 @@ outside it are rejected with a code, a message and the fix (`docs/input-format.m
 | `engine/ft-eri` | `ft_eri`: the ERI program (pair representation generated on the GPU, contraction, tail, exact passes) |
 | `engine/eri` | the contraction library and the exact one-, two- and three-centre ERI code |
 | `engine/taylor-tail` | the Taylor-model momentum tail (CUDA library) |
-| `engine/core-matrices` | `sto-build-core-matrices`: S, T, V, H, dipoles |
+| `engine/core-matrices` | `sto-build-core-matrices`: S, T, V, H, dipoles, and W for scalar X2C |
+| `engine/dft-matrices` | `sto-dft-matrices`: Coulomb, exact-exchange and exchange-correlation matrices of a density, for Kohn-Sham DFT |
 | `reference/gto-eri-gpu` | an independent reference: STOs expanded in Gaussians, refined until converged |
 | `python` | the `qe-sto-integrals` driver: validation, options, result file |
 | `examples` | example inputs (water, CaCl2, caffeine, a carbon atom), also used by `selftest` |
@@ -72,6 +74,10 @@ outside it are rejected with a code, a message and the fix (`docs/input-format.m
 
 - `docs/building.md`: Docker image, building from source, hardware.
 - `docs/input-format.md`, `docs/result-format.md`, `docs/conventions.md`.
+- `docs/kohn-sham-matrices.md`: DFT (PBE, PBE0, B3LYP, r²SCAN, ωB97M-V) with another program, such as PySCF, running
+  the self-consistency cycle.
+- `docs/kohn-sham-forces.md`: forces for all these functionals, and geometry optimization with PySCF and geomeTRIC
+  (`examples/optimize_geometry.py`).
 - `skills/qe-sto-integrals/examples/to_pyscf.py`: run RHF in PySCF on the result.
 
 For agents: `/plugin marketplace add Quantum-Endeavors/qe-sto-integrals`, then
@@ -83,8 +89,11 @@ connection, with the token in `QE_STO_INTEGRALS_TOKEN`).
 Apache-2.0 (`LICENSE`). If you use it in published work, please cite it and the paper above
 (`CITATION.cff` lists both).
 
-This covers the basis set in `basis-sets/` too (QE-DZP-V2, H–Ca, built from scratch by Quantum
-Endeavors). It is there so the engine can be used without a basis set of your own; we do not claim
+`sto-dft-matrices` links to [Libxc](https://libxc.gitlab.io) (MPL-2.0), which is not part of this repository; the Docker
+image contains an unmodified build of it.
+
+This covers the basis set in `basis-sets/` too (QE-DZP-V2, H–Ca with temporary exponents for
+Sc–Rn, built from scratch by Quantum Endeavors). It is there so the engine can be used without a basis set of your own; we do not claim
 it is a particularly good one (how it was built: the ERI service's MCP server,
 `get_documentation('basis-set')`).
 

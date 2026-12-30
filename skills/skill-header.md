@@ -10,10 +10,12 @@ dipole integrals and every unique two-electron integral, written to one HDF5 fil
 
 ## When to use it, and what it cannot do
 
-Use it for STO basis sets on molecules of H–Ca. It refuses (with a code, a message and the fix)
-anything outside the supported envelope: Z = 1–20, l ≤ 3, l + 1 ≤ n ≤ min(5, l + 4),
-0.45 ≤ ζ ≤ 50 bohr⁻¹, N ≤ 1024. It computes integrals only, not SCF energies: run the SCF in the
-user's own code (example below).
+Use it for STO basis sets on molecules of H–Ca, or up to radon with the scalar relativistic Hamiltonian
+(`run --x2c`, `docs/methods/scalar-x2c.md` in the repository). Without `--x2c` it refuses (with a code, a
+message and the fix) anything outside this envelope: Z = 1–20, l ≤ 3, l + 1 ≤ n ≤ min(5, l + 4),
+0.45 ≤ ζ ≤ 50 bohr⁻¹, N ≤ 1024. `run` computes integrals, not SCF energies: run the SCF in the user's own code
+(example below). For DFT (PBE, PBE0, B3LYP, r²SCAN, ωB97M-V) it also computes the Kohn-Sham matrices and forces of
+a density your code sends: `docs/kohn-sham-matrices.md` and `docs/kohn-sham-forces.md` in the repository.
 
 ## Running it
 

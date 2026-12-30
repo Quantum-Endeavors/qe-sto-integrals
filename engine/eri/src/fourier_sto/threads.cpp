@@ -49,12 +49,21 @@ namespace fourier_sto {
     } // namespace
 
     usize effective_hardware_threads() {
-        const usize hardware = std::max<usize>(1, std::thread::hardware_concurrency());
+        const usize hardware = std::clamp<usize>(std::thread::hardware_concurrency(), 1, kMaxHostThreads);
         const auto  quota    = cgroup_cpu_quota();
         if (!quota) {
             return hardware;
         }
         return std::max<usize>(1, std::min(hardware, static_cast<usize>(std::floor(*quota))));
+    }
+
+    void limit_blas_threads(usize threads) {
+        if (openblas_get_num_threads == nullptr || openblas_set_num_threads == nullptr) {
+            return;
+        }
+        if (openblas_get_num_threads() > static_cast<int>(threads)) {
+            openblas_set_num_threads(static_cast<int>(threads));
+        }
     }
 
     usize available_host_memory_bytes() {

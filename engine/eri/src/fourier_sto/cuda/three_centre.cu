@@ -15,6 +15,9 @@
  *   and a second DGEMM over (node, lm) applies the radial factors. That takes (L+1)^2 angular
  *   rows in place of A's pairs (or B's orbitals): ~2.7x fewer flops on caffeine with a TZP set.
  *
+ * A triple whose operand rows leave no room for one node's points (two heavy atoms: thousands of
+ * B-C pairs) is evaluated for half of B's orbitals at a time.
+ *
  * Chunk sizes depend only on the triple's sizes and a fixed memory budget, so a triple's value
  * does not depend on the device's free memory.
  */
@@ -34,6 +37,7 @@
 #include <cstring>
 #include <memory>
 #include <string>
+#include <utility>
 
 namespace fourier_sto::cuda {
     namespace {
@@ -43,6 +47,12 @@ namespace fourier_sto::cuda {
         constexpr int   kThreads      = 256;
         constexpr usize kMaxChunk     = usize{1} << 20; // candidate points per chunk, at most
         constexpr usize kBudgetBytes  = usize{512} << 20; // per evaluator, fixed: the chunk size must not depend on free memory
+        // Tests only: ERI_THREE_CENTRE_BUDGET_MB replaces it, so a small molecule can take the split route.
+        usize budget_doubles() {
+            const char* mb    = std::getenv("ERI_THREE_CENTRE_BUDGET_MB");
+            const long  value = mb == nullptr ? 0 : std::atol(mb);
+            return (value > 0 ? static_cast<usize>(value) << 20 : kBudgetBytes) / sizeof(f64);
+        }
         constexpr usize kMinNodes     = 16; // a factorized cell needs room for this many nodes' T, else it runs plain
         constexpr int   kYlmA         = tc::kNormRow * tc::kNormRow;
         constexpr int   kYlm          = (tc::kMaxL + 1) * (tc::kMaxL + 1);
@@ -382,7 +392,7 @@ namespace fourier_sto::cuda {
 
         class CudaThreeCentre final : public ThreeCentreDevice {
           public:
-            CudaThreeCentre() : arena_(kBudgetBytes / sizeof(f64)), kept_count_(1) {
+            CudaThreeCentre() : budget_(budget_doubles()), arena_(budget_), kept_count_(1) {
                 const char* profile = std::getenv("ERI_THREE_CENTRE_PROFILE");
                 profile_            = profile != nullptr && *profile != '\0' && std::string{profile} != "0";
                 // Tuning only: the cells (a, b, c) that may run factorized, default all; "off" = none.
@@ -430,6 +440,10 @@ namespace fourier_sto::cuda {
             }
 
             usize evaluate(const tc::TripleSpec& s, f64* result) override {
+                if (!plan(s)) {
+                    return evaluate_split(s, result);
+                }
+                const usize na = s.n_a(), nb = s.orbitals_b.size(), nc = s.orbitals_c.size(), nbc = nb * nc;
                 if (s.directions.get() != directions_) {
                     upload(dirs_, s.directions->dirs, stream_);
                     CUDAX_CHECK(cudaMemcpyToSymbolAsync(c_norm, s.norm.data(), sizeof(f64) * s.norm.size(), 0,
@@ -447,64 +461,23 @@ namespace fourier_sto::cuda {
                 upload(orbitals_b_, s.orbitals_b, stream_);
                 upload(orbitals_c_, s.orbitals_c, stream_);
 
-                const usize na = s.n_a(), nb = s.orbitals_b.size(), nc = s.orbitals_c.size(), nbc = nb * nc;
-                const usize kMax = static_cast<usize>(kMaxFusedOrbitals);
-                // Plain cells: GEMM (V_q w) against (phi_u phi_v), or (V_q w phi_u) against phi_v,
-                // whichever writes fewer operand rows per point.
-                const usize rows_products = na + nbc + (nc <= kMax ? 0 : nb + nc);
-                const usize rows_times_b  = na * nb + nc;
-                times_b_                  = nb <= kMax && rows_times_b < rows_products;
-                fused_                    = nc <= kMax;
-                const usize rows_plain    = times_b_ ? rows_times_b : rows_products;
-                // Factorized cells, where the angular rows are fewer than what they replace.
-                const auto sq    = [](int l) { return static_cast<usize>((l + 1) * (l + 1)); };
-                CellPlan&  pa    = plan_[0];
-                CellPlan&  pb    = plan_[1];
-                CellPlan&  pc    = plan_[2];
-                pa               = CellPlan{factorize_[0] && sq(s.big_lmax) < na, sq(s.big_lmax), 0, 0};
-                pa.rows          = pa.nlm + nbc + (fused_ ? 0 : nb + nc);
-                pa.t_size        = pa.nlm * (nbc + na);
-                pb               = CellPlan{factorize_[1] && sq(s.lmax_b) < nb, sq(s.lmax_b), 0, 0};
-                pb.rows          = na + pb.nlm * nc;
-                pb.t_size        = pb.nlm * (na * nc + nb);
-                pc               = CellPlan{factorize_[2] && sq(s.lmax_c) < nc, sq(s.lmax_c), 0, 0};
-                pc.rows          = na + pc.nlm * nb;
-                pc.t_size        = pc.nlm * (na * nb + nc);
-                // A quarter of the budget holds the factorized cells' per-node T (at least kMinNodes nodes).
-                const usize t_budget = kBudgetBytes / sizeof(f64) / 4;
-                usize       per_point = 0, per_node = 0;
-                for (CellPlan& p : plan_) {
-                    p.factor = p.factor && p.t_size * kMinNodes <= t_budget;
-                    per_point = std::max(per_point, 4 + (p.factor ? p.rows : rows_plain));
-                    per_node  = std::max(per_node, p.factor ? p.t_size : 0);
-                }
-                const usize point_budget = kBudgetBytes / sizeof(f64) - (per_node > 0 ? t_budget : 0);
-                u32 max_dirs = 0;
-                for (const tc::Node& nd : s.nodes) {
-                    max_dirs = std::max(max_dirs, nd.n_dirs);
-                }
                 // Slots: a factorized cell's nodes are padded (weight 0) to a few sizes, one batched GEMM per size.
                 slots_.resize(s.nodes.size());
                 slot_first_.resize(s.nodes.size() + 1);
                 slot_first_[0] = 0;
                 for (usize k = 0; k < s.nodes.size(); ++k) {
                     const tc::Node& nd = s.nodes[k];
-                    slots_[k]          = plan_[nd.centre].factor ? padded_slots(nd.n_dirs, max_dirs) : nd.n_dirs;
+                    slots_[k]          = plan_[nd.centre].factor ? padded_slots(nd.n_dirs, max_dirs_) : nd.n_dirs;
                     slot_first_[k + 1] = slot_first_[k] + slots_[k];
                 }
                 upload(slot_first_dev_, slot_first_, stream_);
-                chunk_     = std::min<usize>(point_budget / per_point / 256 * 256, kMaxChunk);
-                max_nodes_ = per_node > 0 ? t_budget / per_node : s.nodes.size() + 1;
-                if (chunk_ < max_dirs) {
-                    throw std::runtime_error("three-centre CUDA evaluator: a triple too large for its memory budget");
-                }
                 f64* const base = arena_.data();
                 X_              = base;
                 Y_              = X_ + chunk_;
                 Z_              = Y_ + chunk_;
                 W_              = Z_ + chunk_;
                 rows_           = W_ + chunk_; // operand rows, laid out per cell
-                t_              = base + point_budget;
+                t_              = base + point_budget_;
                 a_view_ = PotentialView{Point3{s.xyz[0][0], s.xyz[0][1], s.xyz[0][2]}, s.big_lmax, static_cast<int>(na),
                                         term_first_.data(), terms_.data(), radial_first_.data(), radial_count_.data(), radials_.data()};
                 b_view_ = AtomView{Point3{s.xyz[1][0], s.xyz[1][1], s.xyz[1][2]}, s.lmax_b, static_cast<int>(nb), orbitals_b_.data(),
@@ -559,12 +532,82 @@ namespace fourier_sto::cuda {
             // The current triple's layout (evaluate sets it, process uses it).
             CellPlan      plan_[3];
             bool          times_b_ = false, fused_ = true;
-            usize         chunk_ = 0, max_nodes_ = 0;
+            usize         chunk_ = 0, max_nodes_ = 0, point_budget_ = 0;
+            u32           max_dirs_ = 0;
             vec<u32>      slots_;      // per node: its directions, padded in factorized cells
             vec<u64>      slot_first_; // prefix sums of slots_
             f64 *         X_ = nullptr, *Y_ = nullptr, *Z_ = nullptr, *W_ = nullptr, *rows_ = nullptr, *t_ = nullptr;
             PotentialView a_view_{};
             AtomView      b_view_{}, c_view_{};
+
+            /** Lay the triple out within the memory budget (the members process uses); false when one node's points do not fit. */
+            bool plan(const tc::TripleSpec& s) {
+                const usize na = s.n_a(), nb = s.orbitals_b.size(), nc = s.orbitals_c.size(), nbc = nb * nc;
+                const usize kMax = static_cast<usize>(kMaxFusedOrbitals);
+                // Plain cells: GEMM (V_q w) against (phi_u phi_v), or (V_q w phi_u) against phi_v,
+                // whichever writes fewer operand rows per point.
+                const usize rows_products = na + nbc + (nc <= kMax ? 0 : nb + nc);
+                const usize rows_times_b  = na * nb + nc;
+                times_b_                  = nb <= kMax && rows_times_b < rows_products;
+                fused_                    = nc <= kMax;
+                const usize rows_plain    = times_b_ ? rows_times_b : rows_products;
+                // Factorized cells, where the angular rows are fewer than what they replace.
+                const auto sq    = [](int l) { return static_cast<usize>((l + 1) * (l + 1)); };
+                CellPlan&  pa    = plan_[0];
+                CellPlan&  pb    = plan_[1];
+                CellPlan&  pc    = plan_[2];
+                pa               = CellPlan{factorize_[0] && sq(s.big_lmax) < na, sq(s.big_lmax), 0, 0};
+                pa.rows          = pa.nlm + nbc + (fused_ ? 0 : nb + nc);
+                pa.t_size        = pa.nlm * (nbc + na);
+                pb               = CellPlan{factorize_[1] && sq(s.lmax_b) < nb, sq(s.lmax_b), 0, 0};
+                pb.rows          = na + pb.nlm * nc;
+                pb.t_size        = pb.nlm * (na * nc + nb);
+                pc               = CellPlan{factorize_[2] && sq(s.lmax_c) < nc, sq(s.lmax_c), 0, 0};
+                pc.rows          = na + pc.nlm * nb;
+                pc.t_size        = pc.nlm * (na * nb + nc);
+                // A quarter of the budget holds the factorized cells' per-node T (at least kMinNodes nodes).
+                const usize t_budget = budget_ / 4;
+                usize       per_point = 0, per_node = 0;
+                for (CellPlan& p : plan_) {
+                    p.factor = p.factor && p.t_size * kMinNodes <= t_budget;
+                    per_point = std::max(per_point, 4 + (p.factor ? p.rows : rows_plain));
+                    per_node  = std::max(per_node, p.factor ? p.t_size : 0);
+                }
+                point_budget_ = budget_ - (per_node > 0 ? t_budget : 0);
+                max_dirs_     = 0;
+                for (const tc::Node& nd : s.nodes) {
+                    max_dirs_ = std::max(max_dirs_, nd.n_dirs);
+                }
+                chunk_     = std::min<usize>(point_budget_ / per_point / 256 * 256, kMaxChunk);
+                max_nodes_ = per_node > 0 ? t_budget / per_node : s.nodes.size() + 1;
+                return chunk_ >= max_dirs_;
+            }
+
+            /**
+             * A triple with too many B-C pairs for the budget (two heavy atoms): the same grid with
+             * each half of B's orbitals in turn. The split depends on the triple's sizes only.
+             */
+            usize evaluate_split(const tc::TripleSpec& s, f64* result) {
+                const usize na = s.n_a(), nb = s.orbitals_b.size(), nc = s.orbitals_c.size();
+                if (nb < 2) {
+                    throw std::runtime_error("three-centre CUDA evaluator: a triple too large for its memory budget");
+                }
+                usize       kept = 0;
+                vec<f64>    part;
+                const usize half = nb / 2;
+                for (const auto& [first, last] : {std::pair<usize, usize>{0, half}, std::pair<usize, usize>{half, nb}}) {
+                    tc::TripleSpec sub = s;
+                    sub.orbitals_b.assign(s.orbitals_b.begin() + static_cast<std::ptrdiff_t>(first),
+                                          s.orbitals_b.begin() + static_cast<std::ptrdiff_t>(last));
+                    const usize row = (last - first) * nc;
+                    part.resize(na * row);
+                    kept = evaluate(sub, part.data()); // the points kept depend on the grid and the shells only
+                    for (usize q = 0; q < na; ++q) {
+                        std::copy_n(part.data() + q * row, row, result + (q * nb + first) * nc);
+                    }
+                }
+                return kept;
+            }
 
             /** Nodes [k0, k1) of one centre, n candidate points: generate, tabulate, accumulate into res_. */
             void process(const tc::TripleSpec& s, const tc::GridView& g, usize k0, usize k1, usize n) {
@@ -733,6 +776,7 @@ namespace fourier_sto::cuda {
 
             cudaStream_t                          stream_ = nullptr;
             cublasHandle_t                        blas_   = nullptr;
+            usize                                 budget_; // doubles in arena_
             cudax::DeviceBuf<f64>                 arena_;
             cudax::DeviceBuf<unsigned long long>  kept_count_;
             cudax::DeviceBuf<f64>                 res_, out_b_, out_c_; // out_b_/out_c_: the factorized B/C cells' sums
