@@ -1,0 +1,52 @@
+# Secret scan (gitleaks) of pull requests and of images before they are published: .github/workflows/secrets.yml
+# and tools/scan_image.py. A false match is allowed here, or with a `gitleaks:allow` comment on its line.
+# A real one: revoke the key first; removing the line leaves it in the history.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "qe-eri-token"
+description = "Q Endeavors ERI service token"
+regex = '''\b(qe[uw]_[A-Za-z0-9_-]{43})(?:[^A-Za-z0-9_-]|$)'''
+entropy = 3.5
+keywords = ["qeu_", "qew_"]
+
+[[rules]]
+id = "docker-hub-token"
+description = "Docker Hub access token"
+regex = '''\bdckr_[po]at_[A-Za-z0-9_-]{20,}'''
+keywords = ["dckr_"]
+
+[[rules]]
+id = "logfire-token"
+description = "Pydantic Logfire token"
+regex = '''\bpylf_v[0-9]+_[a-z]+_[A-Za-z0-9]{30,}'''
+keywords = ["pylf_v"]
+
+[[rules]]
+id = "database-url-password"
+description = "Postgres URL with a password"
+regex = '''postgres(?:ql)?(?:\+[a-z0-9]+)?://[^\s:/@'"<>{}$]+:([^\s/@'"<>{}$*]{6,})@'''
+keywords = ["postgres"]
+    [[rules.allowlists]]
+    description = "throwaway databases on the same machine, and placeholders"
+    regexTarget = "match"
+    regexes = [
+        '''://[^@]*:(?:postgres|password|PASSWORD|\.\.\.+)@''',
+    ]
+
+[[rules]]
+id = "generic-api-key"
+    [[rules.allowlists]]
+    description = "packages of the base images (a `!` in a path is a file inside an image layer)"
+    paths = [
+        '''!usr/(?:bin|include|lib|share)/''',
+        '''!usr/local/cuda''',
+        '''!opt/nvidia/''',
+    ]
+
+[[rules]]
+id = "private-key"
+    [[rules.allowlists]]
+    description = "the pattern file of file(1)"
+    paths = ['''!usr/lib/file/magic\.mgc$''']

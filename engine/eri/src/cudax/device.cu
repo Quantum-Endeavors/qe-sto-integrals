@@ -1,4 +1,5 @@
 #include "cudax/check.cuh"
+#include "cudax/device_buf.cuh"
 #include "cudax/runtime.hpp"
 
 #include <cuda_runtime.h>
@@ -27,5 +28,7 @@ namespace cudax {
             .total_bytes     = total_bytes,
         };
     }
+
+    void clear_device_memory_on_free() noexcept { clear_freed_memory = true; }
 
 } // namespace cudax

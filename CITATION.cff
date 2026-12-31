@@ -3,8 +3,8 @@ message: "If you use this software, please cite it as below, and the method pape
 title: "qe-sto-integrals: one- and two-electron integrals over Slater-type orbitals on the GPU"
 authors:
   - name: "Quantum Endeavors"
-version: 1.0.0
-date-released: 2026-12-20
+version: 1.1.0
+date-released: 2026-12-30
 license: Apache-2.0
 repository-code: "https://github.com/Quantum-Endeavors/qe-sto-integrals"
 references:

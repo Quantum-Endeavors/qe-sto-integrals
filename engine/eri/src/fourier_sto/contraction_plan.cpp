@@ -254,6 +254,7 @@ namespace fourier_sto {
         inputs.chebyshev_x = cache.momentum.x();
         inputs.k_max       = cache.momentum.k_max();
         inputs.k_scale     = cache.momentum.scale();
+        inputs.omega       = cache.metadata.numerical.omega;
 
         inputs.n_rotation_values = cache.rotations.n_values();
         // Detached caches record the records' shape but hold no values: the
@@ -446,12 +447,12 @@ namespace fourier_sto {
 
     usize select_k_chunk(usize n_k, usize n_harmonics, usize max_bra, usize max_ket,
                          usize budget_bytes) {
-        const usize candidates[] = {16, 32, 48, 64, 96, 128, n_k};
-        usize       chosen       = std::min<usize>(16, n_k);
+        const usize candidates[] = {8, 16, 32, 48, 64, 96, 128, n_k};
+        usize       chosen       = std::min<usize>(kMinKChunk, n_k);
         for (const usize candidate : candidates) {
             const usize chunk = std::min(candidate, n_k);
             const usize bytes = (stacked_values(max_bra, chunk, n_harmonics)
-                                 + stacked_values(max_ket, chunk, n_harmonics)) * sizeof(f64);
+                                 + stacked_values(max_ket, chunk, n_harmonics)) * kStackedValueBytes;
             if (bytes <= budget_bytes && chunk > chosen) {
                 chosen = chunk;
             }

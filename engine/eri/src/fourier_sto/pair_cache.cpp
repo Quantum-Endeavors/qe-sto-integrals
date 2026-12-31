@@ -323,6 +323,9 @@ namespace fourier_sto {
             metadata.numerical.tail_exponent =
                 h5::read_float_attribute(file, kOptions, "tail_exponent");
             metadata.numerical.becke_iterations = read_int_option("becke_iterations");
+            if (h5::has_attribute(file, kOptions, "omega")) { // written for the long-range operator only
+                metadata.numerical.omega = h5::read_float_attribute(file, kOptions, "omega");
+            }
 
             constexpr std::string_view kSizes = "metadata/sizes";
             const auto read_size = [&](const char* name) {

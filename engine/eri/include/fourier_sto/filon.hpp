@@ -27,6 +27,11 @@
  *
  * D = 0: W_{i,lambda>0}(0) = 0 exactly, W_{i,0}(0) = int_0^K L_i dk.
  *
+ * Long-range operator (omega > 0): erf(omega r)/r has the Fourier transform of 1/r times
+ * exp(-k^2 / (4 omega^2)). That factor is known and smooth, so it goes into the moments with
+ * the Bessel kernel (dk -> exp(-k^2/(4 omega^2)) dk above), not into the interpolated
+ * amplitude: nodes, amplitudes and the contraction are those of 1/r.
+ *
  * C++20-clean header (CUDA TUs may include it).
  */
 
@@ -42,13 +47,16 @@ namespace fourier_sto {
         f64      k_max   = 0.0;
         f64      scale   = 0.0;
         usize    n_nodes = 0;
+        f64      omega   = 0.0; // 0: 1/r; > 0: erf(omega r)/r
         vec<f64> x;     // ascending Chebyshev roots
         vec<f64> theta; // theta_K (1 + x) / 2
         vec<f64> k;     // s tan(theta), ascending
 
-        [[nodiscard]] static FilonGrid make(f64 k_max, f64 scale, usize n_nodes);
+        [[nodiscard]] static FilonGrid make(f64 k_max, f64 scale, usize n_nodes, f64 omega = 0.0);
 
         [[nodiscard]] f64 theta_max() const noexcept;
+        /** The operator's momentum factor relative to 1/r: 1, or exp(-k^2 / (4 omega^2)). */
+        [[nodiscard]] f64 operator_factor(f64 k) const noexcept;
         [[nodiscard]] usize size() const noexcept {
             return n_nodes;
         }

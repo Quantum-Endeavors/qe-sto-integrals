@@ -15,11 +15,20 @@ target_link_libraries(test_filon PRIVATE fourier_sto)
 add_test(NAME eri.filon.nodes COMMAND test_filon nodes)
 add_test(NAME eri.filon.moments COMMAND test_filon moments)
 add_test(NAME eri.filon.bessel COMMAND test_filon bessel)
+add_test(NAME eri.filon.long_range COMMAND test_filon long_range)
 add_test(NAME eri.filon.operators COMMAND test_filon operators ${QE_STO_LEGENDRE_DIR}/legendre_coefficients_L34.h5)
+
+add_executable(test_degree_truncation test_degree_truncation.cpp)
+target_link_libraries(test_degree_truncation PRIVATE fourier_sto)
+add_test(NAME eri.degree_truncation COMMAND test_degree_truncation)
+
+add_executable(test_slot_ordered_values test_slot_ordered_values.cpp)
+target_link_libraries(test_slot_ordered_values PRIVATE fourier_sto)
+add_test(NAME eri.slot_ordered_values COMMAND test_slot_ordered_values)
 
 add_executable(test_legendre_coefficients test_legendre_coefficients.cpp)
 target_link_libraries(test_legendre_coefficients PRIVATE fourier_sto)
-foreach(L IN ITEMS 34 38)
+foreach(L IN ITEMS 26 34 38)
   add_test(NAME eri.legendre.l${L} COMMAND test_legendre_coefficients real ${QE_STO_LEGENDRE_DIR}/legendre_coefficients_L${L}.h5 ${L})
 endforeach()
 

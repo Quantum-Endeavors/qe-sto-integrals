@@ -10,7 +10,11 @@
  *  - composite columns: per frame slot, degree L at offset L^2 (2 m_max + 1),
  *    entry [m + L][M' + m_max] (double2 = complex);
  *  - channel values: value(c, k, j) at value_offsets[c] + k * n_values[c] + j;
- *  - stacked workspaces: [component][re/im][k][H].
+ *  - stacked workspaces: one column per component, in the centre's class order
+ *    (component_order). A column holds consecutive blocks of node_block momentum
+ *    nodes; within a block the rows run by degree first, then node, then re/im,
+ *    then m, so the degrees below any L are a prefix of the block and a GEMM can
+ *    leave out the rest (degree_truncation.hpp).
  */
 
 #include "types.hpp"
@@ -26,12 +30,20 @@ namespace fourier_sto::cuda {
         const i64* component_value_offsets;
         const i32* component_frame;      // [n_components], -1 = global frame
         const i32* component_signature;  // [n_components]
+        const i32* component_order;      // [n_components] position (class order) -> component
         const i32* signature_offsets;    // [n_signatures + 1]
         const i32* channel_order;        // signed M'
         const i32* channel_l_begin;
         const i32* channel_l_end;
         const i32* channel_l_step;
         const i32* channel_value_offset;
+        /**
+         * Per component (canonical order) and node, [n_components][n_k]: how many degrees matter
+         * (degree_truncation.hpp). own: beyond it the component itself is negligible against the largest
+         * partner; partner: beyond it every partner is negligible against this component.
+         */
+        const unsigned char* own_degrees;
+        const unsigned char* partner_degrees;
     };
 
     /**
@@ -74,7 +86,8 @@ namespace fourier_sto::cuda {
         int            k_tile;
         /** Stage the frame's composite in shared memory (needs the opt-in limit). */
         bool           composite_in_shared;
-        f64*           out;          // [component][2][k_count][n_h]
+        usize          node_block;   // nodes per block of rows
+        f64*           out;          // [component][stacked rows of k_count nodes]
     };
 
     /**
@@ -97,7 +110,7 @@ namespace fourier_sto::cuda {
     void launch_couple(const CoupleParams& params, int block_threads, cudaStream_t stream);
 
     /**
-     * D = 0 path: dense real global-frame reconstruction [component][k][H],
+     * D = 0 path: dense real global-frame reconstruction (stacked like the rest, without re/im),
      * optionally scaled by W_{i,0}(0) (weights == nullptr: unscaled).
      */
     struct ReconstructParams {
@@ -113,10 +126,34 @@ namespace fourier_sto::cuda {
         const f64*    weights; // [n_k] or nullptr
         usize         k_begin;
         usize         k_count;
-        f64*          out;     // [component][k_count][n_h]
+        usize         node_block;
+        f64*          out;     // [component][stacked rows of k_count nodes]
     };
 
     void launch_reconstruct(const ReconstructParams& params, int block_threads, cudaStream_t stream);
+
+    /**
+     * Norms of the canonical components per node and degree (degree_truncation.hpp), one thread per
+     * (component, node). class_tails: per class, node and L, the largest norm of the degrees >= L.
+     * own_degrees, partner_degrees, keys (all or none): the numbers of degrees that ChannelTables
+     * describes, and per component the work left when only own_degrees are kept -- the order the classes
+     * are cut in. class_tails and keys are accumulated: clear them first.
+     */
+    inline constexpr usize kMaxTruncationDegrees = 64;
+    struct DegreeNormParams {
+        ChannelTables tables;
+        usize         n_components;
+        usize         n_k;
+        usize         n_degrees;       // lmax + 1 <= kMaxTruncationDegrees
+        const i32*    component_class; // [n_components]
+        f64*          class_tails;     // [n_classes][n_k][n_degrees] or nullptr
+        const f64*    largest;         // [n_k][n_degrees]: the largest tails, over the norm that is negligible
+        unsigned char* own_degrees;    // [n_components][n_k] or nullptr
+        unsigned char* partner_degrees;
+        i32*          keys;            // [n_components]
+    };
+
+    void launch_degree_norms(const DegreeNormParams& params, cudaStream_t stream);
 
     /** Effective operator assembly: one thread per (k, flat entry). */
     struct OperatorParams {

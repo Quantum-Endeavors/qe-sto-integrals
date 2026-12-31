@@ -32,7 +32,9 @@ namespace ft_eri {
 
     /**
      * The nine result-defining options
-     * with their defaults; execution-only options are accepted and dropped,
+     * with their defaults, plus omega: 0 (or absent) is 1/r, omega > 0 the long-range operator
+     * erf(omega r)/r. omega enters the definition hash only when it is positive, so every 1/r
+     * plan keeps its hash. Execution-only options are accepted and dropped,
      * unknown or retired option names are rejected.
      */
     struct NumericalOptions {
@@ -45,6 +47,7 @@ namespace ft_eri {
         OptionValue radial_order{16.0, true};
         OptionValue tail_exponent{30.0, false};
         OptionValue becke_iterations{3.0, true};
+        OptionValue omega{0.0, false};
 
         [[nodiscard]] int    lmax_value() const noexcept { return static_cast<int>(lmax.value); }
         [[nodiscard]] double k_max_value() const noexcept { return k_max.value; }
@@ -55,6 +58,9 @@ namespace ft_eri {
         [[nodiscard]] int    radial_order_value() const noexcept { return static_cast<int>(radial_order.value); }
         [[nodiscard]] double tail_exponent_value() const noexcept { return tail_exponent.value; }
         [[nodiscard]] int    becke_iterations_value() const noexcept { return static_cast<int>(becke_iterations.value); }
+
+        [[nodiscard]] double omega_value() const noexcept { return omega.value; }
+        [[nodiscard]] bool   long_range() const noexcept { return omega.value > 0.0; }
 
         /** json.dumps(numerical_metadata(), sort_keys=True, separators=(",", ":")). */
         [[nodiscard]] std::string canonical_json() const;

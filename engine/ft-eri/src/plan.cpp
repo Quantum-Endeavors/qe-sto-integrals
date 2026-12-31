@@ -24,7 +24,8 @@ namespace ft_eri {
                                                      "progress",      "check_finite"};
         constexpr const char* kResultOptions[] = {"lmax",          "k_max",         "k_scale",
                                                   "k_nodes",       "projection_n_u", "radial_panels",
-                                                  "radial_order",  "tail_exponent", "becke_iterations"};
+                                                  "radial_order",  "tail_exponent", "becke_iterations",
+                                                  "omega"};
 
         [[nodiscard]] int64_t require_int(const json::Value& value, const char* what) {
             if (!value.is_number()) {
@@ -110,6 +111,7 @@ namespace ft_eri {
             take("radial_order", options.radial_order);
             take("tail_exponent", options.tail_exponent);
             take("becke_iterations", options.becke_iterations);
+            take("omega", options.omega);
 
             // PairCacheOptions.validate()
             using Named = std::pair<const char*, const OptionValue*>;
@@ -122,6 +124,9 @@ namespace ft_eri {
             if (!(options.k_max.value > 0.0)) throw std::runtime_error("k_max must be positive");
             if (!(options.k_scale.value > 0.0)) throw std::runtime_error("k_scale must be positive");
             if (!(options.tail_exponent.value > 0.0)) throw std::runtime_error("tail_exponent must be positive");
+            if (!(options.omega.value >= 0.0) || !std::isfinite(options.omega.value)) {
+                throw std::runtime_error("omega must be non-negative (0 = the full 1/r operator)");
+            }
             if (options.becke_iterations.value < 0) throw std::runtime_error("becke_iterations must be non-negative");
             for (const Named& named : {Named{"lmax", &options.lmax}, Named{"k_nodes", &options.k_nodes},
                                        Named{"projection_n_u", &options.projection_n_u}, Named{"radial_panels", &options.radial_panels},
@@ -147,6 +152,9 @@ namespace ft_eri {
         out += ",\"k_nodes\":" + k_nodes.python_repr();
         out += ",\"k_scale\":" + k_scale.python_repr();
         out += ",\"lmax\":" + lmax.python_repr();
+        if (long_range()) {
+            out += ",\"omega\":" + omega.python_repr();
+        }
         out += ",\"projection_n_u\":" + projection_n_u.python_repr();
         out += ",\"radial_order\":" + radial_order.python_repr();
         out += ",\"radial_panels\":" + radial_panels.python_repr();

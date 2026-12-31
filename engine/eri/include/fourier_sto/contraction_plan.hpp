@@ -254,6 +254,7 @@ namespace fourier_sto {
         span<const f64> chebyshev_x;
         f64             k_max = 0.0;
         f64             k_scale = 0.0;
+        f64             omega   = 0.0; // 0: 1/r; > 0: erf(omega r)/r
 
         span<const c128> rotations; // [n_records][n_rotation_values]
         usize            n_rotation_values = 0;
@@ -336,6 +337,12 @@ namespace fourier_sto {
         return components * 2 * k_chunk * n_harmonics;
     }
 
+    /** Bytes per stacked value. */
+    inline constexpr usize kStackedValueBytes = sizeof(f64);
+
+    /** The smallest k-chunk select_k_chunk falls back to. */
+    inline constexpr usize kMinKChunk = 8;
+
     /** Sum over mu of d_mu^2 with d_mu = lmax - mu + 1: one operator row per k. */
     [[nodiscard]] constexpr usize tau_values_per_k(usize lmax) noexcept {
         const usize d = lmax + 1;
@@ -348,7 +355,7 @@ namespace fourier_sto {
     }
 
     /**
-     * Largest k-chunk from {16, 32, 48, 64, 96, 128, n_k} (clamped to n_k) whose
+     * Largest k-chunk from {8, 16, 32, 48, 64, 96, 128, n_k} (clamped to n_k) whose
      * stacked workspaces fit budget_bytes; falls back to the smallest.
      */
     [[nodiscard]] usize select_k_chunk(usize n_k, usize n_harmonics, usize max_bra,

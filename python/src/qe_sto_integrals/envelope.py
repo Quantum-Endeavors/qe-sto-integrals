@@ -7,7 +7,8 @@ message and the fix; ``parse(document)`` returns the molecule ready for the plan
 - geometry: ``units`` is required (``angstrom`` | ``bohr``); atoms as a list of
   ``{element, x, y, z}`` (symbol or Z) or an XYZ string; no two atoms closer than
   ``MIN_DISTANCE_BOHR``;
-- envelope: Z = 1-20, l <= 3, 0.45 <= zeta <= 50, l + 1 <= n <= min(5, l + 4);
+- envelope: Z = 1-20, l <= 3, 0.45 <= zeta <= 50, l + 1 <= n <= min(5, l + 4), or the wider
+  ``HEAVY_ATOM_ENVELOPE``;
 - basis: inline shells per element (every atom of an element gets the same shells), each element of
   the geometry covered, no duplicate shells.
 """
@@ -21,6 +22,7 @@ from typing import Any
 __all__ = [
     "BOHR_PER_ANGSTROM",
     "ENVELOPE",
+    "HEAVY_ATOM_ENVELOPE",
     "InputError",
     "Problem",
     "SYMBOLS",
@@ -41,6 +43,9 @@ ENVELOPE = {
     "n_minus_l_max": 4,
     "max_basis_functions": 1024,
 }
+
+#: With ``run --x2c``: the range over which the one-electron matrices and the ERIs were checked (docs/accuracy.md).
+HEAVY_ATOM_ENVELOPE = {**ENVELOPE, "z_max": 86, "zeta_max": 50000.0, "n_max": 7, "n_minus_l_max": 7}
 
 #: Nuclei closer than this (bohr) are rejected as a geometry error.
 MIN_DISTANCE_BOHR = 0.5
@@ -199,9 +204,12 @@ def _parse_xyz(text: str, problems: list[Problem]) -> list[tuple[Any, list[Any]]
     return out
 
 
-def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
+def _check(document: Any, envelope: dict[str, Any] = ENVELOPE) -> tuple[_Parsed, list[Problem]]:
     problems: list[Problem] = _Problems()
     parsed = _Parsed()
+    elements = f"{_symbol(envelope['z_min'])}-{_symbol(envelope['z_max'])}"
+    z_range = f"Z = {envelope['z_min']}-{envelope['z_max']}"
+    n_range = f"l + 1 <= n <= min({envelope['n_max']}, l + {envelope['n_minus_l_max']})"
     if not isinstance(document, dict):
         return parsed, [Problem("INPUT_INVALID", "The input is not a JSON object.",
                                 'Send {"geometry": {...}, "basis": {...}}.')]
@@ -254,10 +262,10 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
             problems.append(Problem("ELEMENT_UNKNOWN", f"Atom {i}: element {_show(element)} is not a symbol or atomic number.",
                                     "Use a symbol such as 'O' or an atomic number such as 8."))
             continue
-        if not ENVELOPE["z_min"] <= z <= ENVELOPE["z_max"]:
+        if not envelope["z_min"] <= z <= envelope["z_max"]:
             problems.append(Problem("ELEMENT_OUT_OF_RANGE",
-                                    f"Atom {i}: {_symbol(z)} ({z}) is outside the supported elements H-Ca (Z = 1-20).",
-                                    "Only Z = 1-20 is supported."))
+                                    f"Atom {i}: {_symbol(z)} ({z}) is outside the supported elements {elements} ({z_range}).",
+                                    f"Only {z_range} is supported."))
             continue
         if any(c is None for c in coords):
             problems.append(Problem("GEOMETRY_INVALID", f"Atom {i}: x, y and z must be finite numbers.",
@@ -296,7 +304,7 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
         return parsed, problems
     if len(shells) > MAX_BASIS_ELEMENTS:
         problems.append(Problem("BASIS_TOO_LARGE", f"basis.shells has {len(shells)} entries (limit {MAX_BASIS_ELEMENTS}).",
-                                "Give shells only for the elements H-Ca, each once."))
+                                f"Give shells only for the elements {elements}, each once."))
         return parsed, problems
     for key, entries in shells.items():
         z = _element(key)
@@ -335,20 +343,20 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
             label = f"{n}{_L_LETTER[l] if 0 <= l < len(_L_LETTER) else f'l={l}'}"
             where = f"element {_symbol(z)} ({z}), shell {label}"
             ok = True
-            if not 0 <= l <= ENVELOPE["l_max"]:
+            if not 0 <= l <= envelope["l_max"]:
                 problems.append(Problem("L_OUT_OF_RANGE", f"{where}: l = {l}; only l <= 3 (s, p, d, f) is supported.",
                                         "Remove g and higher shells."))
                 ok = False
-            elif not l + 1 <= n <= min(ENVELOPE["n_max"], l + ENVELOPE["n_minus_l_max"]):
+            elif not l + 1 <= n <= min(envelope["n_max"], l + envelope["n_minus_l_max"]):
                 problems.append(Problem("N_OUT_OF_RANGE",
-                                        f"{where}: n = {n}; supported is l + 1 <= n <= min(5, l + 4).",
+                                        f"{where}: n = {n}; supported is {n_range}.",
                                         "Use a principal quantum number in that range."))
                 ok = False
-            if not ENVELOPE["zeta_min"] <= zeta <= ENVELOPE["zeta_max"]:
-                side = "<" if zeta < ENVELOPE["zeta_min"] else ">"
-                bound = ENVELOPE["zeta_min"] if side == "<" else ENVELOPE["zeta_max"]
+            if not envelope["zeta_min"] <= zeta <= envelope["zeta_max"]:
+                side = "<" if zeta < envelope["zeta_min"] else ">"
+                bound = envelope["zeta_min"] if side == "<" else envelope["zeta_max"]
                 problems.append(Problem("ZETA_OUT_OF_RANGE", f"{where}, zeta {zeta:g} {side} {bound:g}.",
-                                        "Use exponents in 0.45 <= zeta <= 50 (bohr^-1)."))
+                                        f"Use exponents in {envelope['zeta_min']:g} <= zeta <= {envelope['zeta_max']:g} (bohr^-1)."))
                 ok = False
             if ok:
                 if (n, l, zeta) in seen:
@@ -365,21 +373,21 @@ def _check(document: Any) -> tuple[_Parsed, list[Problem]]:
                                 f"Add shells for {_symbol(z)} under basis.shells."))
     if not problems:
         n_functions = sum(sum(2 * l + 1 for _n, l, _z in parsed.shells[z]) for z, _ in parsed.atoms)
-        if n_functions > ENVELOPE["max_basis_functions"]:
+        if n_functions > envelope["max_basis_functions"]:
             problems.append(Problem("TOO_MANY_BASIS_FUNCTIONS",
                                     f"The molecule has {n_functions} basis functions (limit {ENVELOPE['max_basis_functions']}).",
                                     "Use a smaller molecule or basis."))
     return parsed, problems
 
 
-def validate(document: Any) -> list[Problem]:
+def validate(document: Any, envelope: dict[str, Any] = ENVELOPE) -> list[Problem]:
     """Every problem with an input document; empty when it can be computed."""
-    return list(_check(document)[1])
+    return list(_check(document, envelope)[1])
 
 
-def parse(document: Any) -> dict[str, Any]:
+def parse(document: Any, envelope: dict[str, Any] = ENVELOPE) -> dict[str, Any]:
     """The planner's ``{geometry, basis_set}`` molecule (bohr), or ``InputError``."""
-    parsed, problems = _check(document)
+    parsed, problems = _check(document, envelope)
     if problems:
         raise InputError(list(problems))
     return {

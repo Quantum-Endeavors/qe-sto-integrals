@@ -1,13 +1,14 @@
-# sto-build-core-matrices: S, T, V_ne, H_core and the dipole integrals on the GPU (Becke
-# quadrature as cuBLAS DGEMMs), with the exact same-centre and two-centre S/T overwrites on the
+# sto-build-core-matrices: S, T, V_ne, H_core and the dipole integrals on the GPU (atomic
+# grids, sums as cuBLAS DGEMMs), with exact same-centre and two-centre S/T on the
 # host.
 
 add_library(sto_core_host STATIC
+  src/angular.cpp
   src/gauss_legendre.cpp
+  src/grid_math.cpp
   src/spherical_harmonics.cpp
   src/config.cpp
   src/plan.cpp
-  src/becke.cpp
   src/quadrature.cpp
   src/same_center.cpp
   src/two_center.cpp

@@ -48,6 +48,8 @@ namespace fourier_sto {
 
         f64   tail_exponent    = 0.0;
         usize becke_iterations = 0;
+
+        f64 omega = 0.0; // 0: 1/r; > 0: the long-range operator erf(omega r)/r
     };
 
     /** Logical dimensions (typed metadata attributes). */

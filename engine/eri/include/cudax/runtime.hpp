@@ -28,4 +28,7 @@ namespace cudax {
     /** Query device 0 — the only device the single-stream backend uses. */
     [[nodiscard]] DeviceInfo device_info();
 
+    /** From now on, device memory is overwritten with zeros before it is freed. */
+    void clear_device_memory_on_free() noexcept;
+
 } // namespace cudax

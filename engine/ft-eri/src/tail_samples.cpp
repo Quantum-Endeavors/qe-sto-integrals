@@ -58,6 +58,27 @@ namespace ft_eri {
         return static_cast<double>((minus_i_pow * total).real());
     }
 
+    double sto_radial_transform_small_k(int n, int L, double beta, double k) {
+        if (L < 0 || n < L + 1 || !(beta > 0.0) || !(k >= 0.0)) {
+            throw std::invalid_argument("sto_radial_transform_small_k needs n >= L + 1, beta > 0, k >= 0");
+        }
+        const double rho    = std::hypot(beta, k);
+        const double x      = beta / rho;
+        const int    degree = n - 1 - L;
+        // C_j^{(L+1)}(x) by its upward recurrence: 0 < x <= 1 and every term of the sequence is of
+        // the size of the result, so nothing cancels.
+        double previous = 0.0, gegenbauer = 1.0;
+        for (int j = 1; j <= degree; ++j) {
+            const double next = (2.0 * (j + L) * x * gegenbauer - (j + 2 * L) * previous) / j;
+            previous          = gegenbauer;
+            gegenbauer        = next;
+        }
+        double value = gegenbauer;
+        for (int j = 1; j <= L; ++j) value *= 2.0 * j * (k / rho);
+        for (int j = 2; j <= degree; ++j) value *= j;
+        return value / std::pow(rho, n + 1);
+    }
+
     double polar_projection_integral(int L, int M, int la, int ma, int lb, int mb, int n_u) {
         std::vector<double> u(static_cast<size_t>(n_u)), w(static_cast<size_t>(n_u));
         fourier_sto::gauss_legendre(static_cast<usize>(n_u), u, w);
@@ -81,7 +102,8 @@ namespace ft_eri {
     }
 
     ExactTailSamples exact_same_center_samples(const PlanData& plan, const AssembledCache& assembled,
-                                               std::span<const double> k_nodes, std::span<const double> scale) {
+                                               std::span<const double> k_nodes, std::span<const double> scale,
+                                               RadialTransform transform) {
         if (k_nodes.size() != scale.size()) {
             throw std::invalid_argument("exact_same_center_samples: one scale per node");
         }
@@ -114,7 +136,7 @@ namespace ft_eri {
                     const double prefactor = channel.coefficient * norm * g_l;
                     for (size_t i = 0; i < n_tail; ++i) {
                         rows[i * static_cast<size_t>(n_values) + static_cast<size_t>(channel.value_offset + j)] =
-                            prefactor * scale[i] * sto_radial_transform(n_sum, l, beta, k_nodes[i]);
+                            prefactor * scale[i] * transform(n_sum, l, beta, k_nodes[i]);
                     }
                 }
             }
@@ -124,6 +146,11 @@ namespace ft_eri {
         }
         out.host_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
         return out;
+    }
+
+    ExactTailSamples exact_same_center_low_samples(const PlanData& plan, const AssembledCache& assembled) {
+        const std::vector<double> ones(assembled.n_low(), 1.0);
+        return exact_same_center_samples(plan, assembled, assembled.grid.k, ones, sto_radial_transform_small_k);
     }
 
     RadialGrid tail_radial_grid(const BlockGeometry& geometry, const NumericalOptions& options, double k_tail_max,

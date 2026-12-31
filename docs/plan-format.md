@@ -18,9 +18,11 @@ The JSON document `sto-build-core-matrices`, `ft_eri` and `gto-eri-gpu blocks` r
 - `n_basis_functions`, `n_pairs`, `n_slots`: optional cross-checks.
 - `options`: the program's result-defining options. `ft_eri` takes `lmax`, `k_max`, `k_scale`,
   `k_nodes`, `projection_n_u`, `radial_panels`, `radial_order`, `tail_exponent`,
-  `becke_iterations` and rejects unknown names; `sto-build-core-matrices` takes `radial_panels`,
-  `radial_order`, `angular_n_u`, `angular_n_phi`, `tail_exponent`, `becke_iterations`. The two
+  `becke_iterations`, and `omega` (absent or 0: 1/r12; > 0: erf(omega r12)/r12, which takes no tail
+  and no exact pass), and rejects unknown names; `sto-build-core-matrices` takes `radial_order`,
+  `panel_width`, `angular_points`, `tail_exponent`, `point_tolerance`, `x2c`. The two
   therefore get separate plan files with the same centres and orbitals.
 
 `ft_eri` records `definition_sha256`, the SHA-256 of the canonical JSON of the plan's definition
-(centres, orbitals, result-defining options), in its output.
+(centres, orbitals, result-defining options), in its output. `omega` is part of it only when > 0.
+`qe-sto-integrals plan input.json --long-range OMEGA` prints the long-range plan.

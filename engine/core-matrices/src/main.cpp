@@ -2,6 +2,8 @@
 //
 //   sto-build-core-matrices <plan.json> <output.h5>
 //
+// With "x2c": true in the plan's options it adds W = <grad mu|V_ne|grad nu>.
+//
 // Exit status: 0 success, 2 usage, 3 no CUDA device, 1 any other failure.
 
 #include <chrono>
@@ -20,7 +22,8 @@ namespace {
 void usage(const char* argv0) {
     std::fprintf(stderr,
                  "usage: %s <plan.json> <output.h5>\n"
-                 "  Builds S, T, V_ne, H_core and the dipole integrals <mu|x_k|nu> on the GPU.\n",
+                 "  Builds S, T, V_ne, H_core and the dipole integrals <mu|x_k|nu> on the GPU,\n"
+                 "  and with the plan option \"x2c\" also W = <grad mu|V_ne|grad nu>.\n",
                  argv0);
 }
 

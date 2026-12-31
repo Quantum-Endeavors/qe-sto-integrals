@@ -20,6 +20,10 @@
  * less accurate), and the Boys function below T = 35 is a Taylor table (8 terms, step 0.05)
  * instead of a series, the same to ~1e-16 relative.
  *
+ * Long-range operator (Options::omega > 0): over Gaussians, erf(omega r)/r is 1/r with the
+ * reduced exponent alpha = p q / (p + q) replaced by alpha w^2 / (alpha + w^2) and the prefactor
+ * scaled by sqrt(w^2 / (alpha + w^2)). The 1/r Schwarz screen stays: it bounds these integrals too.
+ *
  * Sums run in a fixed order, so a result does not depend on the launch configuration or on
  * which stream computed it.
  */
@@ -48,6 +52,7 @@ namespace gto_eri_gpu {
         double rel_tol     = 1e-12; // stop when every component has |I_k - I_(k-1)| <= max(abs_tol, rel_tol |I_k|) ...
         double abs_tol     = 1e-13;
         int    confirm     = 2;     // ... for this many consecutive levels (gto_eri::Options::confirm)
+        double omega       = 0.0;   // 0: 1/r; > 0: the long-range operator erf(omega r)/r
         double screen_tol  = 1e-21; // skip primitive quartets whose Schwarz bound is below this
         int    start_level = 0;     // first level of gto_eri::kSteps to compute
         int    max_level   = -1;    // last level (-1: all)

@@ -129,6 +129,42 @@ namespace {
         return failures == 0 ? 0 : 1;
     }
 
+    /** erf(omega r)/r: the moments of exp(-k^2/(4 omega^2)) times the Bessel kernel. */
+    int run_long_range() {
+        const usize lmax = 26;
+        for (const f64 omega : {0.15, 0.3, 0.5}) {
+            const FilonGrid grid = FilonGrid::make(12.0 * omega, 5.0 * omega, 48, omega);
+            // int_0^inf exp(-k^2/(4 omega^2)) dk = omega sqrt(pi); past 12 omega it is below 1e-16.
+            f64 sum = 0.0;
+            for (const f64 w : zero_displacement_weights(grid)) sum += w;
+            expect(std::abs(sum - omega * std::sqrt(std::numbers::pi)) < 1e-14, "long-range D = 0 normalization");
+            for (const f64 distance : {1e-3, 0.4, 2.0, 7.7, 35.0}) {
+                const vec<f64> w = moment_weights(grid, distance, 2 * lmax);
+                f64            plain = 0.0, amplitude = 0.0;
+                for (usize i = 0; i < grid.size(); ++i) {
+                    plain += w[i * (2 * lmax + 1)];
+                    amplitude += w[i * (2 * lmax + 1)] * std::pow(1.0 + grid.k[i] * grid.k[i] / 4.0, -4);
+                }
+                // int_0^inf exp(-k^2/(4 omega^2)) j_0(kD) dk = pi erf(omega D) / (2 D).
+                const f64 exact = std::numbers::pi * std::erf(omega * distance) / (2.0 * distance);
+                expect(std::abs(plain - exact) < 1e-14, "long-range normalization identity");
+                // A smooth amplitude (two 1s densities, zeta = 1) against an even analytic trapezoid sum.
+                const usize n = 8000;
+                const f64   h = 16.0 * omega / n;
+                f64         direct = 0.5;
+                for (usize i = 1; i <= n; ++i) {
+                    const f64 k = h * static_cast<f64>(i), q = k / (2.0 * omega);
+                    direct += std::exp(-q * q) * std::pow(1.0 + k * k / 4.0, -4) * std::sin(k * distance) / (k * distance);
+                }
+                expect(std::abs(amplitude - h * direct) < 1e-14, "long-range integral of a 1s amplitude");
+                expect(moment_refinement_error(grid, distance, 2 * lmax) < 1e-13, "long-range moments converged");
+            }
+        }
+        const FilonGrid coulomb = FilonGrid::make(40.0, 8.0, 96);
+        expect(coulomb.operator_factor(3.0) == 1.0, "omega = 0 leaves 1/r untouched");
+        return failures == 0 ? 0 : 1;
+    }
+
     int run_bessel() {
         // Recurrence identity j_{n-1} + j_{n+1} = (2n+1)/x j_n across regimes,
         // plus closed forms for j_0/j_1.
@@ -196,13 +232,14 @@ namespace {
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::cerr << "usage: test_filon <nodes|moments|bessel|operators> [coefficients.h5]\n";
+        std::cerr << "usage: test_filon <nodes|moments|long_range|bessel|operators> [coefficients.h5]\n";
         return 2;
     }
     const std::string_view mode{argv[1]};
     try {
         if (mode == "nodes") return run_nodes();
         if (mode == "moments") return run_moments();
+        if (mode == "long_range") return run_long_range();
         if (mode == "bessel") return run_bessel();
         if (mode == "operators") return run_operators(argc > 2 ? argv[2] : "legendre_coefficients_L22.h5");
         std::cerr << "unknown mode\n";

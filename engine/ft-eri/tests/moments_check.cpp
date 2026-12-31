@@ -1,10 +1,10 @@
 /*
- * moments_check <plan.json> [--tolerance T]
+ * moments_check <plan.json> [--tolerance T] [--omega W]
  *
  * Builds the contraction plan of the plan's in-memory cache and compares the
  * device Filon moment table against fourier_sto::build_moment_table for the
  * same distances (relative to the table's largest magnitude; agreement is to
- * rounding). No reference cache needed. Exit status 0 within the tolerance.
+ * rounding). --omega W checks the long-range operator's table on its own band. No reference cache needed. Exit status 0 within the tolerance.
  */
 
 #include "ft_eri/cache_assembly.hpp"
@@ -24,13 +24,16 @@
 int main(int argc, char** argv) {
     try {
         if (argc < 2) {
-            std::cerr << "usage: moments_check <plan.json> [--tolerance T]\n";
+            std::cerr << "usage: moments_check <plan.json> [--tolerance T] [--omega W]\n";
             return 2;
         }
         double tolerance = 1e-13;
+        double omega     = 0.0;
         for (int i = 2; i < argc; ++i) {
             if (std::strcmp(argv[i], "--tolerance") == 0 && i + 1 < argc) {
                 tolerance = std::stod(argv[++i]);
+            } else if (std::strcmp(argv[i], "--omega") == 0 && i + 1 < argc) {
+                omega = std::stod(argv[++i]);
             }
         }
         using Clock = std::chrono::steady_clock;
@@ -40,13 +43,15 @@ int main(int argc, char** argv) {
         const auto             cplan     = fourier_sto::build_contraction_plan(*assembled.cache);
         const usize            lambda_max = 2 * static_cast<usize>(assembled.canonical.lmax);
 
+        const auto grid = omega > 0.0 ? fourier_sto::FilonGrid::make(12.0 * omega, 5.0 * omega, 48, omega) : assembled.grid;
+
         const auto host_start = Clock::now();
-        const auto host       = fourier_sto::build_moment_table(assembled.grid, cplan.distances.values, lambda_max, 0);
+        const auto host       = fourier_sto::build_moment_table(grid, cplan.distances.values, lambda_max, 0);
         const double host_ms  = std::chrono::duration<double, std::milli>(Clock::now() - host_start).count();
 
         ft_eri::MomentReport report;
         const auto           device_start = Clock::now();
-        const auto           device       = ft_eri::device_moment_table(assembled.grid, cplan.distances.values, lambda_max, &report);
+        const auto           device       = ft_eri::device_moment_table(grid, cplan.distances.values, lambda_max, &report);
         const double         device_total_ms = std::chrono::duration<double, std::milli>(Clock::now() - device_start).count();
         std::vector<double>  ours(device.size());
         device.copy_to_host(ours);

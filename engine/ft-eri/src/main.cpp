@@ -1,9 +1,9 @@
 /*
  * ft_eri — fused canonical pair-cache generation and ERI contraction.
  *
- *   ft_eri <plan.json> [-c coefficients.h5] [-o eri.h5] [--streams S] [--max-columns N]
+ *   ft_eri <plan.json> [-c coefficients.h5] [-o eri.h5] [--values-into result.h5:eri] [--streams S] [--max-columns N]
  *          [--threads T] [--k-chunk N] [--no-profile] [--progress] [--no-pipeline]
- *          [--search-algorithms] [--profile-generation] [--host-moments] [--output-chunk-mb M] [--output-host | --output-device]
+ *          [--contraction-tolerance E] [--profile-generation] [--host-moments] [--device-memory-mb M] [--output-chunk-mb M] [--output-host | --output-device]
  *          [--one-centre exact|off] [--two-centre exact|off]
  *          [--tail-nodes M] [--tail-beta-cap B] [--tail-scale2 A2] [--tail-seed N]
  *          [--tail-phase P] [--tail-numeric-same-center] [--tail-moment-phase P]
@@ -29,6 +29,16 @@
  * so a FIFO works (the certified tail streaming in beside the contraction). One- and
  * two-centre entries are then overwritten by the exact closed forms as usual. Exclusive with
  * --tail-nodes and --tail-model.
+ *
+ * A plan with the option omega > 0 asks for the long-range operator erf(omega r)/r instead of 1/r:
+ * the same program with exp(-k^2/(4 omega^2)) in the momentum weights, the same-centre pair
+ * densities from their exact transforms, and no tail and no exact pass (both are for 1/r).
+ *
+ * --contraction-tolerance E (default 0) lets the contraction leave out angular degrees that change
+ * an entry by at most E (../eri/include/fourier_sto/degree_truncation.hpp); 0 keeps every degree.
+ *
+ * --values-into FILE:DATASET writes the ERIs, in the order of docs/result-format.md, as a new dataset
+ * of that HDF5 file (created if needed) instead of into the output file, which keeps everything else.
  *
  * Reads the plan, builds the cache layouts on the host, generates the
  * canonical channel payload on the device, runs ../eri's CUDA contraction on
@@ -60,6 +70,7 @@
 #include "fourier_sto/cuda_contraction.hpp"
 #include "fourier_sto/eri_output.hpp"
 #include "fourier_sto/legendre_coefficients.hpp"
+#include "fourier_sto/slot_ordered_values.hpp"
 #include "tail_model.hpp"
 #include "fourier_sto/threads.hpp"
 
@@ -101,6 +112,8 @@ namespace {
         std::filesystem::path plan;
         std::filesystem::path coefficients;
         std::filesystem::path output = "eri_packed.h5";
+        std::filesystem::path values_file; // --values-into FILE:DATASET: the values go there, in slot order
+        std::string           values_dataset;
         size_t                streams        = 3;
         size_t                max_columns    = 512;
         size_t                threads        = 0;
@@ -108,15 +121,17 @@ namespace {
         bool                  profile        = true;
         bool                  progress       = false;
         bool                  pipeline       = true;
-        bool                  search_algorithms  = false;
+        double                contraction_tolerance = fourier_sto::CudaContractionOptions{}.tolerance;
         bool                  profile_generation = false;
         bool                  host_moments       = false; // the host moment table instead of the device one
+        usize                 device_memory_mb   = 0;     // the contraction uses at most this much; 0 = what is free
         usize                 output_chunk_mb    = 0;     // 0 = whole tensor on the device when it fits
         fourier_sto::CudaContractionOptions::OutputPlacement output_placement =
             fourier_sto::CudaContractionOptions::OutputPlacement::Auto;
-        fourier_sto::OneCentreMode one_centre = fourier_sto::OneCentreMode::exact; // closed-form one-centre ERIs
-        fourier_sto::TwoCentreMode two_centre = fourier_sto::TwoCentreMode::exact; // prolate two-centre ERIs
-        fourier_sto::ThreeCentreMode three_centre = fourier_sto::ThreeCentreMode::exact; // (AA|BC) on a Becke grid
+        // The exact 1/r passes; unset = exact, or off for the long-range operator (they are 1/r only).
+        std::optional<fourier_sto::OneCentreMode>   one_centre;   // closed-form one-centre ERIs
+        std::optional<fourier_sto::TwoCentreMode>   two_centre;   // prolate two-centre ERIs
+        std::optional<fourier_sto::ThreeCentreMode> three_centre; // (AA|BC) on a Becke grid
         // Infinite tail (0 nodes = off).
         size_t tail_nodes              = 0;
         double tail_beta_cap           = 70.0;
@@ -583,9 +598,9 @@ namespace {
     [[nodiscard]] Arguments parse(int argc, char** argv) {
         if (argc < 2) {
             throw std::runtime_error(
-                "usage: ft_eri <plan.json> [-c coefficients.h5] [-o eri.h5] [--streams S] [--max-columns N] "
-                "[--threads T] [--k-chunk N] [--no-profile] [--progress] [--no-pipeline] [--search-algorithms] "
-                "[--profile-generation] [--host-moments] [--output-chunk-mb M] [--output-host | --output-device] "
+                "usage: ft_eri <plan.json> [-c coefficients.h5] [-o eri.h5] [--values-into result.h5:eri] [--streams S] [--max-columns N] "
+                "[--threads T] [--k-chunk N] [--no-profile] [--progress] [--no-pipeline] [--contraction-tolerance E] "
+                "[--profile-generation] [--host-moments] [--device-memory-mb M] [--output-chunk-mb M] [--output-host | --output-device] "
                 "[--one-centre exact|off] [--two-centre exact|off] [--three-centre exact|off] "
                 "[--tail-nodes M] [--tail-beta-cap B] [--tail-scale2 A2] "
                 "[--tail-seed N] [--tail-phase P] [--tail-numeric-same-center] [--tail-moment-phase P] "
@@ -608,6 +623,14 @@ namespace {
                 arguments.coefficients = next();
             } else if (flag == "-o" || flag == "--output") {
                 arguments.output = next();
+            } else if (flag == "--values-into") {
+                const std::string target = next();
+                const size_t      colon  = target.rfind(':');
+                if (colon == std::string::npos || colon == 0 || colon + 1 == target.size()) {
+                    throw std::runtime_error("--values-into takes FILE:DATASET");
+                }
+                arguments.values_file    = target.substr(0, colon);
+                arguments.values_dataset = target.substr(colon + 1);
             } else if (flag == "--streams") {
                 arguments.streams = std::stoul(next());
             } else if (flag == "--max-columns") {
@@ -622,12 +645,17 @@ namespace {
                 arguments.progress = true;
             } else if (flag == "--no-pipeline") {
                 arguments.pipeline = false;
-            } else if (flag == "--search-algorithms") {
-                arguments.search_algorithms = true;
+            } else if (flag == "--contraction-tolerance") {
+                arguments.contraction_tolerance = std::stod(next());
+                if (!(arguments.contraction_tolerance >= 0.0)) {
+                    throw std::runtime_error("--contraction-tolerance must not be negative");
+                }
             } else if (flag == "--profile-generation") {
                 arguments.profile_generation = true;
             } else if (flag == "--host-moments") {
                 arguments.host_moments = true;
+            } else if (flag == "--device-memory-mb") {
+                arguments.device_memory_mb = std::stoul(next());
             } else if (flag == "--output-chunk-mb") {
                 arguments.output_chunk_mb = std::stoul(next());
             } else if (flag == "--output-host") {
@@ -706,6 +734,26 @@ int main(int argc, char** argv) {
                   << plan.options.k_scale_value() << ", N " << plan.options.k_nodes_value() << "; definition "
                   << plan.definition_sha256.substr(0, 16) << "... (" << plan_ms << " ms)\n";
 
+        // The long-range operator erf(omega r)/r (plan option omega): its momentum factor is below
+        // 1e-15 past 12 omega, so no tail is needed, and the exact passes hold for 1/r only.
+        const bool long_range   = plan.options.long_range();
+        const auto one_centre   = arguments.one_centre.value_or(long_range ? fourier_sto::OneCentreMode::off
+                                                                           : fourier_sto::OneCentreMode::exact);
+        const auto two_centre   = arguments.two_centre.value_or(long_range ? fourier_sto::TwoCentreMode::off
+                                                                           : fourier_sto::TwoCentreMode::exact);
+        const auto three_centre = arguments.three_centre.value_or(long_range ? fourier_sto::ThreeCentreMode::off
+                                                                             : fourier_sto::ThreeCentreMode::exact);
+        if (long_range) {
+            if (one_centre != fourier_sto::OneCentreMode::off || two_centre != fourier_sto::TwoCentreMode::off
+                || three_centre != fourier_sto::ThreeCentreMode::off) {
+                throw std::runtime_error("the exact passes compute 1/r integrals; with omega > 0 they must be off");
+            }
+            if (arguments.tail_nodes > 0 || !arguments.tail_model.empty() || !arguments.tail.empty()) {
+                throw std::runtime_error("the momentum tails are for 1/r; with omega > 0 none is needed or accepted");
+            }
+            std::cout << "operator: erf(" << plan.options.omega_value() << " r)/r\n";
+        }
+
         if (arguments.tail_nodes > 0 && !arguments.tail_model.empty()) {
             throw std::runtime_error("--tail-nodes and --tail-model are exclusive");
         }
@@ -755,8 +803,15 @@ int main(int argc, char** argv) {
         // Created as soon as the plan is known: its two-centre evaluation runs on host threads while
         // the GPU generates the payload and contracts. The packed tensor later goes straight from the
         // device, chunk by chunk, into this file.
-        fourier_sto::PackedEriWriter writer{arguments.output, cache, "cuda", arguments.one_centre,
-                                            arguments.two_centre, arguments.three_centre};
+        std::unique_ptr<fourier_sto::SlotOrderedValues> slot_ordered;
+        if (!arguments.values_file.empty()) {
+            const auto lut = cache.pairs.pair_index_lut();
+            slot_ordered   = std::make_unique<fourier_sto::SlotOrderedValues>(
+                arguments.values_file, arguments.values_dataset,
+                std::span<const i32>{lut.data_handle(), cache.n_basis() * cache.n_basis()}, cache.n_basis());
+        }
+        fourier_sto::PackedEriWriter writer{arguments.output, cache,        "cuda", one_centre, two_centre,
+                                            three_centre,     std::move(slot_ordered)};
         std::cout << "layouts : " << cache.n_pairs() << " pairs, " << cache.n_components() << " global / "
                   << cache.n_canonical_components() << " canonical components, " << cache.n_blocks() << " blocks, "
                   << cache.frames.size() << " frames, m_max " << cache.frames.m_max() << ", payload "
@@ -791,6 +846,7 @@ int main(int argc, char** argv) {
         generator_options.tail_phase_per_panel     = arguments.tail_phase;
         generator_options.tail_numeric_same_center = arguments.tail_numeric_same_center;
         generator_options.tail_transform           = arguments.tail_transform;
+        generator_options.low_exact_same_center    = long_range;
         ft_eri::GeneratorReport generator_report;
         const auto              generate_start = Clock::now();
         cudax::DeviceBuf<f64>   payload = ft_eri::generate_payload(plan, assembled, generator_options, &generator_report);
@@ -799,6 +855,13 @@ int main(int argc, char** argv) {
                   << generator_report.device_ms << "); " << generator_report.n_slots << " block slots, "
                   << generator_report.n_units << " GEMM units, scratch " << generator_report.scratch_bytes / (1 << 20)
                   << " MiB on " << generator_options.streams << " streams\n";
+        if (long_range) {
+            const auto                     exact_start = Clock::now();
+            const ft_eri::ExactTailSamples samples     = ft_eri::exact_same_center_low_samples(plan, assembled);
+            ft_eri::upload_exact_low_samples(payload, assembled, samples);
+            std::cout << "exact same-centre rows: " << samples.components.size() << " components, " << since_ms(exact_start)
+                      << " ms host\n";
+        }
         double tail_exact_ms = 0.0;
         size_t tail_exact_components = 0;
         if (tail_rule) {
@@ -849,10 +912,11 @@ int main(int argc, char** argv) {
         options.profile           = arguments.profile;
         options.progress          = arguments.progress;
         options.pipeline          = arguments.pipeline;
-        options.search_algorithms = arguments.search_algorithms;
+        options.tolerance         = arguments.contraction_tolerance;
         options.moment_threads    = arguments.threads;
         options.output_chunk_values = arguments.output_chunk_mb * (usize{1} << 20) / sizeof(f64);
         options.output_placement    = arguments.output_placement;
+        options.device_memory_limit_bytes = arguments.device_memory_mb * (usize{1} << 20);
 
         ft_eri::DeviceRotationSource rotations(plan, static_cast<int>(cache.lmax()));
         const auto                   setup_start = Clock::now();
@@ -886,7 +950,7 @@ int main(int argc, char** argv) {
                           : std::to_string((memory.output_bytes + (1 << 20) - 1) / (1 << 20)) + " MiB x "
                                 + std::to_string(memory.output_chunks) + " chunk" + (memory.output_chunks == 1 ? "" : "s"))
                   << " | workspaces "
-                  << memory.workspace_bytes / (1 << 20) << " MiB | headroom " << memory.remaining_bytes / (1 << 20)
+                  << memory.workspace_bytes / (1 << 20) << " MiB in " << memory.workspace_sets << " set(s) | headroom " << memory.remaining_bytes / (1 << 20)
                   << " MiB | k_chunk " << memory.k_chunk << '\n'
                   << "setup   : " << setup_ms << " ms (upload " << contraction.timings().upload_ms << ", moments "
                   << (arguments.host_moments ? contraction.timings().moments_ms : moments_ms) << " on the "
@@ -957,6 +1021,10 @@ int main(int argc, char** argv) {
                   << " | gemm " << timing.gemm_ms << " | transform " << timing.transform_ms << " | scatter "
                   << timing.scatter_ms << (arguments.profile ? "" : " (profiling off)") << "; rotation records: "
                   << rotations.device_records() << " device, " << rotations.host_records() << " host\n";
+        const auto& work = contraction.gemm_work();
+        std::cout << "gemm    : " << 100.0 * work.flops / work.all_flops << " % of all terms, " << work.gemms
+                  << " products (tolerance " << arguments.contraction_tolerance << ", classes "
+                  << timing.plan_ms << " ms)\n";
 
         const auto finish_start = Clock::now();
         writer.finish();
@@ -964,9 +1032,9 @@ int main(int argc, char** argv) {
         std::cout << "output  : " << arguments.output.string() << " (" << std::filesystem::file_size(arguments.output)
                   << " bytes, " << write_ms << " ms)\n"
                   << "total   : " << since_ms(total_start) << " ms end to end\n"
-                  << fourier_sto::one_centre_report(arguments.one_centre, writer.one_centre_stats()) << '\n'
-                  << fourier_sto::two_centre_report(arguments.two_centre, writer.two_centre_stats()) << '\n'
-                  << fourier_sto::three_centre_report(arguments.three_centre, writer.three_centre_stats()) << '\n';
+                  << fourier_sto::one_centre_report(one_centre, writer.one_centre_stats()) << '\n'
+                  << fourier_sto::two_centre_report(two_centre, writer.two_centre_stats()) << '\n'
+                  << fourier_sto::three_centre_report(three_centre, writer.three_centre_stats()) << '\n';
         if (tail) {
             std::cout << tail->report() << '\n';
         }

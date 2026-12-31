@@ -64,7 +64,10 @@ It is evaluated on a Becke multicentre grid over A, B and C only, one grid per a
   When few A pairs are selected, V_q w phi_u (B folded in) is the GEMM operand against phi_v
   instead of V_q w against phi_u phi_v, whichever writes fewer rows. Chunk sizes depend only on
   the triple and the fixed budget, so a value depends neither on the device's free memory nor on
-  which device ran it. The per-point numerics live in `three_centre_math.hpp` (host/device code;
+  which device ran it. A triple whose B-C pairs leave no room for one node's points (two heavy atoms
+  with over a hundred functions each) is evaluated for half of B's orbitals at a time, on the same grid;
+  with the budget cut to 100 MB (`ERI_THREE_CENTRE_BUDGET_MB`, for tests) Te2H2's ERIs change by at most
+  2.8e-16. The per-point numerics live in `three_centre_math.hpp` (host/device code;
   an earlier host evaluator built from it agreed with the GPU to ~4e-16). `ERI_THREE_CENTRE_PROFILE=1` prints per-cell GPU times (generate, potentials,
   orbitals, node GEMMs, DGEMM); `ERI_THREE_CENTRE_FACTORIZE=off` (or a subset of `abc`) limits
   which cells may factorize.

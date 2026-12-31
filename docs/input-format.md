@@ -37,6 +37,9 @@
 | exponents | 0.45 ≤ ζ ≤ 50 bohr⁻¹ |
 | size | N ≤ 1024 basis functions |
 
+`run --x2c` accepts more: Z = 1–86 (H–Rn), n ≤ 7 and
+ζ ≤ 50000 (`methods/scalar-x2c.md`).
+
 Inside the envelope every integral class has been measured against independent references
 (`accuracy.md`). Anything outside is rejected before any computation, with every problem listed:
 

@@ -11,7 +11,7 @@ import pytest
 
 from qe_sto_integrals import driver
 from qe_sto_integrals.envelope import BOHR_PER_ANGSTROM, parse, validate
-from qe_sto_integrals.options import auto_options, ft_eri_flags
+from qe_sto_integrals.options import auto_options, ft_eri_flags, geometry_step_options, long_range_options
 from qe_sto_integrals.planner import n_slots, pair_index, plan, slot_index
 from qe_sto_integrals.result import eri_positions, read_eri, unpair
 
@@ -152,7 +152,7 @@ def test_single_atom_skips_the_three_centre_pass():
 
 
 def test_legendre_files_ship_for_every_auto_lmax():
-    for lmax in (34, 38):
+    for lmax in (26, 34, 38):
         assert (REPO / "data" / "legendre" / f"legendre_coefficients_L{lmax}.h5").is_file()
 
 
@@ -209,6 +209,90 @@ def test_run_writes_the_documented_layout(fake_engine, capsys):
     assert read_eri(out, [(2, 3, 6, 0), (3, 2, 0, 6), (6, 0, 3, 2)]).tolist() == [value(2, 3, 6, 0)] * 3
 
 
+def test_run_with_long_range_eris(fake_engine, capsys):
+    sys.path.insert(0, str(HERE))
+    from fake_engine import long_range_value, value
+
+    inp = fake_engine / "in.json"
+    inp.write_text(json.dumps(WATER))
+    out = fake_engine / "result.h5"
+    assert driver.main(["run", str(inp), "-o", str(out), "--long-range", "0.3"]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["eri_bytes"] == 2 * 8 * 406 and "eri_lr_seconds" in summary["timing"]
+    assert summary["options"]["long_range"]["eri"]["omega"] == 0.3
+    with h5py.File(out) as f:
+        assert f["eri_lr"].attrs["omega"] == 0.3 and f["eri_lr"].shape == f["eri"].shape
+        s = slot_index(2, 3, 6, 0)
+        assert f["eri"][s] == value(2, 3, 6, 0)
+        assert f["eri_lr"][s] == pytest.approx(long_range_value(2, 3, 6, 0, 0.3), rel=1e-15)
+    assert driver.main(["validate", str(out), "--blocks", "5"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["long_range"]["ok"] and report["long_range"]["omega"] == 0.3 and report["long_range"]["blocks"] > 0
+    # A wrong long-range value fails the validation although /eri is right.
+    with h5py.File(out, "r+") as f:
+        f["eri_lr"][...] = f["eri_lr"][...] + 1e-6
+    assert driver.main(["validate", str(out), "--blocks", "5"]) == 6
+    # Without the option nothing changes.
+    assert driver.main(["run", str(inp), "-o", str(out)]) == 0
+    with h5py.File(out) as f:
+        assert "eri_lr" not in f
+
+
+def test_run_without_eris(fake_engine, capsys):
+    inp, out = fake_engine / "in.json", fake_engine / "result.h5"
+    inp.write_text(json.dumps(WATER))
+    assert driver.main(["run", str(inp), "-o", str(out), "--no-eri"]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["eri_bytes"] == 0 and "eri_seconds" not in summary["timing"] and set(summary["options"]) == {"core"}
+    with h5py.File(out) as f:
+        assert "eri" not in f and f["S"].shape == (7, 7)
+    assert driver.main(["validate", str(out)]) == 2
+
+
+WATER_PLAN = plan(parse(WATER)).document()
+
+
+def test_long_range_options():
+    options = long_range_options(0.3, WATER_PLAN)
+    assert options["eri"]["k_max"] == pytest.approx(3.6) and options["eri"]["lmax"] == 26
+    assert "--tail-model" not in ft_eri_flags(options, "t.bin") and "exact" not in ft_eri_flags(options, "t.bin")
+    for omega in (0.0, -0.3, 0.05, 0.6, float("nan")):
+        with pytest.raises(ValueError, match="omega"):
+            long_range_options(omega, WATER_PLAN)
+    tight = {**options["eri"], "radial_panels": 1500}
+    for n, zeta, expected in ((1, 50.0, options["eri"]), (1, 50.1, tight), (6, 2.0, tight)):
+        assert long_range_options(0.3, {"orbitals": [{"center_id": 0, "l": 0, "n": n, "zeta": zeta}]})["eri"] == expected
+
+
+def test_geometry_step_options():
+    full = auto_options(plan(parse(WATER)).document())
+    full["long_range"] = long_range_options(0.3, WATER_PLAN)
+    before = json.dumps(full)
+    step = geometry_step_options(full)
+    assert json.dumps(full) == before
+    def tolerance(options):
+        flags = ft_eri_flags(options, "t.bin")
+        return float(flags[flags.index("--contraction-tolerance") + 1])
+
+    for loose, exact in ((step, full), (step["long_range"], full["long_range"])):
+        assert tolerance(exact) == 1e-14 and tolerance(loose) == 1e-8
+        # Nothing else gets looser: the operator, the tail, the exact passes, the core matrices.
+        assert all(loose[key] == exact[key] for key in exact if key not in ("long_range", "contraction_tolerance"))
+
+
+def test_run_uses_the_geometry_step_accuracy_only_on_request(fake_engine, capsys):
+    inp, out = fake_engine / "in.json", fake_engine / "r.h5"
+    inp.write_text(json.dumps(WATER))
+    used = {}
+    for accuracy in ([], ["--accuracy", "geometry-step"]):
+        assert driver.main(["run", str(inp), "-o", str(out), "--long-range", "0.3", *accuracy]) == 0
+        used[bool(accuracy)] = json.loads(capsys.readouterr().out)["options"]
+        with h5py.File(out) as f:
+            assert json.loads(f["meta"].attrs["options_json"]) == used[bool(accuracy)]
+    full = {**auto_options(plan(parse(WATER)).document()), "long_range": long_range_options(0.3, WATER_PLAN)}
+    assert used[False] == full and used[True] == geometry_step_options(full)
+
+
 def test_run_and_validate_a_single_atom(fake_engine, capsys):
     out = fake_engine / "atom.h5"
     assert driver.main(["run", str(REPO / "examples" / "carbon_atom_dzp.json"), "-o", str(out)]) == 0
@@ -236,6 +320,7 @@ def test_engine_failure_exit_codes(fake_engine, monkeypatch, capsys):
     inp.write_text(json.dumps(WATER))
     assert driver.main(["run", str(inp), "-o", str(fake_engine / "r.h5")]) == 4
     assert not (fake_engine / "r.h5").exists() and not list(fake_engine.glob(".qe-sto-*"))
+    assert not list(fake_engine.glob("*.partial"))
     nogpu = fake_engine / "nogpu"
     nogpu.write_text("#!/bin/sh\necho 'no CUDA device' >&2\nexit 3\n")
     nogpu.chmod(0o755)
@@ -300,6 +385,7 @@ def test_selftest(fake_engine, monkeypatch, capsys):
     assert status["run.water_dzp"] and status["validate.water_dzp"] and status["determinism"]
     atom = next(c for c in report["checks"] if c["name"] == "validate.carbon_atom_dzp")
     assert atom["ok"] and atom["entries"] > 0  # one-centre blocks really compared, not skipped
+    assert atom["long_range_max_abs_diff"] == 0.0
     assert status["example.cacl2"] is None  # not in the examples directory
 
     _script(libexec / "passes", "exit 1")
@@ -312,13 +398,14 @@ def test_selftest_without_gpu(monkeypatch, tmp_path, capsys):
     assert driver.main(["selftest"]) == 3
 
 
-def test_core_grid_resolves_tight_cores():
-    """16 equal radial panels left V_ne up to 0.3 Eh off for a tight 1s next to diffuse functions
-    (docs/accuracy.md); the default is 64."""
+def test_core_grid_options():
+    """The options the one-electron program reads (docs/options.md), under the names it knows."""
     from qe_sto_integrals.options import auto_options
 
     doc = plan(parse(WATER)).document()
-    assert auto_options(doc)["core"]["radial_panels"] == 64
+    core = auto_options(doc)["core"]
+    assert core["angular_points"] == 3470
+    assert set(core) == {"radial_order", "panel_width", "angular_points", "tail_exponent", "point_tolerance"}
 
 
 # ---- bounded validation (security review R01) ---------------------------------------------------

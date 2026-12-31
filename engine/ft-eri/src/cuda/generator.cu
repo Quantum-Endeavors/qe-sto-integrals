@@ -942,6 +942,7 @@ namespace ft_eri {
         low.max_columns = options.max_columns;
         low.streams     = options.streams;
         low.profile     = options.profile;
+        low.include_same_center = !options.low_exact_same_center;
         const PassReport low_report = run_pass(plan, assembled, low, payload, u_nodes_dev, legendre_dev, n_u);
 
         // ---- the tail: the rule's nodes on refined grids, scaled by 1/v_i^2 ----------
@@ -1024,38 +1025,51 @@ namespace ft_eri {
         return payload;
     }
 
+    namespace {
+
+        /** The samples of every component into payload rows [row_begin, row_begin + n_rows). */
+        void upload_exact_rows(cudax::DeviceBuf<f64>& payload, const AssembledCache& assembled, const ExactTailSamples& samples,
+                               size_t row_begin, size_t n_rows) {
+            const CanonicalLayout& canon = assembled.canonical;
+            // One pinned staging copy and async copies on a non-blocking stream: a synchronous pageable
+            // cudaMemcpy per component (2870 for caffeine/TZP) queued behind the three-centre pass's
+            // transfers and took 38 s instead of 0.3 s while the pass ran.
+            cudax::PinnedBuf<f64> staged(samples.values.size());
+            std::copy(samples.values.begin(), samples.values.end(), staged.data());
+            // The legacy stream waits for the generator's (blocking) streams, as the synchronous copy did,
+            // but not for the pass's non-blocking ones.
+            CUDAX_CHECK(cudaStreamSynchronize(nullptr));
+            cudaStream_t stream = nullptr;
+            CUDAX_CHECK(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
+            for (size_t index = 0; index < samples.components.size(); ++index) {
+                const size_t c        = static_cast<size_t>(samples.components[index]);
+                const size_t n_values = static_cast<size_t>(canon.component_n_values[c]);
+                const size_t count    = n_rows * n_values;
+                if (samples.offsets[index + 1] - samples.offsets[index] != count) {
+                    (void)cudaStreamDestroy(stream);
+                    throw std::logic_error("exact same-centre samples: component value count mismatch");
+                }
+                const int64_t base = canon.component_value_offsets[c] + static_cast<int64_t>(row_begin * n_values);
+                CUDAX_CHECK(cudaMemcpyAsync(payload.data() + base, staged.data() + samples.offsets[index], count * sizeof(f64),
+                                            cudaMemcpyHostToDevice, stream));
+            }
+            CUDAX_CHECK(cudaStreamSynchronize(stream));
+            CUDAX_CHECK(cudaStreamDestroy(stream));
+        }
+
+    } // namespace
+
     void upload_exact_tail_samples(cudax::DeviceBuf<f64>& payload, const AssembledCache& assembled,
                                    const ExactTailSamples& samples) {
         if (!assembled.tail) {
             throw std::invalid_argument("upload_exact_tail_samples: the cache has no tail");
         }
-        const CanonicalLayout& canon  = assembled.canonical;
-        const size_t           n_low  = assembled.n_low();
-        const size_t           n_tail = assembled.n_tail();
-        // One pinned staging copy and async copies on a non-blocking stream: a synchronous pageable
-        // cudaMemcpy per component (2870 for caffeine/TZP) queued behind the three-centre pass's
-        // transfers and took 38 s instead of 0.3 s while the pass ran.
-        cudax::PinnedBuf<f64> staged(samples.values.size());
-        std::copy(samples.values.begin(), samples.values.end(), staged.data());
-        // The legacy stream waits for the generator's (blocking) streams, as the synchronous copy did,
-        // but not for the pass's non-blocking ones.
-        CUDAX_CHECK(cudaStreamSynchronize(nullptr));
-        cudaStream_t stream = nullptr;
-        CUDAX_CHECK(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
-        for (size_t index = 0; index < samples.components.size(); ++index) {
-            const size_t c        = static_cast<size_t>(samples.components[index]);
-            const size_t n_values = static_cast<size_t>(canon.component_n_values[c]);
-            const size_t count    = n_tail * n_values;
-            if (samples.offsets[index + 1] - samples.offsets[index] != count) {
-                (void)cudaStreamDestroy(stream);
-                throw std::logic_error("exact tail samples: component value count mismatch");
-            }
-            const int64_t base = canon.component_value_offsets[c] + static_cast<int64_t>(n_low * n_values);
-            CUDAX_CHECK(cudaMemcpyAsync(payload.data() + base, staged.data() + samples.offsets[index], count * sizeof(f64),
-                                        cudaMemcpyHostToDevice, stream));
-        }
-        CUDAX_CHECK(cudaStreamSynchronize(stream));
-        CUDAX_CHECK(cudaStreamDestroy(stream));
+        upload_exact_rows(payload, assembled, samples, assembled.n_low(), assembled.n_tail());
+    }
+
+    void upload_exact_low_samples(cudax::DeviceBuf<f64>& payload, const AssembledCache& assembled,
+                                  const ExactTailSamples& samples) {
+        upload_exact_rows(payload, assembled, samples, 0, assembled.n_low());
     }
 
 } // namespace ft_eri

@@ -13,10 +13,12 @@
  *    other density on a 2D (xi, eta) grid, phi analytically.
  *  - (AB|AB): the Neumann expansion of 1/r12 in prolate coordinates. Each density is projected
  *    on Pbar_L^M(eta) and the xi1, xi2 double integral is split at xi1 = xi2.
+ *  - Tight cores (zeta R > 200): an (AB| density around one is expanded about its nucleus into
+ *    one-centre densities and takes the first route, on a grid graded towards the nuclei.
  *
  * The integrals are formed in the pair frame (real harmonics about A -> B, where phi separates)
  * and rotated to the molecule. Validated against gto-eri to ~1e-13 on water-,
- * CO- and heavy-atom-like test pairs (zeta up to 49, n = 5, f functions; tests/two_centre_refs.inc).
+ * CO- and heavy-atom-like test pairs (zeta up to 50000, n <= 7, f functions; tests/two_centre_refs.inc).
  *
  * Conventions are the pipeline's (one_centre_eri.hpp): normalized STOs N r^(n-1) e^(-zeta r)
  * Y_lm with real, orthonormal, Condon-Shortley-free harmonics (m > 0 cos, m < 0 sin). l <= 3:
@@ -53,7 +55,8 @@ namespace fourier_sto {
      * Every two-centre slot of the packed tensor (canonical p <= q, all four orbitals on two
      * distinct centres) and its exact value. `center_coordinates` is [n_centers x 3] (bohr) in
      * the order of `center_ids`; the orbital arrays are indexed by orbital and name the centre
-     * by id. Atom pairs are spread over `options.threads` host threads.
+     * by id. Atom pairs are spread over `options.threads` host
+     * threads; a pair that is a large part of the work uses all of them. The values do not depend on the threads.
      */
     [[nodiscard]] TwoCentrePatch build_two_centre_patch(
         std::span<const i32> orbital_center_ids, std::span<const i16> n, std::span<const i16> l,

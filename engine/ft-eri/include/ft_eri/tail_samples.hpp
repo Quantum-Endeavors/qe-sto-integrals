@@ -42,6 +42,14 @@ namespace ft_eri {
     /** J(n, L, beta, k) = int_0^inf r^n e^{-beta r} j_L(k r) dr, exact (n >= L + 1, beta > 0, k > 0). */
     [[nodiscard]] double sto_radial_transform(int n, int L, double beta, double k);
 
+    /**
+     * The same J(n, L, beta, k) for every k >= 0, from the Gegenbauer closed form
+     *     J = 2^L L! (n - 1 - L)! k^L rho^{-(n + L + 1)} C^{(L+1)}_{n-1-L}(beta / rho),   rho^2 = beta^2 + k^2.
+     * sto_radial_transform's finite Hankel sum cancels for k below beta; this one does not. The
+     * long-range operator's momentum band lies entirely at small k, so it uses this form.
+     */
+    [[nodiscard]] double sto_radial_transform_small_k(int n, int L, double beta, double k);
+
     /** G_L = int_{-1}^{1} Pbar_L^M Pbar_la^ma Pbar_lb^mb du on an n_u-point Gauss-Legendre rule (exact for n_u >= (L+la+lb)/2 + 1). */
     [[nodiscard]] double polar_projection_integral(int L, int M, int la, int ma, int lb, int mb, int n_u);
 
@@ -62,8 +70,18 @@ namespace ft_eri {
      * reproduces the low-band payload rows of the same-centre components, the
      * convention check of the evaluator (tests/tail_samples_check).
      */
+    using RadialTransform = double (*)(int n, int L, double beta, double k);
     [[nodiscard]] ExactTailSamples exact_same_center_samples(const PlanData& plan, const AssembledCache& assembled,
-                                                             std::span<const double> k_nodes, std::span<const double> scales);
+                                                             std::span<const double> k_nodes, std::span<const double> scales,
+                                                             RadialTransform transform = sto_radial_transform);
+
+    /**
+     * The exact low-band rows (the cache's own Filon nodes, factor 1) of every same-centre
+     * component. The long-range operator uses them instead of the numerical ones: a tight core next
+     * to a diffuse function on one atom needs a finer radial grid than the block's equal panels, and
+     * the closed-form ERI passes that repair this for 1/r do not exist for erf(omega r)/r.
+     */
+    [[nodiscard]] ExactTailSamples exact_same_center_low_samples(const PlanData& plan, const AssembledCache& assembled);
 
     /**
      * The radial grid of one block for the tail pass: the block's own

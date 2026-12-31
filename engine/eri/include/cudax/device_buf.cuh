@@ -43,6 +43,12 @@ namespace cudax {
     using DeviceMdArray =
         cuda::std::mdspan<T, cuda::std::dextents<u64, Rank>, cuda::std::layout_right>;
 
+    /**
+     * Overwrite every DeviceBuf with zeros before it is freed: set by a process that works for several
+     * users in turn, because CUDA hands freed memory to the next allocation as it is.
+     */
+    inline bool clear_freed_memory = false;
+
     template<typename T>
     class DeviceBuf {
       public:
@@ -142,6 +148,10 @@ namespace cudax {
         // after the context is already gone at process exit) is ignored.
         void release() noexcept {
             if (ptr_ != nullptr) {
+                if (clear_freed_memory) {
+                    (void)cudaMemset(ptr_, 0, size_bytes());
+                    (void)cudaDeviceSynchronize();
+                }
                 (void)cudaFree(ptr_);
                 ptr_ = nullptr;
             }

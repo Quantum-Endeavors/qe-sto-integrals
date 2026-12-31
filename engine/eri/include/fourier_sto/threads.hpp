@@ -11,14 +11,24 @@
  * host thread pool in this project is sized from effective_hardware_threads(),
  * which reads cgroup v2 `cpu.max` or cgroup v1 `cpu.cfs_quota_us` /
  * `cpu.cfs_period_us` and takes the minimum with the hardware count.
+ *
+ * Never more than kMaxHostThreads. Ubuntu builds OpenBLAS for 64 threads, with 128 work buffers;
+ * when more callers are inside it at once it takes buffers from an emergency table, and that
+ * corrupts the heap (0.3.26: 256 OpenMP threads calling dgemm crash within seconds, 64 never do).
  */
 
 #include "types.hpp"
 
 namespace fourier_sto {
 
-    /** CPUs this process may use: hardware threads capped by the cgroup CPU quota (>= 1). */
+    /** Most host threads that may call BLAS at the same time. */
+    inline constexpr usize kMaxHostThreads = 64;
+
+    /** CPUs this process may use: hardware threads capped by the cgroup CPU quota and kMaxHostThreads (>= 1). */
     [[nodiscard]] usize effective_hardware_threads();
+
+    /** Lowers (never raises) the number of threads of one BLAS call to `threads`; a no-op without OpenBLAS. */
+    void limit_blas_threads(usize threads);
 
     /**
      * Host memory this process can still allocate, in bytes: /proc/meminfo's MemAvailable

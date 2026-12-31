@@ -55,7 +55,8 @@ so a reader never has to recompute the order.
 
 `S`, `T`, `V` (nuclear attraction, sum over all nuclei of `-Z_A/|r - R_A|`), `H = T + V` and the
 dipole matrices `<mu|x_k|nu>` (origin at (0, 0, 0), no nuclear part) are full `N x N` symmetric
-arrays in this order.
+arrays in this order. With `run --x2c` there are also `W = <grad mu|V|grad nu>` (the sum over x, y and z, with
+the sign of V, so its diagonal is negative) and `H_x2c`.
 
 ## Two-electron integrals
 

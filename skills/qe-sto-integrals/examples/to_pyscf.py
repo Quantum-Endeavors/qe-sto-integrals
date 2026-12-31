@@ -15,7 +15,8 @@ from pyscf import gto, scf
 
 def main(path, charge=0):
     with h5py.File(path, "r") as f:
-        S, H = f["S"][...], f["H"][...]
+        S = f["S"][...]
+        H = f["H_x2c" if "H_x2c" in f else "H"][...]  # after `run --x2c`: the scalar relativistic Hamiltonian
         eri = f["eri"][...]  # 8-fold packed, exactly PySCF's "s8" layout
         Z = f["geometry/Z"][...]
         R = f["geometry/coordinates"][...]

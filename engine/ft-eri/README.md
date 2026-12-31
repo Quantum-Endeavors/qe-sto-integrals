@@ -41,9 +41,12 @@ Command-line flags:
 | `--three-centre exact\|off` | off | overwrite (AA\|BC) entries with the Becke-potential pass (GPU) |
 | `--tail-nodes M` | 0 | rational-Filon tail with `M` nodes beyond `k_max` (12 recommended) |
 | `--tail-model TABLES.bin` | — | Taylor-model tail (l <= 3, zeta <= 0.62 `k_max`); `--tail-degree D` (6) |
+| `--contraction-tolerance E` | 0 | what the contraction may leave out of an entry by dropping angular degrees that are too small to matter (`docs/methods/canonical-filon-contraction.md`, section 5a); 0 = every degree |
+| `--values-into FILE:DATASET` | — | write the ERIs, in the order of `docs/result-format.md`, as a new dataset of that HDF5 file instead of into the output file |
+| `--device-memory-mb M` | what is free | the contraction plans with at most this much GPU memory (to try a smaller GPU) |
 | `--output-host` / `--output-device` / `--output-chunk-mb M` | automatic | where the tensor accumulates when it does not fit on the GPU (below) |
 | `--threads T`, `--streams S`, `--max-columns N`, `--k-chunk N` | automatic | resources; never change values |
-| `--no-profile`, `--profile-generation`, `--search-algorithms`, `--no-pipeline`, `--host-moments` | | performance diagnostics |
+| `--no-profile`, `--profile-generation`, `--no-pipeline`, `--host-moments` | | performance diagnostics |
 | `--tail-beta-cap`, `--tail-phase`, `--tail-moment-phase`, `--tail-k-break-factor`, `--tail-seed`, `--tail-transform`, `--shift-on` | | rational-Filon / Taylor-tail tuning (`docs/methods/momentum-tail-rational-filon.md`, `engine/taylor-tail/README.md`) |
 
 stdout carries machine-readable report lines (`ONE_CENTRE ...`, `TWO_CENTRE ...`,
